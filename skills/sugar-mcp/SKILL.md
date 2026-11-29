@@ -21,7 +21,7 @@ The MCP server uses `@sugarcasino/sdk` to read config, game metadata, balances, 
 
 ## Install or add the plugin
 
-Check that the requested npm version or dist-tag is published. The MCP features documented here will be available in the next beta release. Once published, use `@sugarcasino/mcp@beta` or a published exact version for a beta release, including in `add-mcp` and manual stdio configuration. The `@latest` examples below require a stable release. A public source repository does not establish npm availability.
+Check the published release notes before installing or using the plugin. Verify that the selected release includes the wallet setup and session signing fixes described here. Check that `@beta` resolves to a compatible release for beta installs, or use `@latest` for a compatible stable release.
 
 Use Node.js `^24.0.0 || ^26.0.0` with `@sugarcasino/mcp@latest`. To add the server to detected coding agents:
 
@@ -73,14 +73,14 @@ Start with read tools when network, coin, package, or game support is unclear:
 - `get_wallet_balances`: list aggregate balances for the connected wallet, a local session wallet, or an explicit owner.
 - `list_wallet_coins`: list paginated coin objects for the connected wallet, a local session wallet, or an explicit owner.
 - `get_connection_status`: inspect paired browser-wallet connection state.
-- `get_session_wallet`: inspect the local session wallet public address, balances, and funding links without exposing its private key.
+- `get_session_wallet`: inspect the local session wallet public address, balances, and funding links. If setup is required, call `setup_session_wallet` when the user wants to start setup.
 - `get_execution_status`: check the browser approval status for an execute-mode transaction request.
 - `get_referral_commission`: simulate the commission claimable by one referrer for a selected or default coin type.
 - `get_referral_level_up_usd_rewards`: simulate the USD level-up rewards claimable by one referrer.
 
 Use transaction tools for supported on-chain games, referrals, NFT V1 minting, SweetHouse flows, and wallet setup flows. For modes, required fields, and input gotchas, read [references/transaction-tools.md](references/transaction-tools.md).
 
-- `setup_session_wallet`
+- `setup_session_wallet` opens the one-time setup flow in the local browser.
 - `fund_session_wallet`
 - `sugar_login`
 - `sugar_logout`
