@@ -93,7 +93,7 @@ Keep cancellation tied to the on-chain `gameId`; do not reuse create or join pay
 
 ## Lobby and object reads
 
-`getPvPCoinflipGames()` lists unresolved matches by reading the PvP registry for the active network and loading referenced game objects with `client.core.getObjects()`.
+`getPvPCoinflipGames()` lists unresolved matches from the PvP registry on the active network.
 
 - Registry membership is the live pending-state signal.
 - Joined and resolved games are removed from the registry and their live `Game` objects are deleted.
