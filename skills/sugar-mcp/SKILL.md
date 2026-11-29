@@ -23,10 +23,10 @@ The MCP server uses `@sugarcasino/sdk` to read config, game metadata, balances, 
 
 Check the published release notes before installing or using the plugin. Verify that the selected release includes the wallet setup and session signing fixes described here. Check that `@beta` resolves to a compatible release for beta installs, or use `@latest` for a compatible stable release.
 
-Use Node.js `^24.0.0 || ^26.0.0` with `@sugarcasino/mcp@latest`. To add the server to detected coding agents:
+Use Node.js `^24.0.0 || ^26.0.0` with `@sugarcasino/mcp@beta`. To add the server to detected coding agents:
 
 ```bash
-npx add-mcp @sugarcasino/mcp@latest --name sugar
+npx add-mcp @sugarcasino/mcp@beta --name sugar
 ```
 
 Use manual stdio configuration only when the user needs to configure one MCP client explicitly or their environment does not support `add-mcp`:
@@ -36,7 +36,7 @@ Use manual stdio configuration only when the user needs to configure one MCP cli
 	"mcpServers": {
 		"sugar": {
 			"command": "npx",
-			"args": ["-y", "@sugarcasino/mcp@latest"]
+			"args": ["-y", "@sugarcasino/mcp@beta"]
 		}
 	}
 }
