@@ -18,19 +18,19 @@
 		"lint:fix": "pnpm run oxlint:fix && pnpm run oxfmt:fix"
 	},
 	"dependencies": {
-		"@anthropic-ai/sdk": "^1.10.0",
+		"@anthropic-ai/sdk": "^1.14.0",
 		"glob": "^14.0.6"
 	},
 	"devDependencies": {
 		"husky": "^9.1.7",
-		"lint-staged": "^17.6.1",
-		"oxfmt": "^0.79.0",
-		"oxlint": "^1.94.0"
+		"lint-staged": "^17.6.2",
+		"oxfmt": "^0.80.0",
+		"oxlint": "^1.95.0"
 	},
 	"devEngines": {
 		"packageManager": {
 			"name": "pnpm",
-			"version": "12.21.0",
+			"version": "12.23.0",
 			"onFail": "warn"
 		},
 		"runtime": {
@@ -39,5 +39,5 @@
 			"onFail": "warn"
 		}
 	},
-	"packageManager": "pnpm@12.21.0"
+	"packageManager": "pnpm@12.23.0"
 }
