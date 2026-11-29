@@ -51,4 +51,4 @@ Get `packageIds.nftV1`, `objectIds.nftV1Factory`, and `bcs.NftV1.typeTag()` from
 3. Decode the factory with `NftV1Factory.parse(object.content)`.
 4. Query owned objects with `NftV1.typeTag({ package: nftV1 })`, `content: true`, and `NftV1.parse(object.content)`.
 5. Preserve pagination for ownership reads.
-6. For minting, build `client.sugar.tx.nftV1.mint({ owner, specId })` with a catalog-derived `specId`.
+6. For minting, use a catalog-derived `specId` and pass `maxPrice` when the user sets a mint-price cap. Read [references/minting.md](references/minting.md).

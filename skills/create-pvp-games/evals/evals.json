@@ -17,13 +17,15 @@
 		},
 		{
 			"id": "pvp-join-derive-stake",
-			"prompt": "I have a PvP coinflip gameId from a lobby card. Build the join transaction for the connected wallet. Do I need to pass the stake again?",
-			"expected_output": "Builds a join transaction with owner, coinType, and gameId only; explains the SDK derives stake from the live game object and should not receive stake, side, or manual coin inputs for join.",
+			"prompt": "I have a PvP coinflip gameId from a lobby card. Build a join transaction with a maximum stake of 2 SUI. Do I need to pass the stake again?",
+			"expected_output": "Creates the join transaction with owner, SUI coinType, gameId, and maxStake: 2_000_000_000n. Explains that the SDK reads the live stake at build time and fails if it exceeds the cap, which excludes gas.",
 			"sources": ["https://github.com/SugarCasino/agent-skills/tree/main/skills/create-pvp-games"],
 			"assertions": [
 				"Uses client.sugar.tx.pvpCoinflip.joinGame",
 				"Passes gameId",
 				"Passes owner and coinType",
+				"Sets maxStake to 2_000_000_000n or equivalent bigint base units",
+				"Explains that the build fails if the live stake exceeds the cap",
 				"States the SDK derives stake from gameId or the live game object",
 				"Does not pass stake to join",
 				"Does not pass side to join"

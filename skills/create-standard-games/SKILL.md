@@ -85,7 +85,7 @@ For `BetResultEvent` parsing and decoded `gameDetails` behavior, read [event par
 - `betCount` defaults to `1`; before accepting a larger value, validate against the current game parameters when that game publishes a maximum: Keno, Limbo, and Range `max_number_of_games`, Plinko `max_number_of_balls`, Soccer `max_number_of_shots`, and Wheel `max_number_of_spins`.
 - Pass plain application values in `metadata`; let the SDK encode them.
 - For range, do not pre-scale points in app code. With the default scale `1_000_000`, valid UI values are `0` to `100`.
-- Keep amounts as `bigint` once they leave the UI layer.
+- Convert UI amounts to base-unit `bigint`. Builders accept only non-negative safe integers as numeric `stake`, `cashStake`, and `betCount` values.
 - Use the connected wallet address as `owner` throughout the flow.
 - Use `client.sugar.getConfig().coins` when the UI needs supported coin types and decimals.
 - Metadata remains generic `VecMap<string, vector<u8>>` data in events; decode it according to the app's own metadata contract.
