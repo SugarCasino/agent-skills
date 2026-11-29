@@ -86,13 +86,16 @@ client.sugar.serializeTransactionToBase64({ transaction: tx });
 
 ## Runtime and installation
 
-Use an ESM project (`"type": "module"`) with Node.js `^24.0.0 || ^26.0.0`. Match the installed SDK's peer dependency ranges for `@mysten/sui@2` and `@mysten/bcs@2`; pre-2.0 Sui clients are unsupported. Install the SDK through npm:
+Use an ESM project (`"type": "module"`) with Node.js `^24.0.0 || ^26.0.0`. Check the peer dependency ranges before installing.
 
 ```bash
-npm install @sugarcasino/sdk @mysten/sui@2 @mysten/bcs@2
+npm view @sugarcasino/sdk@latest version peerDependencies
+npm install @sugarcasino/sdk@latest
 ```
 
-Check the published release notes and npm dist-tags before installation. Choose a release that includes the SDK features the app needs. For beta use, verify that `@beta` selects a compatible release. The unqualified command above uses `latest`.
+The current SDK source targets `@mysten/sui@^3.0.1` and `@mysten/bcs@^2.1.4`. Older Sugar SDK releases can require Sui SDK 2.x. Use the same Sui SDK major across the app and its Mysten peers, including dApp Kit and Enoki when installed. See the [Sui 3.0 migration guide](https://sdk.mystenlabs.com/sui/migrations/sui-3.0).
+
+For beta use, replace `@latest` with `@beta` in both commands.
 
 Keep the package version your application already requires. These instructions follow the npm packages in `SugarCasino/ts-sdks`. A skill version does not specify an SDK release.
 
