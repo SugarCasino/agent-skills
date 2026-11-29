@@ -50,7 +50,7 @@ const tx = client.sugar.tx.pvpCoinflip.createGame({
 });
 ```
 
-Preserve the creator-selected side and privacy flag exactly.
+Preserve the creator-selected side and privacy flag exactly. Pass the base-unit `stake` as a `bigint` or non-negative safe integer.
 
 ### Join
 
@@ -58,17 +58,20 @@ Use `join` when a second player accepts an unresolved match.
 
 Required: `owner`, `coinType`, `gameId`.
 
-Optional: `metadata`, `gasBudget`, `useGasCoin`.
+Optional: `maxStake`, `metadata`, `gasBudget`, `useGasCoin`.
 
 ```ts
 const tx = client.sugar.tx.pvpCoinflip.joinGame({
 	owner,
 	coinType: '0x2::sui::SUI',
 	gameId: '0xGAME',
+	maxStake: maxAcceptedStake,
 });
 ```
 
 Join derives the stake from `gameId` and resolves the selected coin's `priceInfoObjectId` from SDK coin metadata. Do not pass stake, side, or custom coin callbacks for join.
+
+Set `maxStake` to the maximum stake the user accepted, as a non-negative `bigint` in the selected coin's base units. The cap excludes gas. When the transaction builds, the SDK reads the live game stake and rejects with `RangeError` if it exceeds the cap.
 
 ### Cancel
 
@@ -90,7 +93,7 @@ Keep cancellation tied to the on-chain `gameId`; do not reuse create or join pay
 
 ## Lobby and object reads
 
-`getPvPCoinflipGames()` lists unresolved matches by reading the PvP registry for the active network and loading referenced game objects with `client.core.getObjects()`.
+`getPvPCoinflipGames()` lists unresolved matches from the PvP registry on the active network.
 
 - Registry membership is the live pending-state signal.
 - Joined and resolved games are removed from the registry and their live `Game` objects are deleted.

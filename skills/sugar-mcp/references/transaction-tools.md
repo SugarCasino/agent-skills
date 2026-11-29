@@ -32,7 +32,7 @@ App-capable clients may render the bundled Sugar Transaction Inspector UI. The A
 - On game and SweetHouse tools, `executionWallet` is `"connected"` or `"session"` for execute mode. `"connected"` opens browser approval; `"session"` signs and submits with the local session wallet.
 - `sessionWalletId` selects a named local session wallet when supported and defaults to the first wallet.
 
-For game tools using `mode: "execute"` with `executionWallet: "session"`, omit `config`: SDK config overrides are rejected, while custom `providerUrl` and top-level `partner` are accepted. The server checks that exactly one `MoveCall` targets the selected game's package and module before signing. See [wallets.md](wallets.md) for session-wallet behavior.
+For game and SweetHouse tools using `mode: "execute"` with `executionWallet: "session"`, omit `config` and `providerUrl` to use the trusted defaults. See [wallets.md](wallets.md) for signing checks and browser approval limits.
 
 Transaction tools that accept `metadata` require JSON-compatible strings, numbers, or booleans. Send large integer metadata values as strings.
 
@@ -74,6 +74,8 @@ For PvP join, expect live object reads while building or dry-running because the
 - `build_sweethouse_claim_own_redeem_request_after_delay_transaction`: `owner`, `requestId`, optional `coinType`, optional `gasBudget`
 
 NFT V1 minting resolves the selected spec's SUI price from the configured NFT factory when building.
+
+Spending caps for NFT V1 mint and PvP Coinflip join are available through the TypeScript SDK's `maxPrice` and `maxStake` options. Leave these fields out of MCP tool calls.
 
 Referral claim builders transfer the claimed coin to `owner`. Use `get_referral_commission` or `get_referral_level_up_usd_rewards` before presenting claimable amounts.
 

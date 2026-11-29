@@ -34,14 +34,16 @@
 		},
 		{
 			"id": "nft-v1-mint-builder",
-			"prompt": "Can @sugarcasino/sdk mint an NFT V1 after I select a spec from the catalog?",
-			"expected_output": "Uses client.sugar.tx.nftV1.mint({ owner, specId }) after selecting a spec from the decoded NftV1Factory catalog. It explains that the SDK resolves the configured factory, NFT package, SweetHouse object, and spec price, and warns not to hand-write the Move target or hard-code package ids.",
+			"prompt": "Show how to use @sugarcasino/sdk to mint an NFT V1 from a selected catalog spec with a mint-price cap of 1 SUI before gas.",
+			"expected_output": "Uses client.sugar.tx.nftV1.mint with owner, the specId from the decoded factory catalog, and maxPrice: 1_000_000_000n. Explains that the SDK reads the live factory price at build time and fails if it exceeds the cap, which excludes gas.",
 			"sources": ["https://github.com/SugarCasino/agent-skills/tree/main/skills/sugar-nft"],
 			"assertions": [
 				"Uses client.sugar.tx.nftV1.mint",
 				"Passes owner",
 				"Passes specId",
 				"States that specId should come from the decoded catalog",
+				"Sets maxPrice to 1_000_000_000n or equivalent MIST bigint",
+				"Explains that the build fails if the factory price exceeds the cap",
 				"Does not hand-write a Move target",
 				"Does not hard-code a package id"
 			]

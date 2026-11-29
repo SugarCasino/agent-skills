@@ -65,6 +65,8 @@ Utility behavior:
 - `parseCoinType(type)` extracts the normalized first generic coin type from a Move object type string.
 - Event parsing, `parseGameDetails`, and raw Move float/i64 conversion belong in [event-parsing](../event-parsing/SKILL.md).
 
+Transaction builders require non-negative safe integer numbers or `bigint` for base-unit amounts and bet counts. Passing a fractional or unsafe number directly to a builder throws `RangeError`. Convert decimal UI input to an exact base-unit `bigint` before building, for example `1_500_000_000n` for 1.5 SUI.
+
 Do not import individual runtime game builders from `@sugarcasino/sdk`. Use the registered extension:
 
 ```ts
@@ -84,13 +86,16 @@ client.sugar.serializeTransactionToBase64({ transaction: tx });
 
 ## Runtime and installation
 
-Use an ESM project (`"type": "module"`) with Node.js `^24.0.0 || ^26.0.0`. Match the installed SDK's peer dependency ranges for `@mysten/sui@2` and `@mysten/bcs@2`; pre-2.0 Sui clients are unsupported. Install the SDK through npm:
+Use an ESM project (`"type": "module"`) with Node.js `^24.0.0 || ^26.0.0`. Check the peer dependency ranges before installing.
 
 ```bash
-npm install @sugarcasino/sdk @mysten/sui@2 @mysten/bcs@2
+npm view @sugarcasino/sdk@latest version peerDependencies
+npm install @sugarcasino/sdk@latest
 ```
 
-Check npm availability and dist-tags before installation. The APIs documented here will be available in the next beta release. Once published, use `npm install @sugarcasino/sdk@beta @mysten/sui@2 @mysten/bcs@2` or a published exact version. The unqualified command above selects `latest` and requires a stable release. A public repository does not establish that a package has been published.
+The current SDK source targets `@mysten/sui@^3.0.1` and `@mysten/bcs@^2.1.4`. Older Sugar SDK releases can require Sui SDK 2.x. Use the same Sui SDK major across the app and its Mysten peers, including dApp Kit and Enoki when installed. See the [Sui 3.0 migration guide](https://sdk.mystenlabs.com/sui/migrations/sui-3.0).
+
+For beta use, replace `@latest` with `@beta` in both commands.
 
 Keep the package version your application already requires. These instructions follow the npm packages in `SugarCasino/ts-sdks`. A skill version does not specify an SDK release.
 
@@ -173,6 +178,7 @@ For event parsing, raw generated BCS numeric conversion, and direct BCS event he
 - Keep frontends and backends on the same `owner` wallet address used to build transactions.
 - Keep amounts as `bigint` once they leave the UI layer.
 - Use `client.sugar.getConfig().coins` for supported `coinType` and `decimals`; do not duplicate decimal constants in app code unless runtime config requires it.
+- Each `client.sugar.getConfig()` call returns an independent snapshot. Changes to its nested fields are local to that snapshot. Configure overrides through `sugar({ config })` when creating the extension.
 - The resolved `coins` dictionary has a null prototype. Use `Object.hasOwn(coins, key)` for key checks; `Object.keys()`, `Object.values()` and JSON serialization work as usual.
 - Prefer SDK-resolved supported coin metadata from `client.sugar.getConfig()` for debugging, inspection, or UI coin selectors; simple examples can pass the expected coin type directly.
 - Standard games resolve the price-info object id from the selected coin's `priceInfoObjectId` metadata.

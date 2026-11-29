@@ -13,11 +13,11 @@ Pair a browser wallet with these tools:
 
 `sugar_login` opens a secure browser wallet pairing flow. `sugar_logout` forgets the paired wallet for the selected network. `get_connection_status` reads connection state without exposing secrets. `get_execution_status` checks browser approval status for an execute-mode transaction request.
 
-In `mode: "execute"` with `executionWallet: "connected"`, MCP opens browser approval. The transaction is not signed by the MCP server itself.
+In `mode: "execute"` with the connected wallet, the user signs in the browser. Use `get_execution_status` with the returned request ID to check the result. MCP reports `approved` after the selected network confirms the expected digest, the paired sender, and successful execution. Requests without a confirmed receipt expire.
 
-Wallet pairing inputs include optional `webUrl`, `timeoutMs`, `maxBodyBytes`, `open`, and `noOpen`; `open` and `noOpen` are mutually exclusive.
+The hosted Sugar approval site supports game transactions. For connected-wallet execution of SweetHouse, NFT mint, or referral claims, configure a compatible approval site locally or build unsigned bytes for a wallet to sign.
 
-Wallet bridges and session setup require 32-byte hexadecimal state tokens and compare the decoded bytes using timing-safe equality. For invalid pairing, approval, logout, or setup state errors, restart the corresponding flow and use its newly generated URL with its state token intact.
+The MCP login and logout tools use the locally configured browser origin. Set `SUGAR_MCP_BRIDGE_WEB_URL` in the server environment to customize it. The tools accept `timeoutMs`, `maxBodyBytes`, `open`, and `noOpen`. The standalone CLI accepts `--web-url`. For an expired or invalid browser request, restart the corresponding flow.
 
 ## Local session wallet
 
@@ -27,11 +27,11 @@ Use these tools for persistent local session wallets:
 - `get_session_wallet`
 - `fund_session_wallet`
 
-`setup_session_wallet` opens a local, user-only setup page to create or recover a persistent session wallet. Recovery phrases and imported `suiprivkey...` values stay on the localhost setup page and never pass through MCP.
+`setup_session_wallet` opens a one-time setup page in the default local browser and returns `setup-pending`. Continue in that browser to create or recover a wallet or import a `suiprivkey...` export. The setup link and wallet secrets stay in the browser flow.
 
 Named session wallets survive restarts and are shared between networks. Use the returned wallet's UUID as `sessionWalletId` on supported wallet reads and game/SweetHouse tools to select it; omitting the ID selects the first saved wallet. Do not infer that the most recently created wallet becomes the default.
 
-`get_session_wallet` returns the local session wallet public address, balances, funding QR code, and funding links without exposing the private key. It can show a setup link when no wallet exists.
+`get_session_wallet` reads the local session wallet's public address, balances, funding QR code, and funding links. If the response is `setup-required`, use `setup_session_wallet` to start setup at the user's request.
 
 `fund_session_wallet` requires a paired browser wallet and opens a prefilled funding form for the selected session wallet. The user chooses the coin and amount and signs the transfer in the browser.
 
@@ -39,7 +39,7 @@ In `mode: "execute"` with `executionWallet: "session"`, MCP signs and submits di
 
 On game and SweetHouse tools, when `executionWallet` is `"session"`, `owner` is optional and must match the selected session wallet if provided. NFT mint and referral claims do not accept session execution inputs; use browser approval for those flows.
 
-For game tools, session execution accepts a custom `providerUrl` and top-level `partner`, but rejects any `config` override. Omit `config` to use the trusted SDK defaults. Before signing, the server requires exactly one `MoveCall` targeting the selected game's package and module; other transaction commands such as coin splitting may still be present. If verification fails, report the error. Do not change the transaction to bypass the check.
+Game and SweetHouse session execution require the default SDK configuration and network provider. Omit `config` and `providerUrl`. The top-level `partner` field remains available for partner attribution. Before signing the final bytes, MCP verifies the sender and gas owner, the expected action on the trusted package and SweetHouse object, and any required transfer of the result to the signer. If verification fails, report the error.
 
 Wallet validation uses `TypeError` for malformed recovery phrases and `RangeError` for unsupported private-key schemes or oversized bridge requests. Local setup pages display the error message. Expiration, missing wallet state, and unavailable keychain storage remain operational errors.
 

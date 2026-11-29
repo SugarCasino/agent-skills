@@ -206,16 +206,16 @@
 		{
 			"id": "mcp-session-wallet-custom-provider",
 			"prompt": "I have a funded local session wallet. Execute a 1 SUI coinflip on heads with my custom providerUrl and top-level partner. Do I also need config.packageIds.coinflip to make session execution work?",
-			"expected_output": "Uses build_coinflip_transaction with mode: execute, executionWallet: session, stake: 1, side: heads, and the supplied providerUrl and top-level partner. Omits config because session game execution rejects SDK config overrides. Explains that the server checks exactly one MoveCall targeting the selected game package and module before signing, and surfaces verification errors instead of bypassing them.",
+			"expected_output": "Explains that build_coinflip_transaction in session execute mode requires the default provider and SDK configuration. Shows stake: 1, side: heads, and the supplied top-level partner in an example that omits providerUrl and config. Explains that MCP verifies the final transaction bytes against the trusted action before signing. Checks whether the default provider is acceptable before executing because the user requested a custom one.",
 			"sources": [
 				"https://github.com/SugarCasino/ts-sdks/blob/main/packages/mcp/src/tools/handlers/games.ts"
 			],
 			"assertions": [
-				"Uses build_coinflip_transaction in execute mode with executionWallet: session",
-				"Allows custom providerUrl and top-level partner for session game execution",
-				"Omits config and explains SDK config overrides are rejected for session game execution",
-				"Explains that exactly one MoveCall must target the selected game package and module before signing",
-				"Does not suggest bypassing transaction verification or silently switching to browser execution"
+				"Names build_coinflip_transaction and its execute and session inputs",
+				"Explains that custom providerUrl and config overrides are rejected for session game execution",
+				"Preserves the top-level partner in the example",
+				"Explains that MCP verifies the final transaction bytes before signing",
+				"Does not execute using the default provider or switch wallet modes without the user's agreement"
 			]
 		},
 		{

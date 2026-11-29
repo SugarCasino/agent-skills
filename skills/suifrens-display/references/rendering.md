@@ -55,6 +55,8 @@ const outfit = buildRunnerAccessories({ color: '#ec7da6', number: 3, mirrorBib: 
 
 Runner colors use six-digit hex values and bib numbers use integers from 1 to 99. Invalid values use library defaults. Set `mirrorBib` when the consumer mirrors the whole character. The helper supports both species and preserves separate leg layers.
 
-For custom metadata, outfit options belong in `renderOptions.kit`: `{ type: 'runner', color: '#ec7da6', number: 3 }` or `{ type: 'soccer', country: 'FR', side: 'away' }`. A soccer kit may use a custom `team` instead of `country`; do not set both. Read the selected `SoccerTeamKit` type for custom team metadata instead of inventing fields. Keep football game country IDs separate from visual kit country codes.
+Put outfit options in `renderOptions.kit`, such as `{ type: 'runner', color: '#ec7da6', number: 3 }` or `{ type: 'soccer', country: 'FR', side: 'away' }`. Choose either `country` for a catalogue preset or `team` for a custom soccer kit. Keep football game country IDs separate from visual kit country codes.
+
+A custom `SoccerTeamKit` from `/kits` contains `code` (one to four uppercase letters or digits), `primary`, `secondary`, and `accent` (six-digit hex colors with a leading `#`), and a supported `pattern` such as `'vertical'`. The resolver swaps primary and secondary colors for `side: 'away'` and retains only the declared team fields. The renderer generates its own SVG identifiers.
 
 The shared static `gesture` prop accepts `'thumbs_up'`, `'thumbs_down'`, and `'point'`. Gestures work on both full-body species and both image renderers. A held object takes precedence, and head portraits ignore gestures. Static gestures do not require an animation timeline.
