@@ -44,12 +44,13 @@
 		},
 		{
 			"id": "installation-currency-and-runtime",
-			"prompt": "Set up the v2 SDK in a new Node application. Can I pass toBigInt(1.5) as the stake for 1.5 SUI?",
-			"expected_output": "Uses the SDK with Sui 2 and BCS 2 in an ESM app on supported Node, explains that toBigInt truncates rather than scaling currency, and uses 1500000000n for 1.5 SUI.",
+			"prompt": "Set up the v2 SDK in a new Node application. Can I pass 1.5 or toBigInt(1.5) as the stake for 1.5 SUI?",
+			"expected_output": "Uses the SDK with Sui 2 and BCS 2 in an ESM app on supported Node. Explains that the builder rejects a fractional number, that toBigInt truncates the input to 1n, and that 1.5 SUI is 1500000000n in base units.",
 			"sources": ["https://github.com/SugarCasino/agent-skills/tree/main/skills/installation"],
 			"assertions": [
 				"Specifies Node.js ^24.0.0 || ^26.0.0 and ESM",
 				"Uses @mysten/sui@2 and @mysten/bcs@2",
+				"Explains that the transaction builder rejects a fractional numeric stake",
 				"Explains toBigInt(1.5) becomes 1n, not 1.5 SUI in base units",
 				"Uses 1_500_000_000n or equivalent exact base units for 1.5 SUI"
 			]
