@@ -71,7 +71,7 @@ const tx = client.sugar.tx.pvpCoinflip.joinGame({
 
 Join derives the stake from `gameId` and resolves the selected coin's `priceInfoObjectId` from SDK coin metadata. Do not pass stake, side, or custom coin callbacks for join.
 
-Set `maxStake` to the maximum stake the user accepted, as a non-negative `bigint` in the selected coin's base units. The cap excludes gas. When the transaction builds, the SDK reads the live game stake and rejects with `RangeError` if it exceeds the cap.
+Set `maxStake` to the maximum stake the user accepted, using a number in the lobby currency or a non-negative `bigint` in base units. For a six-decimal USDC lobby, `1.5` and `1_500_000n` both authorize 1.5 USDC. The selected `coinType` must match the game object. The cap excludes gas. When the transaction builds, the SDK reads the live game stake and rejects with `RangeError` if it exceeds the cap.
 
 ### Cancel
 
