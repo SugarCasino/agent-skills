@@ -13,7 +13,7 @@ Choose the mode that matches the user's request:
 | `dry-run` | The user needs raw and summarized Sui simulation data for the unsigned transaction. |
 | `execute` | The user explicitly wants MCP to execute through paired browser-wallet approval or a local session wallet. |
 
-The default mode is `build`. Pass `mode: "read-only"` explicitly for a plan without bytes. Read-only plans may omit transaction-required fields. Build and dry-run need those fields. Only `execute` can lead to signing or submission through MCP. Game and SweetHouse tools support `executionWallet: "session"`. NFT mint and referral claims require `owner` and use paired browser-wallet approval in execute mode.
+The default mode is `build`. Pass `mode: "read-only"` explicitly for a plan without bytes. Read-only plans may omit transaction-required fields. Build and dry-run need those fields. Only `execute` can lead to signing or submission through MCP. Only game and SweetHouse tools support `executionWallet: "session"`. NFT mint and referral claims require `owner` and use paired browser-wallet approval in execute mode.
 
 App-capable clients may render the bundled Sugar Transaction Inspector UI. The App inspects results; signing and execution occur through the wallet paths described below. All tool responses should include text `content` and `structuredContent`.
 
@@ -59,12 +59,12 @@ For standard wagers, review `stake` and `cashStake` in the summary. `stake` is t
 ## PvP Coinflip tools
 
 - `build_pvp_coinflip_create_transaction`: `owner`, `stake`, `creatorSide`, optional `isPrivate`
-- `build_pvp_coinflip_join_transaction`: `owner`, `gameId`, optional `coinType`, and `maxStake` (required for session execution)
+- `build_pvp_coinflip_join_transaction`: `owner`, `gameId`, optional `coinType`, and optional `maxStake` (required for session execution)
 - `build_pvp_coinflip_cancel_transaction`: `owner`, `gameId`, optional `coinType`
 
 PvP Coinflip create uses the MCP field name `creatorSide`; the SDK builder receives that value as `side`. PvP Coinflip cancel does not accept `metadata` or `useGasCoin`.
 
-For PvP join, the SDK resolves the live stake from the game object. Set `maxStake` to the player's authorized maximum in lobby currency units, using a decimal string such as `"1.5"` for 1.5 USDC. The cap excludes gas. Session execution requires an explicit cap, even if the lobby stake is already known. MCP rejects a join if the live stake exceeds the supplied cap.
+For PvP join, the SDK resolves the live stake from the game object. Set `maxStake` to the player's authorized maximum in lobby currency units, using a decimal string such as `"1.5"` for 1.5 USDC. The cap excludes gas. MCP rejects a join if the live stake exceeds the supplied cap.
 
 ## NFT, referral, and SweetHouse tools
 
@@ -75,7 +75,7 @@ For PvP join, the SDK resolves the live stake from the game object. Set `maxStak
 - `build_sweethouse_redeem_request_transaction`: `owner`, `amount`, optional `coinType`, optional `gasBudget`
 - `build_sweethouse_claim_own_redeem_request_after_delay_transaction`: `owner`, `requestId`, optional `coinType`, optional `gasBudget`
 
-NFT V1 minting resolves the selected spec's SUI price from the configured NFT factory when building. Pass the optional `maxPrice` as a non-negative integer string in MIST, such as `"1000000000"` for 1 SUI, to reject a mint whose live price exceeds the cap. The cap excludes gas.
+NFT V1 minting resolves the selected spec's SUI price from the configured NFT factory when building. When the installed tool advertises `maxPrice`, pass it as a non-negative integer string in MIST, such as `"1000000000"` for 1 SUI, to reject a mint whose live price exceeds the cap. The cap excludes gas. If the installed tool lacks this field and the caller requires a cap, use the SDK mint builder with its `maxPrice` option.
 
 Referral claim builders transfer the claimed coin to `owner`. Use `get_referral_commission` or `get_referral_level_up_usd_rewards` before presenting claimable amounts.
 
