@@ -57,7 +57,7 @@ For natural-language Soccer country requests, match the returned country name in
 ## PvP Coinflip tools
 
 - `build_pvp_coinflip_create_transaction`: `owner`, `stake`, `creatorSide`, optional `isPrivate`
-- `build_pvp_coinflip_join_transaction`: `owner`, `gameId`, optional `coinType`
+- `build_pvp_coinflip_join_transaction`: `owner`, `gameId`, optional `coinType`, and `maxStake` (required for session execution)
 - `build_pvp_coinflip_cancel_transaction`: `owner`, `gameId`, optional `coinType`
 
 PvP Coinflip create uses the MCP field name `creatorSide`; the SDK builder receives that value as `side`. PvP Coinflip cancel does not accept `metadata` or `useGasCoin`.
@@ -75,7 +75,9 @@ For PvP join, expect live object reads while building or dry-running because the
 
 NFT V1 minting resolves the selected spec's SUI price from the configured NFT factory when building.
 
-Spending caps for NFT V1 mint and PvP Coinflip join are available through the TypeScript SDK's `maxPrice` and `maxStake` options. Leave these fields out of MCP tool calls.
+Set the PvP join `maxStake` to the player's authorized maximum in the selected currency. Read the resolved lobby stake in the summary. NFT mint price caps are available through the TypeScript SDK's `maxPrice` option.
+
+For standard wagers, review both `stake` and `cashStake` in the summary. The latter is the wallet contribution. Simulated balance changes for assets with unknown decimals are reported in base units.
 
 Referral claim builders transfer the claimed coin to `owner`. Use `get_referral_commission` or `get_referral_level_up_usd_rewards` before presenting claimable amounts.
 
