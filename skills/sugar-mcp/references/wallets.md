@@ -13,7 +13,9 @@ Pair a browser wallet with these tools:
 
 `sugar_login` opens a secure browser wallet pairing flow. `sugar_logout` forgets the paired wallet for the selected network. `get_connection_status` reads connection state without exposing secrets. `get_execution_status` checks browser approval status for an execute-mode transaction request.
 
-In `mode: "execute"` with the connected wallet, the user signs in the browser. Use `get_execution_status` with the returned request ID to check the result. MCP reports `approved` after the selected network confirms the expected digest, the paired sender, and successful execution. A request expires if the wallet never reports submission. An `unconfirmed` result includes the digest reported by the wallet. Poll the same request ID to check its receipt before considering another submission.
+In `mode: "execute"` with the connected wallet, the requested `owner` must resolve to the authorized paired address for that network. The paired wallet signs in the browser. Use `get_execution_status` with the returned request ID to check the result. MCP reports `approved` after the originating network confirms the expected digest, the authorized paired sender, and successful execution.
+
+A request can expire before the wallet reports submission. An `unconfirmed` result includes the digest reported by the wallet. Poll the same request ID to check its receipt on the originating network before considering another submission.
 
 The hosted Sugar approval site supports game transactions. For connected-wallet execution of SweetHouse, NFT mint, or referral claims, configure a compatible approval site locally or build unsigned bytes for a wallet to sign.
 

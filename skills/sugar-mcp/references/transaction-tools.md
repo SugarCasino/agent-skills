@@ -13,7 +13,7 @@ Choose the mode that matches the user's request:
 | `dry-run` | The user needs raw and summarized Sui simulation data for the unsigned transaction. |
 | `execute` | The user explicitly wants MCP to execute through paired browser-wallet approval or a local session wallet. |
 
-The default mode is `build`; pass `mode: "read-only"` explicitly for a plan without bytes. Read-only plans may omit transaction-required fields; build and dry-run need them. Only game and SweetHouse tools support `executionWallet: "session"`; NFT mint and referral claims execute through paired browser-wallet approval and still require `owner`.
+The default mode is `build`. Pass `mode: "read-only"` explicitly for a plan without bytes. Read-only plans may omit transaction-required fields. Build and dry-run need those fields. Only `execute` can lead to signing or submission through MCP. Game and SweetHouse tools support `executionWallet: "session"`. NFT mint and referral claims require `owner` and use paired browser-wallet approval in execute mode.
 
 App-capable clients may render the bundled Sugar Transaction Inspector UI. The App inspects results; signing and execution occur through the wallet paths described below. All tool responses should include text `content` and `structuredContent`.
 
@@ -54,6 +54,8 @@ Use `read_game_metadata` before showing or validating live stake limits, RTP, Ke
 
 For natural-language Soccer country requests, match the returned country name in `parameters.countries.contents[].value` and pass its `key` as `countryId`; do not guess an ID or substitute an ISO code.
 
+For standard wagers, review `stake` and `cashStake` in the summary. `stake` is the wager amount. `cashStake` is the wallet's contribution to it, with gas accounted for separately. Simulated balance changes for assets with unknown decimals are reported in base units.
+
 ## PvP Coinflip tools
 
 - `build_pvp_coinflip_create_transaction`: `owner`, `stake`, `creatorSide`, optional `isPrivate`
@@ -62,22 +64,18 @@ For natural-language Soccer country requests, match the returned country name in
 
 PvP Coinflip create uses the MCP field name `creatorSide`; the SDK builder receives that value as `side`. PvP Coinflip cancel does not accept `metadata` or `useGasCoin`.
 
-For PvP join, expect live object reads while building or dry-running because the SDK resolves the current game stake from the game object.
+For PvP join, the SDK resolves the live stake from the game object. Set `maxStake` to the player's authorized maximum in lobby currency units, using a decimal string such as `"1.5"` for 1.5 USDC. The cap excludes gas. Session execution requires an explicit cap, even if the lobby stake is already known. MCP rejects a join if the live stake exceeds the supplied cap.
 
 ## NFT, referral, and SweetHouse tools
 
-- `build_nft_v1_mint_transaction`: `owner`, `specId`, optional `gasBudget`, optional `useGasCoin`
+- `build_nft_v1_mint_transaction`: `owner`, `specId`, optional `maxPrice`, optional `gasBudget`, optional `useGasCoin`
 - `build_referral_commission_claim_transaction`: `owner`, optional `coinType`
 - `build_referral_level_up_usd_rewards_claim_transaction`: `owner`
 - `build_sweethouse_deposit_transaction`: `owner`, `amount`, optional `coinType`, optional `gasBudget`, optional `useGasCoin`
 - `build_sweethouse_redeem_request_transaction`: `owner`, `amount`, optional `coinType`, optional `gasBudget`
 - `build_sweethouse_claim_own_redeem_request_after_delay_transaction`: `owner`, `requestId`, optional `coinType`, optional `gasBudget`
 
-NFT V1 minting resolves the selected spec's SUI price from the configured NFT factory when building.
-
-Set the PvP join `maxStake` to the player's authorized maximum in the selected currency. Read the resolved lobby stake in the summary. NFT mint price caps are available through the TypeScript SDK's `maxPrice` option.
-
-For standard wagers, review both `stake` and `cashStake` in the summary. The latter is the wallet contribution. Simulated balance changes for assets with unknown decimals are reported in base units.
+NFT V1 minting resolves the selected spec's SUI price from the configured NFT factory when building. Pass the optional `maxPrice` as a non-negative integer string in MIST, such as `"1000000000"` for 1 SUI, to reject a mint whose live price exceeds the cap. The cap excludes gas.
 
 Referral claim builders transfer the claimed coin to `owner`. Use `get_referral_commission` or `get_referral_level_up_usd_rewards` before presenting claimable amounts.
 
