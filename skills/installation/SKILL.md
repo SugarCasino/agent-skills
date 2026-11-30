@@ -174,6 +174,7 @@ For event parsing, raw generated BCS numeric conversion, and direct BCS event he
 
 ## Gotchas
 
+- Set custom coin `decimals` to an integer from 0 through 255, the range of Sui’s on-chain coin metadata. The SDK and MCP validate this field for both `coins.sui` and `coins.usdc`.
 - Invalid package/object ids, coin metadata (`coinType`, `decimals`, or `priceInfoObjectId`), or missing price-info object ids throw `TypeError`. Unsupported networks and coin types throw `RangeError`.
 - Keep frontends and backends on the same `owner` wallet address used to build transactions.
 - Keep amounts as `bigint` once they leave the UI layer.
