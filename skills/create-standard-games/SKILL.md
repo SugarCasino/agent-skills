@@ -81,7 +81,7 @@ For `BetResultEvent` parsing and decoded `gameDetails` behavior, read [event par
 
 - Do not model standard games with PvP builders, SweetHouse builders, or MCP transaction tool names.
 - For partner attribution, follow [referrals](../referrals/SKILL.md); do not set `metadata.partner` or `metadata.referrer`.
-- Use `cashStake` only when the withdrawn coin amount must differ from the game stake.
+- `cashStake` defaults to the game stake. Pass `0` or `0n` explicitly to request a zero wallet contribution, excluding gas.
 - `betCount` defaults to `1`; before accepting a larger value, validate against the current game parameters when that game publishes a maximum: Keno, Limbo, and Range `max_number_of_games`, Plinko `max_number_of_balls`, Soccer `max_number_of_shots`, and Wheel `max_number_of_spins`.
 - Pass plain application values in `metadata`; let the SDK encode them.
 - For range, do not pre-scale points in app code. With the default scale `1_000_000`, valid UI values are `0` to `100`.
