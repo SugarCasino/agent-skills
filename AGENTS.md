@@ -70,6 +70,8 @@ If a skill needs scripts:
 
 ## End-user installation
 
+Skills target the current published Sugar packages. Use the `beta` dist-tag while it is the supported channel and switch to `latest` when stable releases become the supported channel. Describe current behavior directly and keep version pins out of skill guidance.
+
 Document installation through skills.sh-compatible commands:
 
 Browse available skills:

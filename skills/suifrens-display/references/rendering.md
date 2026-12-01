@@ -59,8 +59,8 @@ Put outfit options in `renderOptions.kit`, such as `{ type: 'runner', color: '#e
 
 A custom `SoccerTeamKit` from `/kits` contains `code` (one to four uppercase letters or digits), `primary`, `secondary`, and `accent` (six-digit hex colors with a leading `#`), and a supported `pattern` such as `'vertical'`. The resolver swaps primary and secondary colors for `side: 'away'` and retains only the declared team fields. The renderer generates its own SVG identifiers.
 
-`GLOBAL` is a built-in preset. Use `{ type: 'soccer', country: 'GLOBAL' }` to select it directly, or reuse the resolved kit as `{ type: 'soccer', team: resolveSoccerTeamKit('GLOBAL') }`. Reusing the resolved object works in `0.1.0-beta.4`. On `0.1.0-beta.3`, select `country: 'GLOBAL'` directly.
+`GLOBAL` is a built-in preset. Use `{ type: 'soccer', country: 'GLOBAL' }` to select it directly, or reuse the resolved kit as `{ type: 'soccer', team: resolveSoccerTeamKit('GLOBAL') }`.
 
 The shared static `gesture` prop accepts `'thumbs_up'`, `'thumbs_down'`, and `'point'`. Gestures work on both full-body species and both image renderers. A held object takes precedence, and head portraits ignore gestures. Static gestures do not require an animation timeline.
 
-In `0.1.0-beta.4`, update CSS selectors on `data-suifren-gesture` from `thumbs-up` and `thumbs-down` to `thumbs_up` and `thumbs_down`. The `point` selector and React prop values keep their existing spelling.
+The SVG `data-suifren-gesture` attribute uses the React prop values verbatim. Use selectors such as `[data-suifren-gesture="thumbs_up"]` or `[data-suifren-gesture="thumbs_down"]`.

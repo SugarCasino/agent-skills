@@ -38,7 +38,7 @@ Enable the boolean `shadow` prop on the image, for example `<SuiFrenImage attrib
 | `'projected'` | Projects the body's transformations onto the ground, following horizontal movement and rotation. | `death`, `death2`, `death3` |
 | `'airborne'` | Shrinks and fades the footprint as the body rises. Animate negative `translate.y` on the `body` track and return to zero on landing. | `jump`, `walkJumpSit` |
 
-In `0.1.0-beta.4`, rename `shadow: 'falling'` to `shadow: 'projected'` in custom sequences. The built-in death presets already use the new value.
+When updating a custom sequence with `shadow: 'falling'`, use `shadow: 'projected'`.
 
 ## Duels
 

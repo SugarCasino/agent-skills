@@ -15,15 +15,13 @@ Pair a browser wallet with these tools:
 
 In `mode: "execute"` with the connected wallet, the requested `owner` must resolve to the authorized paired address for that network. The paired wallet signs in the browser. Use `get_execution_status` with the returned request ID to check the result. MCP reports `approved` after the originating network confirms the expected digest, the authorized paired sender, and successful execution.
 
-The receipt checks and `unconfirmed` status described here are available in MCP `1.0.0-beta.3`. With `0.0.1-beta.2`, verify the digest on the originating network before reporting success or retrying.
-
 A request can expire before the wallet reports submission. An `unconfirmed` result includes the digest reported by the wallet. Poll the same request ID before considering another submission. Receipt lookup stays on the originating network even if the server default changes or the status call supplies a different network. A matching approval callback can be retried without creating a new approval.
 
 The hosted Sugar approval site supports game transactions. For connected-wallet execution of SweetHouse, NFT mint, or referral claims, configure a compatible approval site locally or build unsigned bytes for a wallet to sign.
 
 Set `SUGAR_MCP_BRIDGE_WEB_URL` to the approval site's HTTP(S) origin, for example `http://localhost:5173`. The standalone CLI also accepts `--web-url`. The login and logout tools read this local configuration and accept `timeoutMs`, `maxBodyBytes`, `open`, and `noOpen`.
 
-In MCP `1.0.0-beta.3`, the bridge uses the URL's origin for pairing, approval, and logout. Paths and trailing slashes resolve to the same origin. URLs with embedded credentials or schemes other than HTTP(S) are rejected. In MCP `0.0.1-beta.2`, the bridge compares the configured string directly with the browser's `Origin` header. If a custom site returns 403, use the exact origin without a path or trailing slash. For an expired browser request, restart the corresponding flow.
+The bridge derives the origin from the configured URL for pairing, approval, and logout. Paths and trailing slashes resolve to the same origin. URLs with embedded credentials or schemes other than HTTP(S) are rejected. If a custom site returns 403, verify that its scheme, host, and port match the configured origin. For an expired browser request, restart the corresponding flow.
 
 ## Local session wallet
 
@@ -58,6 +56,6 @@ Use these read tools for balances and coin objects:
 - `get_wallet_balances`: aggregate balances for the connected wallet, a local session wallet, or an explicit owner
 - `list_wallet_coins`: paginated individual coin objects for the connected wallet, a local session wallet, or an explicit owner
 
-A missing, empty, or repeated cursor on a nonterminal balance page raises an error for the whole read. Retry the balance request before reporting totals. When the token precision is unavailable, report the raw balance in base units. In MCP `1.0.0-beta.3`, omitting `coinType` from `list_wallet_coins` requests configured SUI. Pass a coin type explicitly if you need the same filter across versions.
+A missing, empty, or repeated cursor on a nonterminal balance page raises an error for the whole read. Retry the balance request before reporting totals. When the token precision is unavailable, report the raw balance in base units. Omitting `coinType` from `list_wallet_coins` requests configured SUI.
 
 `owner` accepts a Sui address, SuiNS name, or SuiNS subname. Report tool errors with the missing owner, network, or coin detail needed to retry.
