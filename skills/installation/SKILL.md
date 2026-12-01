@@ -1,6 +1,6 @@
 ---
 name: installation
-description: Set up, scaffold, or fix the base @sugarcasino/sdk integration for Sugar apps on Sui. Use when installing the v2 SDK with the current Mysten Sui TypeScript SDK, wiring the sugar() Sui client extension, configuring networks, NFT V1 package id, object ids or coin metadata, serializing transactions, reading SDK config or live game parameters, using public exports, or managing SDK cache reset behavior. Use this before standard, PvP, SweetHouse, referral, NFT, or event parsing skills when the client setup is missing or questionable.
+description: Set up, scaffold, or fix the base @sugarcasino/sdk integration for Sugar apps on Sui. Use when installing the Sugar SDK with the current Mysten Sui TypeScript SDK, wiring the sugar() Sui client extension, configuring networks, NFT V1 package id, object ids or coin metadata, serializing transactions, reading SDK config or live game parameters, using public exports, or managing SDK cache reset behavior. Use this before standard, PvP, SweetHouse, referral, NFT, or event parsing skills when the client setup is missing or questionable.
 license: MIT
 metadata:
   author: sugar
@@ -51,7 +51,7 @@ import { parseCoinType, toBigInt, toU8, toU16, toU32 } from '@sugarcasino/sdk/ut
 
 The package root exposes `sugar`, `SugarClient`, `SUGAR_COINS`, `SUPPORTED_SUI_NETWORKS`, `SugarCoin`, and `SugarNetwork`. `SUGAR_COINS` is the readonly list of coin keys (`sui`, `usdc`); `SugarCoin` derives from it. Game ids and game-specific option types live in `@sugarcasino/sdk/games`, alongside `COIN_SIDES` (`heads`, `tails`) and `PVP_COINFLIP_ACTIONS` (`create`, `join`, `cancel`). Reuse these lists in selectors and validation. Parser and numeric helpers live in `@sugarcasino/sdk/utils`.
 
-For a coin selector, read keys and metadata from `client.sugar.getConfig().coins`.
+For a coin selector, read keys and metadata from `client.sugar.getConfig().coins`. The default `sui` entry resolves to TEST_SUI on testnet and native SUI on mainnet.
 
 Use these game-specific public types when useful: `GAMES`, `Game`, `StandardGame`, `PvPGame`, `CoinSide`, `PvPCoinflipAction`, `CreateGameBetOptions`, `CoinflipTransactionOptions`, `KenoTransactionOptions`, `LimboTransactionOptions`, `PlinkoTransactionOptions`, `RangeTransactionOptions`, `SoccerTransactionOptions`, `WheelTransactionOptions`, `CreatePvPCoinflipTransactionOptions`, `JoinPvPCoinflipTransactionOptions`, and `CancelPvPCoinflipTransactionOptions`.
 
@@ -86,16 +86,14 @@ client.sugar.serializeTransactionToBase64({ transaction: tx });
 
 ## Runtime and installation
 
-Use an ESM project (`"type": "module"`) with Node.js `^24.0.0 || ^26.0.0`. Check the peer dependency ranges before installing.
+Use an ESM project (`"type": "module"`) with Node.js `^24.0.0 || ^26.0.0`. For a new integration, check the beta release’s peer dependencies before installing.
 
 ```bash
-npm view @sugarcasino/sdk@latest version peerDependencies
-npm install @sugarcasino/sdk@latest
+npm view @sugarcasino/sdk@beta version peerDependencies
+npm install @sugarcasino/sdk@beta
 ```
 
 The current SDK source targets `@mysten/sui@^3.0.1` and `@mysten/bcs@^2.1.4`. Older Sugar SDK releases can require Sui SDK 2.x. Use the same Sui SDK major across the app and its Mysten peers, including dApp Kit and Enoki when installed. See the [Sui 3.0 migration guide](https://sdk.mystenlabs.com/sui/migrations/sui-3.0).
-
-For beta use, replace `@latest` with `@beta` in both commands.
 
 Keep the package version your application already requires. These instructions follow the npm packages in `SugarCasino/ts-sdks`. A skill version does not specify an SDK release.
 
@@ -136,8 +134,6 @@ const client = new SuiGrpcClient({ baseUrl, network }).$extend(
 			objectIds: { sweetHouse: '0x...' },
 			coins: {
 				sui: {
-					coinType: '0x2::sui::SUI',
-					decimals: 9,
 					priceInfoObjectId: '0x...',
 				},
 			},
@@ -154,7 +150,7 @@ Serialize the transaction when the wallet, backend, or transport needs unsigned 
 const tx = client.sugar.tx.createGameBet({
 	game: 'coinflip',
 	owner,
-	coinType: '0x2::sui::SUI',
+	coinType: client.sugar.getConfig().coins.sui.coinType,
 	stake: 1_000_000_000n,
 	side: 'heads',
 });

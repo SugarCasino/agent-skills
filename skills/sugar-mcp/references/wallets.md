@@ -15,6 +15,8 @@ Pair a browser wallet with these tools:
 
 In `mode: "execute"` with the connected wallet, the requested `owner` must resolve to the authorized paired address for that network. The paired wallet signs in the browser. Use `get_execution_status` with the returned request ID to check the result. MCP reports `approved` after the originating network confirms the expected digest, the authorized paired sender, and successful execution.
 
+The receipt checks and `unconfirmed` status described here are present on `ts-sdks/main` after MCP 0.0.1-beta.2. With that older release, verify the digest on the originating network before reporting success or retrying.
+
 A request can expire before the wallet reports submission. An `unconfirmed` result includes the digest reported by the wallet. Poll the same request ID before considering another submission. Receipt lookup stays on the originating network even if the server default changes or the status call supplies a different network. A matching approval callback can be retried without creating a new approval.
 
 The hosted Sugar approval site supports game transactions. For connected-wallet execution of SweetHouse, NFT mint, or referral claims, configure a compatible approval site locally or build unsigned bytes for a wallet to sign.
@@ -41,7 +43,7 @@ If setup was interrupted after the keychain write, check `get_session_wallet` be
 
 In `mode: "execute"` with `executionWallet: "session"`, MCP signs and submits directly with the local session wallet key stored in the OS keychain. Use this only for a dedicated low-funded wallet the user intentionally set up.
 
-On game and SweetHouse tools, when `executionWallet` is `"session"`, `owner` is optional and must match the selected session wallet if provided. NFT mint and referral claims do not accept session execution inputs; use browser approval for those flows.
+On game and SweetHouse tools, `mode: "execute"` with `executionWallet: "session"` can omit `owner`. A supplied owner must match the selected session wallet. Build and dry-run require an explicit owner. NFT mint and referral claims do not accept session execution inputs; use browser approval for those flows.
 
 Game and SweetHouse session execution require the default SDK configuration and network provider. Omit `config` and `providerUrl`. The top-level `partner` field remains available for partner attribution. Before signing the final bytes, MCP verifies the sender and gas owner, the expected action on the trusted package and SweetHouse object, and any required transfer of the result to the signer. If verification fails, report the error.
 

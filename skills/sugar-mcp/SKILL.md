@@ -111,7 +111,7 @@ Use `read_game_metadata` before showing or validating live stake limits, RTP, or
 
 Use `list_nfts` for read-only NFT V1 browsing. App-capable hosts render the catalog and owned NFTs in separate views; unsupported image URLs remain available as text.
 
-Referral reads simulate the SDK's claim transaction without submitting it. They require `owner`; commission accepts an optional `coinType` and defaults to configured SUI, while level-up USD rewards use configured USDC. They return `0` when a claim cannot be simulated or is unavailable. For SDK application integration or partner attribution, use [referrals](../referrals/SKILL.md).
+Referral reads simulate the SDK's claim transaction without submitting it. They require `owner`; for commission, pass the requested coin type to both the read and the claim. Omitting `coinType` from the JSON selects configured USDC. For SUI, use `config.sdk.coins.sui.coinType` from `read_config`. Level-up USD rewards use configured USDC. A failed or unavailable claim simulation returns `referral.amount` as the base-unit string `"0"`. For SDK application integration or partner attribution, use [referrals](../referrals/SKILL.md).
 
 SweetHouse tools build public pool deposits, staked-coin redeem requests, and delayed self-claims for existing redeem requests. Use `mode: "read-only"` to explain targets and required inputs without transaction bytes; build, dry-run, and execute modes require SDK-required fields. For SDK application integration, use [sweethouse](../sweethouse/SKILL.md).
 

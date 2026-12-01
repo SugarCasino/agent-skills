@@ -39,7 +39,7 @@ Use manual staged decoding when the app needs direct access to `BetResultEvent` 
 
 ```ts
 const parsed = parseGameEvent(event);
-if (parsed?.event === 'BetResultEvent') {
+if (parsed?.event === 'BetResultEvent' && event.bcs instanceof Uint8Array) {
 	const decoded = client.sugar.bcs.BetResultEvent.parse(event.bcs);
 	const details = parseGameDetails({
 		game: parsed.game,
@@ -51,22 +51,21 @@ if (parsed?.event === 'BetResultEvent') {
 
 `parseGameEvent(event)` returns `{ game, event }`. Do not use the older `gameId` or `eventName` field names. `parseGameDetails({ game, gameDetails })` decodes known detail keys and preserves on-chain key names.
 
-`GameDetails<Game>` is a union of the supported games' detail shapes. Use `in` to check keys that are not shared by every game. For a precise game-specific result, narrow the outer event with `'gameDetails' in decoded`, confirm the game, and call `parseGameDetails` with a literal identifier for game-specific fields:
+`GameDetails<Game>` is a union of the supported games' detail shapes. Use `in` to check keys that are not shared by every game. For example, read the payout already decoded for a Keno bet:
 
 ```ts
 const decoded = parseSugarEvent(event);
 if (decoded && 'gameDetails' in decoded && decoded.game === 'keno') {
-	const details = parseGameDetails({
-		game: 'keno',
-		gameDetails: decoded.event.data.game_details,
-	});
-	const payout = details.payout_amount;
+	const details = decoded.gameDetails;
+	if ('payout_amount' in details) {
+		const payout = details.payout_amount;
+	}
 }
 ```
 
 Checking only `decoded.event.type` does not narrow the outer event union enough to access `decoded.gameDetails`.
 
-Decoded details have a null prototype. Use `Object.hasOwn(details, key)` to check keys, including on `gameDetails` returned by `parseSugarEvent`. Unknown keys such as `__proto__` and `constructor` decode as strings. Use `Object.entries()` or JSON serialization as usual; do not call inherited methods such as `details.hasOwnProperty()`.
+Decoded details have a null prototype. Use `Object.hasOwn(details, key)` to check keys, including on `gameDetails` returned by `parseSugarEvent`. Unknown keys such as `__proto__` and `constructor` decode as strings. Iterate with `Object.entries()` and convert `bigint` values to decimal strings before JSON serialization; do not call inherited methods such as `details.hasOwnProperty()`.
 
 For PvP Coinflip, use `client.sugar.bcs.PvPCoinflipGameCreatedEvent`, `PvPCoinflipGameResolvedEvent`, and `PvPCoinflipGameCancelledEvent` when direct event parsing is needed.
 

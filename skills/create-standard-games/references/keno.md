@@ -40,7 +40,7 @@ Use `configId` from live `parameters.configs`. Validate non-default `betCount` a
 const tx = client.sugar.tx.createGameBet({
 	game: 'keno',
 	owner,
-	coinType: '0x2::sui::SUI',
+	coinType,
 	stake: 1_000_000_000n,
 	configId,
 	picks,

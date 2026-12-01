@@ -25,7 +25,7 @@ App-capable clients may render the bundled Sugar Transaction Inspector UI. The A
 - `partner` is a top-level partner wallet address forwarded through `sugar({ partner })`.
 - Invalid package/object ids, coin metadata (`coinType`, `decimals`, or `priceInfoObjectId`), missing price-info object ids, and invalid top-level partner values throw `TypeError`. Correct the affected override or partner before retrying.
 - `owner` accepts a Sui address, SuiNS name, or SuiNS subname in build, dry-run, paired-wallet execute, NFT, wallet, SweetHouse, and referral reads.
-- `coinType` defaults to the SDK-configured SUI coin type.
+- Game and SweetHouse tools default to the SDK-configured SUI coin type. Commission reads and claims select configured USDC when their JSON input omits `coinType`.
 - `amount`, `stake`, and `cashStake` are currency amounts, such as `1` or `1.5`, not base units. Use decimal strings for exact values (`"1.5"`); `stake: 1` means one whole coin, whereas the SDK takes base units (`1_000_000_000n` for one SUI).
 - Both `config.coins.sui` and `config.coins.usdc` accept partial `coinType`, `decimals`, and `priceInfoObjectId` overrides. Set `decimals` to an integer from 0 through 255. Programmatic inputs omit nested `undefined` fields before SDK validation, and concrete values such as `decimals: 0` are preserved. JSON callers should omit absent fields.
 - `gasBudget` is in MIST.
@@ -64,7 +64,7 @@ For standard wagers, review `stake` and `cashStake` in the summary. `stake` is t
 
 PvP Coinflip create uses the MCP field name `creatorSide`; the SDK builder receives that value as `side`. PvP Coinflip cancel does not accept `metadata` or `useGasCoin`.
 
-For PvP join, the SDK resolves the live stake from the game object. Set `maxStake` to the player's authorized maximum in lobby currency units, using a decimal string such as `"1.5"` for 1.5 USDC. The cap excludes gas. MCP rejects a join if the live stake exceeds the supplied cap.
+For PvP join, the SDK resolves the live stake from the game object. Pass the lobby's `coinType` for a non-default currency. Set `maxStake` to the player's authorized maximum in lobby currency units, using a decimal string such as `"1.5"` for 1.5 USDC. The cap excludes gas. MCP rejects a join if the live stake exceeds the supplied cap. Check the installed tool schema before relying on this field. MCP 0.0.1-beta.2 lacks `maxStake`. If a cap is required, use a build that supports it or the SDK's capped join builder.
 
 ## NFT, referral, and SweetHouse tools
 

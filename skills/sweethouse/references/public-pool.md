@@ -9,7 +9,7 @@ Deposit supported coins into the SweetHouse public pool and receive staked coins
 ```ts
 const tx = client.sugar.tx.sweetHouse.deposit({
 	owner,
-	coinType: '0x2::sui::SUI',
+	coinType: client.sugar.getConfig().coins.sui.coinType,
 	amount: 1_000_000_000n,
 });
 ```
@@ -34,7 +34,7 @@ Create a redeem request by spending staked coins for the selected pool:
 ```ts
 const tx = client.sugar.tx.sweetHouse.redeemRequest({
 	owner,
-	coinType: '0x2::sui::SUI',
+	coinType: client.sugar.getConfig().coins.sui.coinType,
 	amount: 1_000_000_000n,
 });
 ```
@@ -53,12 +53,12 @@ The redeem request builder sources `StakedCoin<coinType>`, not the underlying co
 
 ## Claim own redeem request after delay
 
-After the on-chain delay has passed, claim your own redeem request:
+After the on-chain delay has passed, claim your own redeem request using the pool's original `coinType`:
 
 ```ts
 const tx = client.sugar.tx.sweetHouse.claimOwnRedeemRequestAfterDelay({
 	owner,
-	coinType: '0x2::sui::SUI',
+	coinType,
 	requestId,
 });
 ```

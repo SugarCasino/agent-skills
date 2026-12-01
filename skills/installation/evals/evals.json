@@ -15,6 +15,7 @@
 				"Imports SuiGrpcClient from @mysten/sui/grpc",
 				"Constructs the client with both baseUrl and network",
 				"Extends the client with sugar()",
+				"Uses the SUI coin type from the testnet SDK configuration",
 				"Uses client.sugar.tx.createGameBet with game: 'coinflip' for the bet",
 				"Uses client.sugar.serializeTransactionToBase64 with a transaction option for serialization",
 				"Does not import a standalone coinflip builder from @sugarcasino/sdk"
@@ -44,12 +45,12 @@
 		},
 		{
 			"id": "installation-currency-and-runtime",
-			"prompt": "Set up the v2 SDK in a new Node application. Can I pass 1.5 or toBigInt(1.5) as the stake for 1.5 SUI?",
-			"expected_output": "Uses the SDK with Sui 2 and BCS 2 in an ESM app on supported Node. Explains that the builder rejects a fractional number, that toBigInt truncates the input to 1n, and that 1.5 SUI is 1500000000n in base units.",
+			"prompt": "Set up the current Sugar SDK in a new Node application. Can I pass 1.5 or toBigInt(1.5) as the stake for 1.5 SUI?",
+			"expected_output": "Uses the SDK with Sui 3 and BCS 2 in an ESM app on supported Node. Explains that the builder rejects a fractional number, that toBigInt truncates the input to 1n, and that 1.5 SUI is 1500000000n in base units.",
 			"sources": ["https://github.com/SugarCasino/agent-skills/tree/main/skills/installation"],
 			"assertions": [
 				"Specifies Node.js ^24.0.0 || ^26.0.0 and ESM",
-				"Uses @mysten/sui@2 and @mysten/bcs@2",
+				"Uses versions compatible with @mysten/sui@^3.0.1 and @mysten/bcs@^2.1.4",
 				"Explains that the transaction builder rejects a fractional numeric stake",
 				"Explains toBigInt(1.5) becomes 1n, not 1.5 SUI in base units",
 				"Uses 1_500_000_000n or equivalent exact base units for 1.5 SUI"

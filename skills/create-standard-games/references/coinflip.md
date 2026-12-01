@@ -37,7 +37,7 @@ Coinflip does not publish a maximum `betCount`.
 const tx = client.sugar.tx.createGameBet({
 	game: 'coinflip',
 	owner,
-	coinType: '0x2::sui::SUI',
+	coinType,
 	stake: 1_000_000_000n,
 	side: 'heads',
 });

@@ -18,16 +18,6 @@ Use the SDK PvP Coinflip builders, BCS helpers, and registry lookup behavior. Do
 
 Read `client.sugar.getGameParameters({ game: 'pvp-coinflip', coinType })` before presenting or validating current PvP stake limits or game settings. Results are cached for 30 minutes by default; use `ignoreCache: true` when the lobby requires a fresh on-chain read.
 
-## Public surface
-
-```ts
-client.sugar.getPvPCoinflipGames(); // Uses the default page size.
-client.sugar.tx.pvpCoinflip.createGame(options);
-client.sugar.tx.pvpCoinflip.joinGame(options);
-client.sugar.tx.pvpCoinflip.cancelGame(options);
-client.sugar.bcs.PvPCoinflipGame;
-```
-
 Use `PvPCoinflipAction` and `PvPGame` from `@sugarcasino/sdk/games` when app code needs typed action or game values.
 
 ## Actions
@@ -43,7 +33,7 @@ Optional: `isPrivate`, `metadata`, `gasBudget`, `useGasCoin`.
 ```ts
 const tx = client.sugar.tx.pvpCoinflip.createGame({
 	owner,
-	coinType: '0x2::sui::SUI',
+	coinType: client.sugar.getConfig().coins.sui.coinType,
 	stake: 1_000_000_000n,
 	side: 'tails',
 	isPrivate: true,
@@ -63,8 +53,8 @@ Optional: `maxStake`, `metadata`, `gasBudget`, `useGasCoin`.
 ```ts
 const tx = client.sugar.tx.pvpCoinflip.joinGame({
 	owner,
-	coinType: '0x2::sui::SUI',
-	gameId: '0xGAME',
+	coinType: game.coin_type,
+	gameId: game.id,
 	maxStake: maxAcceptedStake,
 });
 ```
@@ -84,8 +74,8 @@ Optional: `gasBudget`. Cancel does not build a bet coin or write metadata, so do
 ```ts
 const tx = client.sugar.tx.pvpCoinflip.cancelGame({
 	owner,
-	coinType: '0x2::sui::SUI',
-	gameId: '0xGAME',
+	coinType: game.coin_type,
+	gameId: game.id,
 });
 ```
 
@@ -116,10 +106,8 @@ for (const game of games) {
 ```
 
 ```ts
-const game = await client.sugar.bcs.PvPCoinflipGame.get({
-	client,
-	objectId: '0xGAME',
-});
+const gameObject = await client.sugar.bcs.PvPCoinflipGame.get({ client, objectId: gameId });
+const stake = BigInt(gameObject.json.stake_per_player);
 ```
 
 ## Event decoding
