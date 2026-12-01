@@ -27,7 +27,7 @@ App-capable clients may render the bundled Sugar Transaction Inspector UI. The A
 - `owner` accepts a Sui address, SuiNS name, or SuiNS subname in build, dry-run, paired-wallet execute, NFT, wallet, SweetHouse, and referral reads.
 - `coinType` defaults to the SDK-configured SUI coin type.
 - `amount`, `stake`, and `cashStake` are currency amounts, such as `1` or `1.5`, not base units. Use decimal strings for exact values (`"1.5"`); `stake: 1` means one whole coin, whereas the SDK takes base units (`1_000_000_000n` for one SUI).
-- Both `config.coins.sui` and `config.coins.usdc` accept partial `coinType`, `decimals`, and `priceInfoObjectId` overrides. Programmatic inputs omit nested `undefined` fields before SDK validation; concrete values such as `decimals: 0` are preserved. JSON callers should omit absent fields.
+- Both `config.coins.sui` and `config.coins.usdc` accept partial `coinType`, `decimals`, and `priceInfoObjectId` overrides. Set `decimals` to an integer from 0 through 255. Programmatic inputs omit nested `undefined` fields before SDK validation, and concrete values such as `decimals: 0` are preserved. JSON callers should omit absent fields.
 - `gasBudget` is in MIST.
 - On game and SweetHouse tools, `executionWallet` is `"connected"` or `"session"` for execute mode. `"connected"` opens browser approval; `"session"` signs and submits with the local session wallet.
 - `sessionWalletId` selects a named local session wallet when supported and defaults to the first wallet.
@@ -77,6 +77,6 @@ For PvP join, the SDK resolves the live stake from the game object. Set `maxStak
 
 NFT V1 minting resolves the selected spec's SUI price from the configured NFT factory when building. When the installed tool advertises `maxPrice`, pass it as a non-negative integer string in MIST, such as `"1000000000"` for 1 SUI, to reject a mint whose live price exceeds the cap. The cap excludes gas. If the installed tool lacks this field and the caller requires a cap, use the SDK mint builder with its `maxPrice` option.
 
-Referral claim builders transfer the claimed coin to `owner`. Use `get_referral_commission` or `get_referral_level_up_usd_rewards` before presenting claimable amounts.
+Referral claim builders transfer the claimed coin to `owner`. Use `get_referral_commission` or `get_referral_level_up_usd_rewards` before presenting claimable amounts. In current builds, the level-up claim plan reports `referral::claim_referrer_level_up_usd_rewards_v2` in the resolved referral package.
 
 SweetHouse tools support `mode: "read-only"` to explain targets and required inputs without transaction bytes; build, dry-run, and execute modes require SDK-required fields. SweetHouse delayed claim `requestId` must be a Sui object id, and the signer must be the request creator.
