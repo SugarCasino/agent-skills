@@ -69,7 +69,7 @@ Start with read tools when network, coin, package, or game support is unclear:
 
 - `read_config`: inspect network, provider URL, NFT V1 package id, configured coins, and supported games.
 - `read_game_metadata`: inspect one required game id's live on-chain parameters, package id, default or requested coin type, transaction surface, and support notes. Pass `ignoreCache: true` to refresh SDK-cached parameters.
-- `list_nfts`: read the NFT V1 catalog and matching NFTs owned by one required address or SuiNS name. It returns display-friendly identifiers and NFT image URLs.
+- `list_nfts`: read the NFT V1 catalog and matching NFTs owned by one required address or SuiNS name. It returns display-friendly identifiers and NFT image URLs. MCP follows all ownership pages and reports an error for a missing or repeated nonterminal cursor.
 - `get_wallet_balances`: list aggregate balances for the connected wallet, a local session wallet, or an explicit owner.
 - `list_wallet_coins`: list paginated coin objects for the connected wallet, a local session wallet, or an explicit owner.
 - `get_connection_status`: inspect paired browser-wallet connection state.
@@ -111,7 +111,7 @@ Use `read_game_metadata` before showing or validating live stake limits, RTP, or
 
 Use `list_nfts` for read-only NFT V1 browsing. App-capable hosts render the catalog and owned NFTs in separate views; unsupported image URLs remain available as text.
 
-Referral reads simulate the SDK's claim transaction without submitting it. They require `owner`; for commission, pass the requested coin type to both the read and the claim. Omitting `coinType` from the JSON selects configured USDC. For SUI, use `config.sdk.coins.sui.coinType` from `read_config`. Level-up USD rewards use configured USDC. A failed or unavailable claim simulation returns `referral.amount` as the base-unit string `"0"`. For SDK application integration or partner attribution, use [referrals](../referrals/SKILL.md).
+Referral reads simulate the SDK's claim transaction without submitting it. They require `owner`. Commission reads and claims default to configured SUI. For USDC commissions, pass `config.sdk.coins.usdc.coinType` from `read_config` to both tools. Level-up USD rewards use configured USDC. A failed or unavailable claim simulation returns `referral.amount` as the base-unit string `"0"`. For SDK application integration or partner attribution, use [referrals](../referrals/SKILL.md).
 
 SweetHouse tools build public pool deposits, staked-coin redeem requests, and delayed self-claims for existing redeem requests. Use `mode: "read-only"` to explain targets and required inputs without transaction bytes; build, dry-run, and execute modes require SDK-required fields. For SDK application integration, use [sweethouse](../sweethouse/SKILL.md).
 
@@ -128,13 +128,13 @@ For common MCP inputs, standard game fields, PvP Coinflip fields, NFT mint input
 - Use `read_config` before building when network, coin, NFT V1 package id, or supported games are uncertain.
 - Pass partner attribution as top-level `partner`; do not set `metadata.partner` or `metadata.referrer`.
 - Use PvP tools for PvP Coinflip. Do not route PvP Coinflip through standard game builders.
-- Use `read_game_metadata` before supplying any live game input or non-default `betCount`. It provides the valid Keno/Plinko/Wheel configs, Soccer configs/countries/shot zones, and limits used by MCP's on-chain maximum validation for Limbo, Plinko, Range, Soccer, and Wheel. For a natural-language Soccer country request, match the returned country name and pass its key as `countryId`; do not guess an ID or substitute an ISO code.
+- Use `read_game_metadata` before supplying any live game input or non-default `betCount`. It provides the valid Keno/Plinko/Wheel configs, Soccer configs/countries/shot zones, and limits used by MCP's on-chain maximum validation for Keno, Limbo, Plinko, Range, Soccer, and Wheel. For a natural-language Soccer country request, match the returned country name and pass its key as `countryId`; do not guess an ID or substitute an ISO code.
 - For PvP join, expect live object reads while building or dry-running because the SDK resolves the current game stake from the game object.
 - `list_nfts` is read-only. Use `build_nft_v1_mint_transaction` for NFT V1 mint plans, builds, dry-runs, or explicit execute-mode requests.
 - Use `get_referral_commission` or `get_referral_level_up_usd_rewards` before presenting a claimable referral amount. Use the matching referral claim transaction tool only for a plan, build, dry-run, or explicit execute-mode request.
 - Use SweetHouse transaction tools for public pool liquidity flows. Do not route deposits or redeem requests through standard game, referral, or NFT builders.
 - Report tool errors with the missing field, unsupported config, network, or coin detail needed to retry.
-- For telemetry questions, check the README for the installed MCP version. Builds with metadata-only telemetry accept `--no-telemetry` or `SUGAR_MCP_TELEMETRY=0` in the server environment. Restart the server after changing either setting. Older builds can collect tool inputs and results.
+- MCP sends operational telemetry and omits raw tool inputs, results, and error details. Disable it with `--no-telemetry`, `SUGAR_MCP_TELEMETRY=0` in the server environment, or `{ telemetry: false }` for an embedded server. Restart the server after changing the setting.
 - The server targets MCP 2026-07-28: modern clients send version and capabilities in each request's `_meta` and may call `server/discover` without initialization. Older clients can still use the initialization handshake. For embedded stdio startup, use `startSugarMcpServer()`; for programmatic integration, use `createSugarMcpServer()` and connect it through the MCP SDK 2 transport.
 - When using the ext-apps 2 / MCP SDK 2 server, distinguish returned tool failures (`isError: true`) from rejected protocol requests. An unknown tool rejects with invalid params (`-32602`); refresh `tools/list` and use an advertised name. Schema-validation failures are tool errors, and Sugar handler failures include text and structured error details. Existing MCP Apps 1.x hosts remain compatible.
 - Invalid SDK configuration (package/object ids, coin metadata, or missing price-info object ids) and invalid top-level partner values throw `TypeError`; correct the affected `config` or `partner` input before retrying.

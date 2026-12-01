@@ -61,7 +61,7 @@ Utility behavior:
 
 - `toBigInt(value)` accepts `bigint`, finite numbers, strings parsed by native `BigInt()`, and booleans. Finite numbers truncate toward zero (`5.9` becomes `5n` and `-0.9` becomes `0n`). Strings can include base prefixes such as `0x`, and blank strings become `0n`. Invalid inputs throw `TypeError`. Negative converted values throw `RangeError`. Convert decimal currency inputs separately using the configured coin decimals.
 - `toU8(value)`, `toU16(value)`, and `toU32(value)` return integers in `0..255`, `0..65535`, and `0..4294967295`, respectively. They use JavaScript `Number()` coercion, so `toU8('0x10')` returns `16`, `toU8('1e2')` returns `100`, and `toU8(2n)` returns `2`. Blank strings and non-finite results throw `TypeError`. Booleans, `null`, fractional results, and values outside the range throw `RangeError`.
-- `DEFAULT_QUERY_LIMIT` is `50`. `getPvPCoinflipGames()` uses it when options are omitted; include `limit: DEFAULT_QUERY_LIMIT` when also passing a cursor or another option.
+- `DEFAULT_QUERY_LIMIT` is `50`. `getPvPCoinflipGames()` and `getPvPCoinflipGamesPage()` use it whenever `limit` is omitted, including when passing a cursor or signal.
 - `parseCoinType(type)` extracts the normalized first generic coin type from a Move object type string.
 - Event parsing, `parseGameDetails`, and raw Move float/i64 conversion belong in [event-parsing](../event-parsing/SKILL.md).
 
@@ -80,7 +80,8 @@ client.sugar.tx.nftV1.mint(options);
 client.sugar.tx.sweetHouse.deposit(options);
 client.sugar.tx.sweetHouse.redeemRequest(options);
 client.sugar.tx.sweetHouse.claimOwnRedeemRequestAfterDelay(options);
-client.sugar.getPvPCoinflipGames(options);
+client.sugar.getPvPCoinflipGames(options); // Single-page array
+client.sugar.getPvPCoinflipGamesPage(options); // { games, cursor, hasNextPage }
 client.sugar.serializeTransactionToBase64({ transaction: tx });
 ```
 
@@ -93,7 +94,7 @@ npm view @sugarcasino/sdk@beta version peerDependencies
 npm install @sugarcasino/sdk@beta
 ```
 
-The current SDK source targets `@mysten/sui@^3.0.1` and `@mysten/bcs@^2.1.4`. Older Sugar SDK releases can require Sui SDK 2.x. Use the same Sui SDK major across the app and its Mysten peers, including dApp Kit and Enoki when installed. See the [Sui 3.0 migration guide](https://sdk.mystenlabs.com/sui/migrations/sui-3.0).
+The SDK targets `@mysten/sui@^3.0.1` and `@mysten/bcs@^2.1.4`. Use the same Sui SDK major across the app and its Mysten peers, including dApp Kit and Enoki when installed. See the [Sui 3.0 migration guide](https://sdk.mystenlabs.com/sui/migrations/sui-3.0).
 
 Keep the package version your application already requires. These instructions follow the npm packages in `SugarCasino/ts-sdks`. A skill version does not specify an SDK release.
 
@@ -164,13 +165,13 @@ const base64 = await client.sugar.serializeTransactionToBase64({
 
 Use `client.sugar.getGameParameters({ game, coinType, ...options })` when an app needs live on-chain game bounds or RTP parameters. `coinType` is required because parameters are stored per game and coin type. The SDK already converts generated Move float fields to JavaScript numbers.
 
-The SDK caches parsed parameters for `cacheTtl`, which defaults to 30 minutes. Pass `ignoreCache: true` to force an on-chain refresh when stale parameters would be risky. Pass a non-positive `cacheTtl` to `sugar({ cacheTtl })` to disable SDK-managed game parameter caching, or call `client.sugar.reset()` to clear cached reads for that extension instance.
+The SDK caches parsed parameters for `cacheTtl`, which defaults to 30 minutes. Concurrent reads share a pending load until it settles. On a cached read, aborting a caller’s signal cancels that caller’s wait. Other callers can still receive the result. Pass `ignoreCache: true` to force an on-chain refresh when stale parameters would be risky. Pass a non-positive `cacheTtl` to `sugar({ cacheTtl })` to disable SDK-managed game parameter caching, or call `client.sugar.reset()` to clear cached reads for that extension instance. Subsequent PvP Coinflip lobby reads fetch a fresh registry ID even when a lookup started before the reset is still pending.
 
 For event parsing, raw generated BCS numeric conversion, and direct BCS event helpers, use [event-parsing](../event-parsing/SKILL.md).
 
 ## Gotchas
 
-- Set custom coin `decimals` to an integer from 0 through 255, the range of Sui’s on-chain coin metadata.
+- Set custom coin `decimals` to an integer from 0 through 255, the range of Sui’s on-chain coin metadata. When two keys identify the same coin type, configure identical decimals and price-info object IDs.
 - Invalid package/object ids, coin metadata (`coinType`, `decimals`, or `priceInfoObjectId`), or missing price-info object ids throw `TypeError`. Unsupported networks and coin types throw `RangeError`.
 - Keep frontends and backends on the same `owner` wallet address used to build transactions.
 - Keep amounts as `bigint` once they leave the UI layer.
