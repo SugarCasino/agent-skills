@@ -40,7 +40,7 @@ Validate non-default `betCount` against `max_number_of_games`.
 const tx = client.sugar.tx.createGameBet({
 	game: 'limbo',
 	owner,
-	coinType: '0x2::sui::SUI',
+	coinType,
 	stake: 1_000_000_000n,
 	targetMultiplier,
 });

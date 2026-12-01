@@ -10,7 +10,7 @@
 			"assertions": [
 				"Uses parseSugarEvent or parseGameEvent from @sugarcasino/sdk/utils",
 				"Parses event.bcs with client.sugar.bcs.BetResultEvent.parse when showing manual staged decoding",
-				"Passes the parsed game into parseGameDetails",
+				"Reads decoded gameDetails or passes the parsed game into parseGameDetails",
 				"Mentions fromMoveFloat for generated Move float structs when showing manual staged decoding",
 				"Does not hand-decode game_details byte arrays"
 			]

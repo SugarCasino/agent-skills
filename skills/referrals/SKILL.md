@@ -28,7 +28,7 @@ import { SuiGrpcClient } from '@mysten/sui/grpc';
 import { sugar } from '@sugarcasino/sdk';
 
 const client = new SuiGrpcClient({ baseUrl, network }).$extend(
-	sugar({ partner: '0xpartner_wallet_address' }),
+	sugar({ partner: partnerWalletAddress }),
 );
 ```
 
@@ -43,14 +43,15 @@ Keep the same partner for the lifetime of a client. If attribution changes by ca
 Read the claimable amount before displaying a reward or asking the wallet to claim it. Commission claims use a selected supported coin; level-up USD reward claims use the configured USDC coin.
 
 ```ts
+const { coinType } = client.sugar.getConfig().coins.sui;
 const claimableCommission = await client.sugar.view.referral.getCommission({
 	owner,
-	coinType: '0x2::sui::SUI',
+	coinType,
 });
 
 const commissionTx = client.sugar.tx.referral.claimCommission({
 	owner,
-	coinType: '0x2::sui::SUI',
+	coinType,
 });
 
 const claimableLevelUpRewards = await client.sugar.view.referral.getLevelUpUsdRewards({ owner });

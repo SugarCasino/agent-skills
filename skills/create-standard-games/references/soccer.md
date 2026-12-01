@@ -45,7 +45,7 @@ Validate non-default `betCount` against `max_number_of_shots`.
 const tx = client.sugar.tx.createGameBet({
 	game: 'soccer',
 	owner,
-	coinType: '0x2::sui::SUI',
+	coinType,
 	stake: 1_000_000_000n,
 	configId,
 	countryId,

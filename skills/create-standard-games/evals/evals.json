@@ -43,8 +43,8 @@
 			],
 			"assertions": [
 				"Uses parseSugarEvent or parseGameEvent",
-				"Uses client.sugar.bcs.BetResultEvent.parse(event.bcs)",
-				"Uses parseGameDetails with the game from parseGameEvent",
+				"Uses the decoded event.data or parses event.bcs with client.sugar.bcs.BetResultEvent",
+				"Reads decoded gameDetails or uses parseGameDetails with the game from parseGameEvent",
 				"Uses fromMoveFloat for adjusted_oracle_usd_coin_price",
 				"Does not hand-decode game_details"
 			]

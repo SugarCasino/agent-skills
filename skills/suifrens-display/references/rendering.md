@@ -59,6 +59,6 @@ Put outfit options in `renderOptions.kit`, such as `{ type: 'runner', color: '#e
 
 A custom `SoccerTeamKit` from `/kits` contains `code` (one to four uppercase letters or digits), `primary`, `secondary`, and `accent` (six-digit hex colors with a leading `#`), and a supported `pattern` such as `'vertical'`. The resolver swaps primary and secondary colors for `side: 'away'` and retains only the declared team fields. The renderer generates its own SVG identifiers.
 
-`GLOBAL` is a built-in preset. Use `{ type: 'soccer', country: 'GLOBAL' }` to select it directly, or reuse the resolved kit as `{ type: 'soccer', team: resolveSoccerTeamKit('GLOBAL') }`. The resolver preserves the preset's `GLOBAL` code and appearance when you pass back the resolved object.
+`GLOBAL` is a built-in preset. Use `{ type: 'soccer', country: 'GLOBAL' }` to select it directly, or reuse the resolved kit as `{ type: 'soccer', team: resolveSoccerTeamKit('GLOBAL') }`. Reusing the resolved object requires the GLOBAL kit fix on `main`. On 0.1.0-beta.3, select `country: 'GLOBAL'` directly.
 
 The shared static `gesture` prop accepts `'thumbs_up'`, `'thumbs_down'`, and `'point'`. Gestures work on both full-body species and both image renderers. A held object takes precedence, and head portraits ignore gestures. Static gestures do not require an animation timeline.

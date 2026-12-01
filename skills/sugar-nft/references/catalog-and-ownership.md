@@ -13,9 +13,6 @@ const { object } = await client.core.getObject({
 	include: { content: true },
 });
 
-if (object instanceof Error) {
-	throw object;
-}
 if (!object.content) {
 	throw new Error('NFT factory did not return content.');
 }
@@ -25,7 +22,7 @@ const specs = factory.specs.contents.map(({ value }) => ({
 	id: value.id,
 	name: value.name,
 	description: value.description,
-	imageUrl: value.url.url,
+	url: value.url.url,
 	price: value.price,
 }));
 ```
