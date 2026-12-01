@@ -26,6 +26,8 @@ The server listens on port 3000. Reuse a running instance if it already has the 
 
 Use the individual NFT's full object ID from the selected network for `:suifrenId`. A wallet address, package ID or collection type cannot replace it. If the user provides only a collection URL, find a verified individual object ID rather than reusing the package address. For `:name`, use the case-sensitive catalogue name and URL-encode spaces and special characters.
 
+Invalid Suifren object IDs return HTTP 400 before any Sui read. A server instance runs up to four renders concurrently. On HTTP 503, honor the `Retry-After` header before retrying. Each Suifren render reads up to eight pages of 32 dynamic fields and looks up at most 32 equipped accessories. An incomplete scan returns HTTP 500.
+
 ## Query parameters
 
 | Parameter | Formats     | Default | Accepted values                                              |
