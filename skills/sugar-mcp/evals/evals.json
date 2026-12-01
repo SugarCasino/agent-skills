@@ -221,14 +221,14 @@
 		{
 			"id": "mcp-session-tool-boundaries",
 			"prompt": "I have two named session wallets. Can I use the second one for a SweetHouse deposit and an NFT V1 mint with execute mode?",
-			"expected_output": "Uses the selected UUID for SweetHouse session execution; explains omitted IDs select the first saved wallet, and NFT mint requires owner and browser approval.",
+			"expected_output": "Uses the selected UUID for SweetHouse session execution, explains that omitted IDs select the first saved wallet, and explains that NFT mint requires owner and a compatible browser approval site for execution. The hosted site supports games.",
 			"sources": ["https://github.com/SugarCasino/agent-skills/tree/main/skills/sugar-mcp"],
 			"assertions": [
 				"Uses sessionWalletId to select the intended saved wallet for SweetHouse",
 				"Uses executionWallet: session only for supported tools",
 				"States omitting sessionWalletId selects the first saved wallet",
 				"Does not pass executionWallet or sessionWalletId to NFT mint",
-				"Explains NFT mint execute requires owner and browser approval"
+				"Explains NFT mint execute requires owner and a compatible browser approval site because the hosted site supports games"
 			]
 		},
 		{

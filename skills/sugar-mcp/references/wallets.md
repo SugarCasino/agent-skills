@@ -13,7 +13,9 @@ Pair a browser wallet with these tools:
 
 `sugar_login` opens a secure browser wallet pairing flow. `sugar_logout` forgets the paired wallet for the selected network. `get_connection_status` reads connection state without exposing secrets. `get_execution_status` checks browser approval status for an execute-mode transaction request.
 
-In `mode: "execute"` with the connected wallet, the user signs in the browser. Use `get_execution_status` with the returned request ID to check the result. MCP reports `approved` after the selected network confirms the expected digest, the paired sender, and successful execution. Requests without a confirmed receipt expire.
+In `mode: "execute"` with the connected wallet, the requested `owner` must resolve to the authorized paired address for that network. The paired wallet signs in the browser. Use `get_execution_status` with the returned request ID to check the result. MCP reports `approved` after the originating network confirms the expected digest, the authorized paired sender, and successful execution.
+
+A request can expire before the wallet reports submission. An `unconfirmed` result includes the digest reported by the wallet. Poll the same request ID before considering another submission. Receipt lookup stays on the originating network even if the server default changes or the status call supplies a different network. A matching approval callback can be retried without creating a new approval.
 
 The hosted Sugar approval site supports game transactions. For connected-wallet execution of SweetHouse, NFT mint, or referral claims, configure a compatible approval site locally or build unsigned bytes for a wallet to sign.
 
@@ -30,6 +32,8 @@ Use these tools for persistent local session wallets:
 `setup_session_wallet` opens a one-time setup page in the default local browser and returns `setup-pending`. Continue in that browser to create or recover a wallet or import a `suiprivkey...` export. The setup link and wallet secrets stay in the browser flow.
 
 Named session wallets survive restarts and are shared between networks. Use the returned wallet's UUID as `sessionWalletId` on supported wallet reads and game/SweetHouse tools to select it; omitting the ID selects the first saved wallet. Do not infer that the most recently created wallet becomes the default.
+
+If setup was interrupted after the keychain write, check `get_session_wallet` before starting setup again. MCP completes the pending save on the next wallet read. For unreadable or unrecognized wallet metadata, restore the metadata file before retrying. Malformed profile entries are skipped when listing wallets.
 
 `get_session_wallet` reads the local session wallet's public address, balances, funding QR code, and funding links. If the response is `setup-required`, use `setup_session_wallet` to start setup at the user's request.
 

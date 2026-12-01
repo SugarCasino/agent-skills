@@ -13,7 +13,7 @@ Choose the mode that matches the user's request:
 | `dry-run` | The user needs raw and summarized Sui simulation data for the unsigned transaction. |
 | `execute` | The user explicitly wants MCP to execute through paired browser-wallet approval or a local session wallet. |
 
-The default mode is `build`; pass `mode: "read-only"` explicitly for a plan without bytes. Read-only plans may omit transaction-required fields; build and dry-run need them. Only game and SweetHouse tools support `executionWallet: "session"`; NFT mint and referral claims execute through paired browser-wallet approval and still require `owner`.
+The default mode is `build`. Pass `mode: "read-only"` explicitly for a plan without bytes. Read-only plans may omit transaction-required fields. Build and dry-run need those fields. Only `execute` can lead to signing or submission through MCP. Only game and SweetHouse tools support `executionWallet: "session"`. NFT mint and referral claims require `owner` and use paired browser-wallet approval in execute mode.
 
 App-capable clients may render the bundled Sugar Transaction Inspector UI. The App inspects results; signing and execution occur through the wallet paths described below. All tool responses should include text `content` and `structuredContent`.
 
@@ -27,7 +27,7 @@ App-capable clients may render the bundled Sugar Transaction Inspector UI. The A
 - `owner` accepts a Sui address, SuiNS name, or SuiNS subname in build, dry-run, paired-wallet execute, NFT, wallet, SweetHouse, and referral reads.
 - `coinType` defaults to the SDK-configured SUI coin type.
 - `amount`, `stake`, and `cashStake` are currency amounts, such as `1` or `1.5`, not base units. Use decimal strings for exact values (`"1.5"`); `stake: 1` means one whole coin, whereas the SDK takes base units (`1_000_000_000n` for one SUI).
-- Both `config.coins.sui` and `config.coins.usdc` accept partial `coinType`, `decimals`, and `priceInfoObjectId` overrides. Programmatic inputs omit nested `undefined` fields before SDK validation; concrete values such as `decimals: 0` are preserved. JSON callers should omit absent fields.
+- Both `config.coins.sui` and `config.coins.usdc` accept partial `coinType`, `decimals`, and `priceInfoObjectId` overrides. Set `decimals` to an integer from 0 through 255. Programmatic inputs omit nested `undefined` fields before SDK validation, and concrete values such as `decimals: 0` are preserved. JSON callers should omit absent fields.
 - `gasBudget` is in MIST.
 - On game and SweetHouse tools, `executionWallet` is `"connected"` or `"session"` for execute mode. `"connected"` opens browser approval; `"session"` signs and submits with the local session wallet.
 - `sessionWalletId` selects a named local session wallet when supported and defaults to the first wallet.
@@ -54,29 +54,29 @@ Use `read_game_metadata` before showing or validating live stake limits, RTP, Ke
 
 For natural-language Soccer country requests, match the returned country name in `parameters.countries.contents[].value` and pass its `key` as `countryId`; do not guess an ID or substitute an ISO code.
 
+For standard wagers, review `stake` and `cashStake` in the summary. `stake` is the wager amount. `cashStake` is the wallet's contribution to it, with gas accounted for separately. Simulated balance changes for assets with unknown decimals are reported in base units.
+
 ## PvP Coinflip tools
 
 - `build_pvp_coinflip_create_transaction`: `owner`, `stake`, `creatorSide`, optional `isPrivate`
-- `build_pvp_coinflip_join_transaction`: `owner`, `gameId`, optional `coinType`
+- `build_pvp_coinflip_join_transaction`: `owner`, `gameId`, optional `coinType`, and optional `maxStake` (required for session execution)
 - `build_pvp_coinflip_cancel_transaction`: `owner`, `gameId`, optional `coinType`
 
 PvP Coinflip create uses the MCP field name `creatorSide`; the SDK builder receives that value as `side`. PvP Coinflip cancel does not accept `metadata` or `useGasCoin`.
 
-For PvP join, expect live object reads while building or dry-running because the SDK resolves the current game stake from the game object.
+For PvP join, the SDK resolves the live stake from the game object. Set `maxStake` to the player's authorized maximum in lobby currency units, using a decimal string such as `"1.5"` for 1.5 USDC. The cap excludes gas. MCP rejects a join if the live stake exceeds the supplied cap.
 
 ## NFT, referral, and SweetHouse tools
 
-- `build_nft_v1_mint_transaction`: `owner`, `specId`, optional `gasBudget`, optional `useGasCoin`
+- `build_nft_v1_mint_transaction`: `owner`, `specId`, optional `maxPrice`, optional `gasBudget`, optional `useGasCoin`
 - `build_referral_commission_claim_transaction`: `owner`, optional `coinType`
 - `build_referral_level_up_usd_rewards_claim_transaction`: `owner`
 - `build_sweethouse_deposit_transaction`: `owner`, `amount`, optional `coinType`, optional `gasBudget`, optional `useGasCoin`
 - `build_sweethouse_redeem_request_transaction`: `owner`, `amount`, optional `coinType`, optional `gasBudget`
 - `build_sweethouse_claim_own_redeem_request_after_delay_transaction`: `owner`, `requestId`, optional `coinType`, optional `gasBudget`
 
-NFT V1 minting resolves the selected spec's SUI price from the configured NFT factory when building.
+NFT V1 minting resolves the selected spec's SUI price from the configured NFT factory when building. When the installed tool advertises `maxPrice`, pass it as a non-negative integer string in MIST, such as `"1000000000"` for 1 SUI, to reject a mint whose live price exceeds the cap. The cap excludes gas. If the installed tool lacks this field and the caller requires a cap, use the SDK mint builder with its `maxPrice` option.
 
-Spending caps for NFT V1 mint and PvP Coinflip join are available through the TypeScript SDK's `maxPrice` and `maxStake` options. Leave these fields out of MCP tool calls.
-
-Referral claim builders transfer the claimed coin to `owner`. Use `get_referral_commission` or `get_referral_level_up_usd_rewards` before presenting claimable amounts.
+Referral claim builders transfer the claimed coin to `owner`. Use `get_referral_commission` or `get_referral_level_up_usd_rewards` before presenting claimable amounts. In current builds, the level-up claim plan reports `referral::claim_referrer_level_up_usd_rewards_v2` in the resolved referral package.
 
 SweetHouse tools support `mode: "read-only"` to explain targets and required inputs without transaction bytes; build, dry-run, and execute modes require SDK-required fields. SweetHouse delayed claim `requestId` must be a Sui object id, and the signer must be the request creator.
