@@ -34,7 +34,7 @@ Both React image renderers hide the ground shadow by default. Pass the boolean `
 
 ## External assets and SVG exports
 
-The root renderer uses cacheable external accessory SVGs. The `/embed` entry embeds catalogue artwork and is the choice for standalone SVG markup. Server-side static markup does not run animation effects.
+The root renderer uses cacheable external accessory SVGs. The `/embed` entry embeds catalogue artwork and is the choice for standalone SVG markup. Both renderers apply the active species’ placement to catalogue accessories and kits. Server-side static markup does not run animation effects.
 
 An explicit accessory `renderOptions.assetSrc` overrides ordinary catalogue artwork in both renderers. The embedded renderer still references an explicit override directly: a remote URL is not made self-contained. Supply a self-contained SVG data URL if an export must work offline. Check asset URLs in the consumer's built app too; a sibling source alias can hide broken URLs.
 
@@ -59,6 +59,8 @@ Put outfit options in `renderOptions.kit`, such as `{ type: 'runner', color: '#e
 
 A custom `SoccerTeamKit` from `/kits` contains `code` (one to four uppercase letters or digits), `primary`, `secondary`, and `accent` (six-digit hex colors with a leading `#`), and a supported `pattern` such as `'vertical'`. The resolver swaps primary and secondary colors for `side: 'away'` and retains only the declared team fields. The renderer generates its own SVG identifiers.
 
-`GLOBAL` is a built-in preset. Use `{ type: 'soccer', country: 'GLOBAL' }` to select it directly, or reuse the resolved kit as `{ type: 'soccer', team: resolveSoccerTeamKit('GLOBAL') }`. Reusing the resolved object requires the GLOBAL kit fix on `main`. On 0.1.0-beta.3, select `country: 'GLOBAL'` directly.
+`GLOBAL` is a built-in preset. Use `{ type: 'soccer', country: 'GLOBAL' }` to select it directly, or reuse the resolved kit as `{ type: 'soccer', team: resolveSoccerTeamKit('GLOBAL') }`. Reusing the resolved object works in `0.1.0-beta.4`. On `0.1.0-beta.3`, select `country: 'GLOBAL'` directly.
 
 The shared static `gesture` prop accepts `'thumbs_up'`, `'thumbs_down'`, and `'point'`. Gestures work on both full-body species and both image renderers. A held object takes precedence, and head portraits ignore gestures. Static gestures do not require an animation timeline.
+
+In `0.1.0-beta.4`, update CSS selectors on `data-suifren-gesture` from `thumbs-up` and `thumbs-down` to `thumbs_up` and `thumbs_down`. The `point` selector and React prop values keep their existing spelling.

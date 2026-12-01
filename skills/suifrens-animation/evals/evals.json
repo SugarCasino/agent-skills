@@ -46,7 +46,7 @@
 			"assertions": [
 				"Uses preset death3 and enables the image shadow",
 				"Uses one iteration explicitly or by default and sets holdOnComplete to true",
-				"Explains that looping belongs to the preview and the preset supplies falling shadow behavior"
+				"Explains that looping belongs to the preview and the preset supplies projected shadow behavior"
 			]
 		}
 	]
