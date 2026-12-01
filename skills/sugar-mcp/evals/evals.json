@@ -244,6 +244,20 @@
 				"Uses stake: \"1.5\" for an exact MCP currency amount",
 				"Does not pass 1500000 as the MCP stake for 1.5 USDC"
 			]
+		},
+		{
+			"id": "sugar-mcp-custom-wallet-origin",
+			"prompt": "On @sugarcasino/mcp@0.0.1-beta.2 my custom approval site opens at http://localhost:5173 but the bridge returns 403. SUGAR_MCP_BRIDGE_WEB_URL is http://localhost:5173/approval. What should I set? How does a build from ts-sdks/main handle this URL?",
+			"expected_output": "Configures the exact browser origin http://localhost:5173 and explains the comparison with the browser Origin header. Distinguishes beta.2 from main, which normalizes the configured URL to its origin.",
+			"sources": [
+				"https://github.com/SugarCasino/ts-sdks/blob/ac7cd5846ffe5bbefe634bd19dc0dd6099aa2772/packages/mcp/src/wallet/bridge.ts",
+				"https://github.com/SugarCasino/ts-sdks/blob/c9467fb6788544590da64c4267189129ca9179ae/packages/mcp/src/wallet/origin.ts"
+			],
+			"assertions": [
+				"Sets SUGAR_MCP_BRIDGE_WEB_URL to http://localhost:5173 without a path or trailing slash",
+				"Explains why the original value differs from the browser Origin header",
+				"Explains that main accepts an HTTP(S) URL with a path and derives its origin"
+			]
 		}
 	]
 }

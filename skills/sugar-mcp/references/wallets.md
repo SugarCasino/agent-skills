@@ -21,7 +21,9 @@ A request can expire before the wallet reports submission. An `unconfirmed` resu
 
 The hosted Sugar approval site supports game transactions. For connected-wallet execution of SweetHouse, NFT mint, or referral claims, configure a compatible approval site locally or build unsigned bytes for a wallet to sign.
 
-The MCP login and logout tools use the locally configured browser origin. Set `SUGAR_MCP_BRIDGE_WEB_URL` in the server environment to customize it. The tools accept `timeoutMs`, `maxBodyBytes`, `open`, and `noOpen`. The standalone CLI accepts `--web-url`. For an expired or invalid browser request, restart the corresponding flow.
+Set `SUGAR_MCP_BRIDGE_WEB_URL` to the approval site's HTTP(S) origin, for example `http://localhost:5173`. The standalone CLI also accepts `--web-url`. The login and logout tools read this local configuration and accept `timeoutMs`, `maxBodyBytes`, `open`, and `noOpen`.
+
+On `ts-sdks/main`, the bridge uses the URL's origin for pairing, approval, and logout. Paths and trailing slashes resolve to the same origin. URLs with embedded credentials or schemes other than HTTP(S) are rejected. In MCP `0.0.1-beta.2`, the bridge compares the configured string directly with the browser's `Origin` header. If a custom site returns 403, use the exact origin without a path or trailing slash. For an expired browser request, restart the corresponding flow.
 
 ## Local session wallet
 
