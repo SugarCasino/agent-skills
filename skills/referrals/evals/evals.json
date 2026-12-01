@@ -17,7 +17,7 @@
 		},
 		{
 			"id": "referrals-commission-claim",
-			"prompt": "In my @sugarcasino/sdk app, how do I check a referrer's SUI commission and build an unsigned claim transaction without hand-writing a Move call?",
+			"prompt": "In my @sugarcasino/sdk app, how do I check a referrer's SUI commission and build an unsigned claim transaction without hand-writing a Move call? Does a 0n result prove there is no commission?",
 			"expected_output": "Uses client.sugar.view.referral.getCommission({ owner, coinType }) for the simulated claimable amount and client.sugar.tx.referral.claimCommission({ owner, coinType }) for the unsigned transaction. It explains that the read returns 0n when it cannot be claimed or simulated and the claim transfers the resulting coin to owner.",
 			"sources": ["https://github.com/SugarCasino/agent-skills/tree/main/skills/referrals"],
 			"assertions": [
@@ -25,7 +25,8 @@
 				"Uses client.sugar.tx.referral.claimCommission",
 				"Passes owner and coinType",
 				"Does not hand-write a referral Move target",
-				"States that the claim transaction is unsigned until the app submits it"
+				"States that the claim transaction is unsigned until the app submits it",
+				"Explains that 0n can also result from a failed claim construction, simulation, or decoding"
 			]
 		}
 	]

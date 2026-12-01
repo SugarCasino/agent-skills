@@ -67,6 +67,19 @@
 				"Keeps nested config override values concrete or omits the field",
 				"Does not disable strict TypeScript checks or introduce casts to bypass them"
 			]
+		},
+		{
+			"id": "installation-unsigned-integer-inputs",
+			"prompt": "Does toU8 accept '0x10', '1e2', or 2n? What happens with a blank string or 1.5?",
+			"expected_output": "Gives the converted JavaScript numbers and distinguishes a blank input from a fractional result.",
+			"sources": [
+				"https://github.com/SugarCasino/ts-sdks/blob/5700888cd3dc36442634afb1504362c6a6685925/packages/sdk/src/utils/numeric.ts"
+			],
+			"assertions": [
+				"Gives 16, 100, and 2 as number results",
+				"States that a blank string throws TypeError",
+				"States that 1.5 throws RangeError"
+			]
 		}
 	]
 }

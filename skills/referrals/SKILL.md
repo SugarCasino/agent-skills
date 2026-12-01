@@ -60,7 +60,7 @@ const levelUpRewardsTx = client.sugar.tx.referral.claimLevelUpUsdRewards({
 });
 ```
 
-The view methods simulate their matching claim transaction and return `0n` when a claim is unavailable or cannot be simulated. The builders produce unsigned transactions that transfer the claimed coin to `owner`; submit or serialize them through the application's normal wallet flow.
+Both views return the simulated claim amount in base units. A result of `0n` can mean a zero balance or a failure to build the claim, simulate it, or decode the returned coin. The builders produce unsigned transactions that transfer the claimed coin to `owner`. Submit or serialize them through the application's normal wallet flow.
 
 Use `client.sugar.getConfig().coins` for supported commission `coinType` values and display decimals. Do not infer that a balance is claimable simply because a referrer or partner exists.
 

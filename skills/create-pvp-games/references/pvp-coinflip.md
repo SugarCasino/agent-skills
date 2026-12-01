@@ -85,7 +85,7 @@ Keep cancellation tied to the on-chain `gameId`; do not reuse create or join pay
 
 `getPvPCoinflipGames()` lists unresolved matches from the PvP registry on the active network.
 
-- Registry membership is the live pending-state signal.
+- Registry membership is the live pending-state signal. The SDK requests game values inline with the dynamic-field page. If that request fails, it retries the page without values and fetches the referenced games in bulk. An aborted signal stops the fallback.
 - Joined and resolved games are removed from the registry and their live `Game` objects are deleted.
 - Per-object fetch or parse failures are skipped by default so a stale registry entry does not reject the whole lookup.
 - Pass `throwOnError: true` when the caller wants strict rejection.
