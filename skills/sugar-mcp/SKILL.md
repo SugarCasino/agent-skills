@@ -24,7 +24,7 @@ The MCP server uses `@sugarcasino/sdk` to read config, game metadata, balances, 
 Use Node.js `^24.0.0 || ^26.0.0`. Run this command to add Sugar MCP to detected coding agents.
 
 ```bash
-npx add-mcp @sugarcasino/mcp@latest --name sugar
+npx add-mcp @sugarcasino/mcp@beta --name sugar
 ```
 
 Use manual stdio configuration only when the user needs to configure one MCP client explicitly or their environment does not support `add-mcp`:
@@ -34,7 +34,7 @@ Use manual stdio configuration only when the user needs to configure one MCP cli
 	"mcpServers": {
 		"sugar": {
 			"command": "npx",
-			"args": ["-y", "@sugarcasino/mcp@latest"]
+			"args": ["-y", "@sugarcasino/mcp@beta"]
 		}
 	}
 }
@@ -42,7 +42,7 @@ Use manual stdio configuration only when the user needs to configure one MCP cli
 
 After a config change, ask the user to restart or reload the MCP client to start the server.
 
-For beta use, verify that `@beta` resolves to a compatible release and replace `@latest` with `@beta` in the examples.
+Sugar MCP is published under the npm `beta` tag. Keep `@beta` in these commands: `@latest` does not point to a release with the server yet.
 
 Use the plugin bundle when the user wants marketplace installation or the bundled client integration. The package ships manifests for Codex, Claude Code, and Cursor; those manifests register the version-pinned `@sugarcasino/mcp` stdio server automatically.
 
@@ -134,6 +134,7 @@ For common MCP inputs, standard game fields, PvP Coinflip fields, NFT mint input
 - Use `get_referral_commission` or `get_referral_level_up_usd_rewards` before presenting a claimable referral amount. Use the matching referral claim transaction tool only for a plan, build, dry-run, or explicit execute-mode request.
 - Use SweetHouse transaction tools for public pool liquidity flows. Do not route deposits or redeem requests through standard game, referral, or NFT builders.
 - Report tool errors with the missing field, unsupported config, network, or coin detail needed to retry.
+- For telemetry questions, check the README for the installed MCP version. Builds with metadata-only telemetry accept `--no-telemetry` or `SUGAR_MCP_TELEMETRY=0` in the server environment. Restart the server after changing either setting. Older builds can collect tool inputs and results.
 - The server targets MCP 2026-07-28: modern clients send version and capabilities in each request's `_meta` and may call `server/discover` without initialization. Older clients can still use the initialization handshake. For embedded stdio startup, use `startSugarMcpServer()`; for programmatic integration, use `createSugarMcpServer()` and connect it through the MCP SDK 2 transport.
 - When using the ext-apps 2 / MCP SDK 2 server, distinguish returned tool failures (`isError: true`) from rejected protocol requests. An unknown tool rejects with invalid params (`-32602`); refresh `tools/list` and use an advertised name. Schema-validation failures are tool errors, and Sugar handler failures include text and structured error details. Existing MCP Apps 1.x hosts remain compatible.
 - Invalid SDK configuration (package/object ids, coin metadata, or missing price-info object ids) and invalid top-level partner values throw `TypeError`; correct the affected `config` or `partner` input before retrying.
