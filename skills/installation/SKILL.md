@@ -60,7 +60,7 @@ Use these utilities instead of local replacements when relevant: `parseCoinType`
 Utility behavior:
 
 - `toBigInt(value)` accepts `bigint`, finite numbers, strings parsed by native `BigInt()`, and booleans. Finite numbers truncate toward zero (`5.9` becomes `5n` and `-0.9` becomes `0n`). Strings can include base prefixes such as `0x`, and blank strings become `0n`. Invalid inputs throw `TypeError`. Negative converted values throw `RangeError`. Convert decimal currency inputs separately using the configured coin decimals.
-- `toU8(value)`, `toU16(value)`, and `toU32(value)` validate integer inputs in `0..255`, `0..65535`, and `0..4294967295`, respectively; they do not truncate fractions.
+- `toU8(value)`, `toU16(value)`, and `toU32(value)` return integers in `0..255`, `0..65535`, and `0..4294967295`, respectively. They use JavaScript `Number()` coercion, so `toU8('0x10')` returns `16`, `toU8('1e2')` returns `100`, and `toU8(2n)` returns `2`. Blank strings and non-finite results throw `TypeError`. Booleans, `null`, fractional results, and values outside the range throw `RangeError`.
 - `DEFAULT_QUERY_LIMIT` is `50`. `getPvPCoinflipGames()` uses it when options are omitted; include `limit: DEFAULT_QUERY_LIMIT` when also passing a cursor or another option.
 - `parseCoinType(type)` extracts the normalized first generic coin type from a Move object type string.
 - Event parsing, `parseGameDetails`, and raw Move float/i64 conversion belong in [event-parsing](../event-parsing/SKILL.md).
