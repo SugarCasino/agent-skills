@@ -37,6 +37,8 @@ Useful on-chain fields:
 
 Use `configId` from live `parameters.configs`. Resolve a natural-language country name against `parameters.countries.contents[].value` and pass its `key` as `countryId`. Use `shotZoneId` from the selected config's `shot_zone_ids`. Ask for clarification if no country name matches; do not guess an ID or substitute an ISO code.
 
+Use the selected configuration’s `min_stake` and `max_stake` for the stake input. Fall back to the coin’s game-wide bounds when the configuration range is unavailable.
+
 Validate non-default `betCount` against `max_number_of_shots`.
 
 ## Transaction

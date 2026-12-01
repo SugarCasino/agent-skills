@@ -9,7 +9,7 @@ Use the SDK PvP Coinflip builders, BCS helpers, and registry lookup behavior. Do
 1. Identify the PvP action: `create`, `join`, or `cancel`.
 2. Use the action-specific `client.sugar.tx.pvpCoinflip` builder.
 3. Pass `gameId` to `joinGame` and `cancelGame`.
-4. Use `client.sugar.getPvPCoinflipGames(options?)` for unresolved lobby state.
+4. Use `client.sugar.getPvPCoinflipGamesPage(options?)` for a paginated lobby or `getPvPCoinflipGames(options?)` for a single-page array.
 5. Use `client.sugar.bcs.PvPCoinflipGame.get({ client, objectId })` when one live pending game object is needed.
 6. Decode PvP events with generated BCS helpers.
 7. Decode any accompanying standard `BetResultEvent.game_details` with [event parsing](../../event-parsing/references/events.md).
@@ -85,25 +85,27 @@ Keep cancellation tied to the on-chain `gameId`; do not reuse create or join pay
 
 `getPvPCoinflipGames()` lists unresolved matches from the PvP registry on the active network.
 
-- Registry membership is the live pending-state signal. The SDK requests game values inline with the dynamic-field page. If that request fails, it retries the page without values and fetches the referenced games in bulk. An aborted signal stops the fallback.
+- Registry membership is the live pending-state signal. The SDK requests game values inline with the dynamic-field page. If that request fails, it retries the page without values and fetches the referenced games in bulk. An aborted signal stops the fallback. Concurrent callers share the registry ID lookup. A signal cancels that caller’s wait and follows its page and object requests.
 - Joined and resolved games are removed from the registry and their live `Game` objects are deleted.
 - Per-object fetch or parse failures are skipped by default so a stale registry entry does not reject the whole lookup.
 - Pass `throwOnError: true` when the caller wants strict rejection.
 - Forward supported dynamic-field options such as `limit`, `cursor`, or `signal`.
-- Calling without options uses `DEFAULT_QUERY_LIMIT` (`50`); passing an options object replaces that default, so include the limit explicitly when adding other options.
+- Both methods use `DEFAULT_QUERY_LIMIT` (`50`) whenever `limit` is omitted, including cursor-only and signal-only calls.
 - Each entry includes `coin_type`, derived from the Move object type. Use that coin type when joining or canceling the selected match.
-- The method returns an array for one registry page, without a next-page cursor or `hasNextPage`. Do not invent a `games.cursor` property or treat an empty parsed array as proof that no further registry entries exist; per-object failures can remove entries from the result.
+- Use `getPvPCoinflipGames()` for an array from a single page. For continuation, `getPvPCoinflipGamesPage()` returns `{ games, cursor, hasNextPage }` with the provider's metadata on both read paths. A page can have a continuation even when every game was skipped.
 
 ```ts
-import { DEFAULT_QUERY_LIMIT } from '@sugarcasino/sdk/utils';
-
-const games = await client.sugar.getPvPCoinflipGames({
-	limit: DEFAULT_QUERY_LIMIT,
-});
-for (const game of games) {
-	console.log(game.id, game.coin_type);
+const page = await client.sugar.getPvPCoinflipGamesPage({ signal });
+if (page.hasNextPage && page.cursor) {
+	const nextPage = await client.sugar.getPvPCoinflipGamesPage({
+		cursor: page.cursor,
+		signal,
+	});
+	// Append nextPage.games to the lobbies already displayed.
 }
 ```
+
+If `hasNextPage` is true, require a nonempty cursor that has not already been consumed before fetching the next page.
 
 ```ts
 const gameObject = await client.sugar.bcs.PvPCoinflipGame.get({ client, objectId: gameId });
@@ -135,7 +137,7 @@ When a flow also decodes `BetResultEvent`, use [event parsing](../../event-parsi
 1. Confirm whether the feature is create, join, or cancel.
 2. Wire the flow to the matching `pvpCoinflip.createGame`, `joinGame`, or `cancelGame` builder.
 3. For join or cancel, pass `gameId` and `coinType`.
-4. Read unresolved lobby state with `client.sugar.getPvPCoinflipGames()`.
+4. Read unresolved lobby state with the page helper when the UI exposes continuation.
 5. Fetch a specific live match with `client.sugar.bcs.PvPCoinflipGame.get({ client, objectId: gameId })` when needed.
 6. Parse emitted PvP events with generated BCS helpers.
 7. Parse `BetResultEvent.game_details` with [event parsing](../../event-parsing/references/events.md) when displaying bet result details.

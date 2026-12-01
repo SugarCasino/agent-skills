@@ -18,7 +18,7 @@ import {
 
 ## Game events
 
-Use events from the Sui core API (`SuiClientTypes.Event`) or minimal event envelopes. `parseGameEvent` requires only `eventType` and `module`; `parseSugarEvent` accepts the same fields plus optional `bcs: Uint8Array`, and returns `null` when the bytes are absent. Unsupported game identifiers return `null` before decoding.
+Use events from the Sui core API (`SuiClientTypes.Event`) or minimal event envelopes. `parseGameEvent` requires only `eventType` and `module`; `parseSugarEvent` accepts the same fields plus optional `bcs: Uint8Array`, and returns `null` when the bytes are absent. For a core bet result, keep its qualified game type argument in `eventType` so the SDK can identify the game. Unsupported game identifiers return `null` before decoding.
 
 Prefer `parseSugarEvent(event)` when the raw Sui event includes BCS bytes. It resolves the supported Sugar `game`, decodes the event payload, and includes decoded `gameDetails` for `BetResultEvent`.
 
