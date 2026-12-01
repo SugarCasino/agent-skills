@@ -27,7 +27,7 @@ Use the public Sugar SDK entrypoints. Check the installed package documentation 
 2. Install or verify `@sugarcasino/sdk`, `@mysten/sui`, and `@mysten/bcs`, matching the SDK package's Node.js and peer dependency requirements.
 3. Extend the existing Sui client with `sugar()`.
 4. Keep all Sugar transaction creation and serialization on that extended client instance.
-5. Use `client.sugar.getConfig()` for supported coins, object ids, NFT V1 package id, and price info when the UI or diagnostics need resolved config.
+5. Use `client.sugar.getConfig()` for supported coins, object ids, the NFT V1 package id, and price info. It returns an independent snapshot. Supply overrides through `sugar({ config })` when constructing the extension.
 6. Route game transaction work to `create-standard-games` or `create-pvp-games` after setup. Route SweetHouse deposits, redeem requests, or delayed self-claims to [sweethouse](../sweethouse/SKILL.md), partner attribution or referral claims to [referrals](../referrals/SKILL.md), and NFT V1 catalog, ownership, or mint flows to [sugar-nft](../sugar-nft/SKILL.md).
 
 ## Public surface
@@ -59,7 +59,7 @@ Use these utilities instead of local replacements when relevant: `parseCoinType`
 
 Utility behavior:
 
-- `toBigInt(value)` accepts `bigint`, finite numbers, integer strings, and booleans. Number inputs truncate toward zero (`5.9` becomes `5n`); it does not convert currency decimals into base units. Convert UI amounts with the configured coin decimals before calling builders, and prefer exact strings or `bigint` over imprecise numbers. Invalid inputs throw `TypeError`; negative normalized values throw `RangeError`.
+- `toBigInt(value)` accepts `bigint`, finite numbers, strings parsed by native `BigInt()`, and booleans. Finite numbers truncate toward zero (`5.9` becomes `5n` and `-0.9` becomes `0n`). Strings can include base prefixes such as `0x`, and blank strings become `0n`. Invalid inputs throw `TypeError`. Negative converted values throw `RangeError`. Convert decimal currency inputs separately using the configured coin decimals.
 - `toU8(value)`, `toU16(value)`, and `toU32(value)` validate integer inputs in `0..255`, `0..65535`, and `0..4294967295`, respectively; they do not truncate fractions.
 - `DEFAULT_QUERY_LIMIT` is `50`. `getPvPCoinflipGames()` uses it when options are omitted; include `limit: DEFAULT_QUERY_LIMIT` when also passing a cursor or another option.
 - `parseCoinType(type)` extracts the normalized first generic coin type from a Move object type string.
