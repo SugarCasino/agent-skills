@@ -96,6 +96,8 @@ npm install @sugarcasino/sdk@beta
 
 The SDK targets `@mysten/sui@^3.0.1` and `@mysten/bcs@^2.1.4`. Use the same Sui SDK major across the app and its Mysten peers, including dApp Kit and Enoki when installed. See the [Sui 3.0 migration guide](https://sdk.mystenlabs.com/sui/migrations/sui-3.0).
 
+To migrate an app from an older `@mysten/sui` major, run `npx @sugarcasino/codemod@beta --list` to see the available migrations, then preview one with `--dry --print` before applying it.
+
 Keep the package version your application already requires. These instructions follow the npm packages in `SugarCasino/ts-sdks`. A skill version does not specify an SDK release.
 
 ## Client setup
