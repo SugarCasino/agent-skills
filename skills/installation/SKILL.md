@@ -53,7 +53,7 @@ The package root exposes `sugar`, `SugarClient`, `SUGAR_COINS`, `SUPPORTED_SUI_N
 
 For a coin selector, read keys and metadata from `client.sugar.getConfig().coins`. The default `sui` entry resolves to TEST_SUI on testnet and native SUI on mainnet.
 
-Use these game-specific public types when useful: `GAMES`, `Game`, `StandardGame`, `PvPGame`, `CoinSide`, `PvPCoinflipAction`, `CreateGameBetOptions`, `CoinflipTransactionOptions`, `KenoTransactionOptions`, `LimboTransactionOptions`, `PlinkoTransactionOptions`, `RangeTransactionOptions`, `SoccerTransactionOptions`, `WheelTransactionOptions`, `CreatePvPCoinflipTransactionOptions`, `JoinPvPCoinflipTransactionOptions`, and `CancelPvPCoinflipTransactionOptions`.
+Use these game-specific public types when useful: `GAMES`, `Game`, `StandardGame`, `PvPGame`, `CoinSide`, `PvPCoinflipAction`, `CreateGameBetOptions`, `CoinflipTransactionOptions`, `KenoTransactionOptions`, `LimboTransactionOptions`, `PlinkoTransactionOptions`, `RangeTransactionOptions`, `SoccerTransactionOptions`, `WheelTransactionOptions`, `CreatePvPCoinflipTransactionOptions`, `JoinPvPCoinflipTransactionOptions`, and `CancelPvPCoinflipTransactionOptions`. These option types match exactly what `createGameBet` and the `pvpCoinflip` builders accept; the extension supplies the resolved config and partner itself.
 
 Use these utilities instead of local replacements when relevant: `parseCoinType`, `toBigInt`, `toU32`, `toU16`, `toU8`, `DEFAULT_QUERY_LIMIT`, `DEFAULT_GAS_BUDGET_MIST`, `RANGE_POINT_LIMIT`, `DEFAULT_RANGE_SCALE`, and `DEFAULT_LIMBO_MULTIPLIER_SCALE`. For event helpers, Move float/i64 conversion, and raw generated numeric parsing, use [event-parsing](../event-parsing/SKILL.md).
 
@@ -65,7 +65,7 @@ Utility behavior:
 - `parseCoinType(type)` extracts the normalized first generic coin type from a Move object type string.
 - Event parsing, `parseGameDetails`, and raw Move float/i64 conversion belong in [event-parsing](../event-parsing/SKILL.md).
 
-Transaction builders require non-negative safe integer numbers or `bigint` for base-unit amounts and bet counts. Passing a fractional or unsafe number directly to a builder throws `RangeError`. Convert decimal UI input to an exact base-unit `bigint` before building, for example `1_500_000_000n` for 1.5 SUI.
+Transaction builders accept only a safe integer `number` or a `bigint` from `0` through `2^64 - 1` (the Move `u64` maximum) for base-unit amounts and bet counts. Other value types, including numeric strings, throw `TypeError`; fractional, unsafe, negative, or larger values throw `RangeError`. Convert decimal UI input to an exact base-unit `bigint` before building, for example `1_500_000_000n` for 1.5 SUI.
 
 Do not import individual runtime game builders from `@sugarcasino/sdk`. Use the registered extension:
 

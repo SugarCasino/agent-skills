@@ -41,7 +41,7 @@ Read [references/public-pool.md](references/public-pool.md) for required inputs,
 ## Gotchas
 
 - Pass pool liquidity amounts as `amount`. The `stake` field belongs to game bets.
-- Use base-unit `bigint` amounts once values leave the UI layer. Deposit and redeem builders reject fractional and unsafe numeric amounts.
+- Use base-unit `bigint` amounts once values leave the UI layer. Deposit and redeem builders accept only a safe integer `number` or a `bigint` from `0` through `2^64 - 1`; other types throw `TypeError`, and fractional, unsafe, negative, or larger values throw `RangeError`.
 - Do not use `client.sugar.tx.createGameBet` for deposits, redeem requests, or delayed claims.
 - Do not use referral or NFT builders for SweetHouse liquidity flows.
 - Derive coin types and decimals from `client.sugar.getConfig().coins`; do not duplicate supported coin metadata unless the runtime config requires it.
