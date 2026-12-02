@@ -1,4 +1,4 @@
-# Event and numeric parsing reference
+# Event and numeric parsing
 
 ## Public imports
 
@@ -37,7 +37,7 @@ Without `packageIds`, only module and event names are checked, and the game come
 
 `client.sugar.getConfig().packageIds` holds only `nftV1` and any package ids you configured as overrides; game and core packages resolve through MVR names by default. It is not a complete allowlist, so supply the deployed Sugar package addresses your application trusts.
 
-## parseSugarEvent
+## One-call decoding
 
 `parseSugarEvent` resolves the supported Sugar `game`, decodes the event payload, and adds decoded `gameDetails` for `BetResultEvent`.
 
@@ -54,7 +54,7 @@ if (decoded && 'gameDetails' in decoded) {
 
 The result is `{ game, event: { type, data } }`, with `gameDetails` only for `BetResultEvent`. Raw decoded fields are in `decoded.event.data`, and the game details parser does not normalize Move float structs inside that data. Unsupported events and missing or non-`Uint8Array` BCS return `null`; malformed supported payloads can throw.
 
-## Manual staged decoding
+## Staged decoding
 
 Use this when the app needs direct access to `BetResultEvent` data:
 

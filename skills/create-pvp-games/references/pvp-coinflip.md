@@ -1,4 +1,4 @@
-# PvP Coinflip specification
+# PvP Coinflip
 
 Build PvP Coinflip with the `client.sugar.tx.pvpCoinflip` builders, BCS helpers, and registry lookups below. The MCP create input `creatorSide` maps to SDK `side`.
 

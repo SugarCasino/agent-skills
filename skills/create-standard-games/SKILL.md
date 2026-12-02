@@ -17,7 +17,7 @@ metadata:
 
 This skill covers app code that imports `@sugarcasino/sdk` and builds standard single-player game transactions. If the app setup is missing, use `installation` first. For `@sugarcasino/mcp` tools, use `sugar-mcp`. Use the SDK public API; do not invent transaction builders or copy Move call internals into app code.
 
-## Workflow
+## Default workflow
 
 1. Confirm the game id and read its reference before designing fields, validation, or result display:
    - `coinflip`: [references/coinflip.md](references/coinflip.md)
@@ -69,8 +69,6 @@ Pass plain application values and let the SDK encode them:
 - Every other value, including numbers, booleans, `bigint`, and short hex-looking strings such as `'42'` or `'0x10'`, is written as the UTF-8 text of `String(value)`.
 - `null` and `undefined` entries are skipped.
 
-`partner` and `referrer` are reserved keys: the SDK ignores them with a console warning and writes the configured partner first. For partner attribution, configure [referrals](../referrals/SKILL.md) once at the extension level and leave it out of bet payloads.
-
 Metadata stays generic `VecMap<string, vector<u8>>` data in events; decode it according to the app's own metadata contract.
 
 ## Live game parameters
@@ -87,4 +85,16 @@ const parameters = await client.sugar.getGameParameters({ game, coinType });
 - For games with a `configId` (keno, plinko, soccer, wheel), take it from live `parameters.configs` and do not duplicate configuration constants in app code.
 - Supported coin types and decimals come from `client.sugar.getConfig().coins`, not from game parameters.
 
-Do not model standard games with PvP builders, SweetHouse builders, or MCP transaction tool names.
+## Gotchas
+
+- Do not model standard games with PvP builders, SweetHouse builders, or MCP transaction tool names.
+- `partner` and `referrer` are reserved metadata keys: the SDK ignores them with a console warning and writes the configured partner first. For partner attribution, configure [referrals](../referrals/SKILL.md) once at the extension level and leave it out of bet payloads.
+
+## Implementation checklist
+
+- The target game's reference was read.
+- `stake`, `cashStake`, and `betCount` are base-unit `bigint` values or safe integers.
+- A `betCount` above `1` is checked against the game's maximum.
+- `owner` is the connected wallet address in every step.
+- Bet metadata has no `partner` or `referrer` key.
+- `BetResultEvent` is decoded with the event parsing helpers.

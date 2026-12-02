@@ -19,6 +19,13 @@ For application code that imports `@sugarcasino/sdk`, use `installation`, `creat
 
 The MCP server uses `@sugarcasino/sdk` to read config, game metadata, balances, coin objects, NFTs, and referral rewards, and to build or dry-run unsigned transactions. Execution requires explicit approval from a paired wallet or a local session wallet the user created.
 
+## Default workflow
+
+1. Install the server with `add-mcp`, a manual stdio configuration, or the [plugin bundle](#plugin-bundle).
+2. Confirm network, coins, NFT V1 package id, and game support with the [read tools](#read-tools).
+3. Pick the builder for the flow from [Transaction and wallet tools](#transaction-and-wallet-tools), and its mode and required fields from [references/transaction-tools.md](references/transaction-tools.md).
+4. Report tool errors with the missing field, unsupported config, network, owner, or coin detail needed to retry.
+
 ## Install
 
 Use Node.js `^24.0.0 || ^26.0.0`. This command adds Sugar MCP to detected coding agents:
@@ -40,11 +47,11 @@ Use manual stdio configuration only when the user needs to configure one MCP cli
 }
 ```
 
-After a config change, ask the user to restart or reload the MCP client. Keep `@beta` in these commands: the server is published under the npm `beta` tag, and `@latest` does not point to a release with the server yet.
+After a config change, ask the user to restart or reload the MCP client.
 
 ### Plugin bundle
 
-Use the plugin bundle when the user wants marketplace installation or the bundled client integration. Its Codex, Claude Code, and Cursor manifests register the version-pinned `@sugarcasino/mcp` stdio server through the bundled `.mcp.json`; the Antigravity manifest reads the same server from `mcp_config.json`. The plugin server can sign and submit with a local session wallet and opens local browser pages for wallet pairing. Do not tell users to edit the generated manifests, `.mcp.json`, or `mcp_config.json` by hand.
+Use the plugin bundle when the user wants marketplace installation or the bundled client integration. Its Codex, Claude Code, and Cursor manifests register the version-pinned `@sugarcasino/mcp` stdio server through the bundled `.mcp.json`; the Antigravity manifest reads the same server from `mcp_config.json`. The plugin server can sign and submit with a local session wallet and opens local browser pages for wallet pairing.
 
 Codex, from the public GitHub marketplace:
 
@@ -81,7 +88,7 @@ Start with these when network, coin, NFT V1 package id, or game support is uncle
 - `get_referral_commission`: simulated commission claimable by one referrer for a selected or default coin type.
 - `get_referral_level_up_usd_rewards`: simulated USD level-up rewards claimable by one referrer.
 
-Referral reads simulate the SDK claim transaction without submitting it and require `owner`. Commission reads and claims default to configured SUI; for USDC commissions, pass `config.sdk.coins.usdc.coinType` from `read_config` to both tools. Level-up USD rewards use configured USDC. A failed or unavailable simulation returns `referral.amount` as the base-unit string `"0"`. Call the read before presenting a claimable amount.
+Referral reads simulate the SDK claim transaction without submitting it and require `owner`. Commission reads and claims default to configured SUI; for USDC commissions, pass `config.sdk.coins.usdc.coinType` from `read_config` to both tools. Level-up USD rewards use configured USDC. A failed or unavailable simulation returns `referral.amount` as the base-unit string `"0"`.
 
 ## Transaction and wallet tools
 
@@ -95,9 +102,15 @@ Modes, required fields, and input rules for every builder are in [references/tra
 - Paired browser wallet: `sugar_login`, `sugar_logout`
 - Local session wallet: `setup_session_wallet` (opens the one-time setup flow in the local browser), `fund_session_wallet`
 
-Route each flow to its own builders: PvP Coinflip never goes through `build_coinflip_transaction`, and SweetHouse deposits or redeems never go through game, referral, or NFT builders. Do not invent tools for unsupported games. Slots are backend-driven and have no MCP transaction builder.
+Slots are backend-driven and have no MCP transaction builder.
 
-## Rules
+## Server behavior
+
+- MCP sends operational telemetry: tool name, network, duration, and success or failure, with a random identifier per server process. It excludes tool arguments, results, errors, RPC URLs, wallet addresses, and approval links. Disable it with `--no-telemetry`, `SUGAR_MCP_TELEMETRY=0` in the server environment, or `{ telemetry: false }` for an embedded server, then restart the server.
+- The server targets MCP 2026-07-28. Modern clients send version and capabilities in each request's `_meta` and may call `server/discover` without initialization; older clients can still use the initialization handshake. For embedded stdio startup, use `startSugarMcpServer()`. For programmatic integration, use `createSugarMcpServer()` and connect it through the MCP SDK 2 transport.
+- With the ext-apps 2 / MCP SDK 2 server, returned tool failures (`isError: true`) differ from rejected protocol requests. An unknown tool rejects with invalid params (`-32602`); refresh `tools/list` and use an advertised name. Schema-validation failures are tool errors, and Sugar handler failures include text and structured error details. Existing MCP Apps 1.x hosts remain compatible.
+
+## Gotchas
 
 - Keep MCP read-only with respect to user assets unless the user explicitly asks for `execute` mode or session-wallet setup or funding.
 - Paired-wallet `execute` opens browser approval. Session-wallet `execute` signs and submits directly with the local session wallet key stored in the OS keychain, so use it only for a dedicated low-funded wallet the user intentionally set up.
@@ -105,10 +118,15 @@ Route each flow to its own builders: PvP Coinflip never goes through `build_coin
 - `execute` mode, paired or session, rejects `config` and `providerUrl` and uses the trusted Sugar configuration and provider. Use `build` or `dry-run` to inspect a custom configuration.
 - Pass partner attribution as top-level `partner` (forwarded through `sugar({ partner })`) on standard game tools and PvP Coinflip create or join, never as `metadata.partner` or `metadata.referrer`. Other tools reject `partner`.
 - Each tool accepts only its documented inputs. An extra key, such as `partner` on a read or `config` on `sugar_login`, fails validation as an unrecognized key; remove it and retry.
-- Report tool errors with the missing field, unsupported config, network, owner, or coin detail needed to retry.
+- Route each flow to its own builders: PvP Coinflip never goes through `build_coinflip_transaction`, and SweetHouse deposits or redeems never go through game, referral, or NFT builders. Do not invent tools for unsupported games.
+- Call the referral read before presenting a claimable amount.
+- Keep `@beta` in install commands: the server is published under the npm `beta` tag, and `@latest` does not point to a release with the server yet.
+- Do not tell users to edit the generated manifests, `.mcp.json`, or `mcp_config.json` by hand.
 
-## Server behavior
+## Implementation checklist
 
-- MCP sends operational telemetry: tool name, network, duration, and success or failure, with a random identifier per server process. It excludes tool arguments, results, errors, RPC URLs, wallet addresses, and approval links. Disable it with `--no-telemetry`, `SUGAR_MCP_TELEMETRY=0` in the server environment, or `{ telemetry: false }` for an embedded server, then restart the server.
-- The server targets MCP 2026-07-28. Modern clients send version and capabilities in each request's `_meta` and may call `server/discover` without initialization; older clients can still use the initialization handshake. For embedded stdio startup, use `startSugarMcpServer()`. For programmatic integration, use `createSugarMcpServer()` and connect it through the MCP SDK 2 transport.
-- With the ext-apps 2 / MCP SDK 2 server, returned tool failures (`isError: true`) differ from rejected protocol requests. An unknown tool rejects with invalid params (`-32602`); refresh `tools/list` and use an advertised name. Schema-validation failures are tool errors, and Sugar handler failures include text and structured error details. Existing MCP Apps 1.x hosts remain compatible.
+- `network` is explicit wherever it matters.
+- `execute` mode or session-wallet setup or funding was explicitly requested.
+- Partner attribution, if any, is a top-level `partner`.
+- `read_game_metadata` ran before any live game input or non-default `betCount`.
+- Each call uses only that tool's documented inputs.

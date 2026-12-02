@@ -90,9 +90,7 @@ The optional extension fields `config`, `partner`, and `cacheTtl`, and optional 
 
 ## Config and coins
 
-Each `client.sugar.getConfig()` call returns an independent snapshot, so changing its nested fields affects only that snapshot. Configure overrides through `sugar({ config })` when creating the extension.
-
-For coin selectors, debugging, and inspection, read `coinType` and `decimals` from `client.sugar.getConfig().coins` instead of duplicating decimal constants in app code, unless runtime config requires it. Simple examples can pass the expected coin type directly. The default `sui` entry resolves to TEST_SUI on testnet and native SUI on mainnet. The resolved `coins` dictionary has a null prototype: check keys with `Object.hasOwn(coins, key)`; `Object.keys()`, `Object.values()`, and JSON serialization work as usual.
+For coin selectors, debugging, and inspection, read `coinType` and `decimals` from `client.sugar.getConfig().coins` instead of duplicating decimal constants in app code, unless runtime config requires it. Simple examples can pass the expected coin type directly. The default `sui` entry resolves to TEST_SUI on testnet and native SUI on mainnet.
 
 Standard games resolve the price-info object id from the selected coin's `priceInfoObjectId`. Custom coin `decimals` must be an integer from 0 through 255, the range of Sui's on-chain coin metadata. When two keys identify the same coin type, give them identical decimals and price-info object ids.
 
@@ -122,7 +120,7 @@ The root exposes `sugar`, `SugarClient`, `SUGAR_COINS`, `SUPPORTED_SUI_NETWORKS`
 
 ## Transactions
 
-Runtime builders live only on the registered extension. Do not import individual game builders from `@sugarcasino/sdk`, move builders out of `client.sugar.tx`, or rely on private package paths.
+Runtime builders live only on the registered extension.
 
 ```ts
 client.sugar.tx.createGameBet({ game, ...options });
@@ -140,11 +138,9 @@ client.sugar.getPvPCoinflipGamesPage(options); // { games, cursor, hasNextPage }
 client.sugar.serializeTransactionToBase64({ transaction: tx });
 ```
 
-The SweetHouse builders are pool operations, not standard game bets.
-
 Builders accept only a safe integer `number` or a `bigint` from `0` through `2^64 - 1` (the Move `u64` maximum) for base-unit amounts and bet counts. Other value types, including numeric strings, throw `TypeError`; fractional, unsafe, negative, or larger values throw `RangeError`. Convert decimal UI input to an exact base-unit `bigint` before building, for example `1_500_000_000n` for 1.5 SUI, and keep amounts as `bigint` once they leave the UI layer.
 
-Frontends and backends must use the same `owner` wallet address that built the transaction. Serialize when the wallet, backend, or transport needs unsigned bytes:
+Serialize when the wallet, backend, or transport needs unsigned bytes:
 
 ```ts
 const tx = client.sugar.tx.createGameBet({
@@ -160,10 +156,26 @@ const base64 = await client.sugar.serializeTransactionToBase64({
 });
 ```
 
-For object reads, parse object `content`, not `objectBcs`.
-
 ## Game parameters and cache
 
 `client.sugar.getGameParameters({ game, coinType, ...options })` returns live on-chain game bounds and RTP parameters. `coinType` is required because parameters are stored per game and coin type. The SDK already converts generated Move float fields to JavaScript numbers.
 
 Parsed parameters are cached for `cacheTtl`, which defaults to 30 minutes. Concurrent reads share a pending load until it settles. On a cached read, aborting one caller's signal cancels that caller's wait, and other callers can still receive the result. Pass `ignoreCache: true` to force an on-chain refresh when stale parameters would be risky. Pass a non-positive `cacheTtl` to `sugar({ cacheTtl })` to disable SDK-managed parameter caching, or call `client.sugar.reset()` to clear cached reads for that extension instance. After a reset, PvP Coinflip lobby reads fetch a fresh registry ID even if a lookup started before the reset is still pending.
+
+## Gotchas
+
+- Each `client.sugar.getConfig()` call returns an independent snapshot, so changing its nested fields affects only that snapshot. Configure overrides through `sugar({ config })` when creating the extension.
+- The resolved `coins` dictionary has a null prototype: check keys with `Object.hasOwn(coins, key)`; `Object.keys()`, `Object.values()`, and JSON serialization work as usual.
+- Do not import individual game builders from `@sugarcasino/sdk`, move builders out of `client.sugar.tx`, or rely on private package paths.
+- The SweetHouse builders are pool operations, not standard game bets.
+- Frontends and backends must use the same `owner` wallet address that built the transaction.
+- For object reads, parse object `content`, not `objectBcs`.
+
+## Implementation checklist
+
+- The app is ESM on a supported Node.js version.
+- The app and its Mysten peers share one Sui SDK major.
+- The client passes an explicit, supported `network`.
+- Every Sugar transaction is built and serialized on the same extended client.
+- Amounts are base-unit `bigint` values once they leave the UI layer.
+- Coin types and decimals come from `client.sugar.getConfig().coins`.
