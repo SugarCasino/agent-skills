@@ -19,7 +19,7 @@
 	},
 	"dependencies": {
 		"@anthropic-ai/sdk": "^1.14.0",
-		"glob": "^14.0.6"
+		"glob": "^14.0.7"
 	},
 	"devDependencies": {
 		"husky": "^9.1.7",
@@ -30,7 +30,7 @@
 	"devEngines": {
 		"packageManager": {
 			"name": "pnpm",
-			"version": "12.23.0",
+			"version": "12.25.1",
 			"onFail": "warn"
 		},
 		"runtime": {
@@ -39,5 +39,5 @@
 			"onFail": "warn"
 		}
 	},
-	"packageManager": "pnpm@12.23.0"
+	"packageManager": "pnpm@12.25.1"
 }
