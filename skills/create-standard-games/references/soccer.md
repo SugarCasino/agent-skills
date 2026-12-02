@@ -1,45 +1,30 @@
-# Soccer specification
+# Soccer
 
-Use this specification for `client.sugar.tx.createGameBet({ game: 'soccer', ... })` when the player selects a Soccer configuration, country, and shot zone from live metadata.
+The player selects a Soccer configuration, country, and shot zone from live parameters.
 
 ## Inputs
 
 Required:
 
-- `owner`
-- `coinType`
-- `stake`
 - `configId: number`
-- `countryId: number`
-- `shotZoneId: number`
+- `countryId: number`: resolve the player's country name against `parameters.countries.contents[].value` and pass the matching entry's `key`.
+- `shotZoneId: number`: one of the selected config's `shot_zone_ids`.
 
-Shared optional fields are `cashStake`, `betCount`, `metadata`, `gasBudget`, and `useGasCoin`.
+Optional:
+
+- None.
+
+Rules:
+
+- If no country name matches, ask for clarification. Do not guess an id or substitute an ISO code.
+- Validate the stake against the selected configuration's `min_stake` and `max_stake`. Fall back to the coin's game-wide bounds when the configuration range is unavailable.
+- Keep the UI selection tied to the same parameter snapshot used for validation.
 
 ## Parameters
 
-Read current configuration and limits with:
-
-```ts
-const parameters = await client.sugar.getGameParameters({
-	game: 'soccer',
-	coinType,
-});
-```
-
-Useful on-chain fields:
-
-- `min_stake`
-- `max_stake`
-- `configs.contents`
+- `configs.contents`, each with its own `shot_zone_ids`
 - `countries.contents`
-- selected config `shot_zone_ids`
-- `max_number_of_shots`
-
-Use `configId` from live `parameters.configs`. Resolve a natural-language country name against `parameters.countries.contents[].value` and pass its `key` as `countryId`. Use `shotZoneId` from the selected config's `shot_zone_ids`. Ask for clarification if no country name matches; do not guess an ID or substitute an ISO code.
-
-Use the selected configuration’s `min_stake` and `max_stake` for the stake input. Fall back to the coin’s game-wide bounds when the configuration range is unavailable.
-
-Validate non-default `betCount` against `max_number_of_shots`.
+- `max_number_of_shots`: maximum `betCount`
 
 ## Transaction
 
@@ -54,8 +39,6 @@ const tx = client.sugar.tx.createGameBet({
 	shotZoneId,
 });
 ```
-
-Keep the UI selection tied to the same live parameter snapshot used for validation.
 
 ## Result details
 

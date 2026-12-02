@@ -1,10 +1,4 @@
-# NFT V1 minting specification
-
-Use this specification for SDK application code that builds a Sugar NFT V1 mint transaction after selecting a catalog specification.
-
-## Builder
-
-Build NFT V1 mints with the configured SDK transaction builder:
+# NFT V1 minting
 
 ```ts
 const tx = client.sugar.tx.nftV1.mint({
@@ -14,24 +8,29 @@ const tx = client.sugar.tx.nftV1.mint({
 });
 ```
 
+## Inputs
+
 Required:
 
 - `owner`
-- `specId`
+- `specId`: take it from the decoded `NftV1Factory` catalog.
 
 Optional:
 
-- `maxPrice`
+- `maxPrice`: the maximum mint price the user accepted, as a non-negative `bigint` in MIST. The cap excludes gas.
 - `gasBudget`
-- `useGasCoin`
+- `useGasCoin`: pass it only when the app deliberately overrides Mysten's default native SUI coin intent behavior.
 
-Derive `specId` from the decoded `NftV1Factory` catalog. The builder mints directly to the transaction sender, resolves the selected specification's SUI price from `objectIds.nftV1Factory`, and resolves the NFT package and SweetHouse object from SDK config.
+## Builder behavior
 
-Set `maxPrice` to the maximum mint price the user accepted, as a non-negative `bigint` in MIST. The cap excludes gas. When the transaction builds, the SDK reads the factory price and rejects with `RangeError` if it exceeds the cap, if `maxPrice` is not a non-negative `bigint`, or if `specId` is not in the factory catalog.
+- Mints directly to the transaction sender.
+- Resolves the selected specification's SUI price from `objectIds.nftV1Factory`.
+- Resolves the NFT package and SweetHouse object from SDK config. Do not hard-code the mint price or the SweetHouse id.
 
-## Boundaries
+When the transaction builds, the SDK reads the factory price and throws `RangeError` when:
 
-- Do not hand-write the Move target.
-- Do not hard-code mint price, NFT package id, factory id, or SweetHouse id.
-- Use `useGasCoin` only when the app intentionally needs to override Mysten's default native SUI coin intent behavior.
-- Submit or serialize the unsigned transaction through the application's normal wallet flow.
+- the factory price exceeds `maxPrice`.
+- `maxPrice` is not a non-negative `bigint`.
+- `specId` is not in the factory catalog.
+
+Submit or serialize the unsigned transaction through the app's normal wallet flow.

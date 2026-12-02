@@ -1,10 +1,9 @@
 ---
 name: suifrens-animation
-description: Add Suifrens animation playback, custom part sequences, battle sprites, health bars, and scripted duels using @sugarcasino/suifrens-display-system. Use for animation configuration, iterations, play state, triggers, ground shadows, timing helpers, or useDuelScript attack and victory steps. Static portraits, accessories and gestures belong to suifrens-display.
+description: Use when adding Suifrens animation with @sugarcasino/suifrens-display-system, such as playback configuration, iterations, play state, triggers, custom part sequences, ground shadows, timing helpers, battle sprites, health bars, or useDuelScript attack and victory steps (static portraits, accessories and gestures belong to suifrens-display). Use this whenever a Suifren should move, react, fight, or replay an action.
 license: MIT
 metadata:
   author: sugar
-  version: '1.0.0'
   short-description: Animate Suifrens and scripted duels
   tags:
     - sugar
@@ -16,11 +15,16 @@ metadata:
 
 # Suifrens animation and duels
 
-Use [suifrens-display](../suifrens-display/SKILL.md) for character attributes, renderers and accessories.
+## Default workflow
+
+1. Confirm the task needs motion. Character attributes, renderers, accessories and static gestures need no animation timeline; use [suifrens-display](../suifrens-display/SKILL.md) for them.
+2. Configure `SuiFrenImage` playback as described in [Image playback](#image-playback).
+3. Import animation types, `getPresetSequence` and `getPresetDurationMs` from `/animation`.
+4. Read [references/sequences-and-duels.md](references/sequences-and-duels.md) before writing a custom sequence, a ground shadow or a duel.
 
 ## Image playback
 
-Both entry points export `SuiFrenImage`, which accepts a single `animation` object. Select exactly one source: `preset` or a custom `sequence`. Omit `animation` or pass `null` for a static image.
+The `SuiFrenImage` from both entry points accepts a single `animation` object with exactly one source, `preset` or a custom `sequence`. Omit `animation` or pass `null` for a static image.
 
 ```tsx
 <SuiFrenImage
@@ -32,19 +36,36 @@ Both entry points export `SuiFrenImage`, which accepts a single `animation` obje
 />
 ```
 
-- Use `playState: 'idle'` to avoid starting, `'running'` to play, `'paused'` to pause, or `'stopped'` to stop. Omitted play state starts by default.
-- `playback.iterations` counts directional passes; it defaults to one and accepts `'infinite'`. `alternate: true` reverses every other pass. Keep `speed` in `playback`.
-- Changing `trigger` restarts the timeline. Use it to replay an action without remounting the character.
-- Keep `direction`, `startAt`, `holdOnComplete`, and `transitionMs` inside `animation` when used.
+`playState` values:
 
-Import animation types, `getPresetSequence` and `getPresetDurationMs` from `/animation`. Pass animation configuration to the image component.
+- `'idle'`: do not start.
+- `'running'`
+- `'paused'`
+- `'stopped'`
+- Omitted: playback starts.
 
-Read preset timing with `getPresetDurationMs(preset, playback)` to avoid copying duration constants. Validate unknown presets: `getPresetSequence` can return `undefined` and the duration helper returns `null` for unknown presets or infinite playback. Do not promise a preset based only on a natural-language action name.
+`playback` fields:
 
-For custom sequences, ground shadow behavior, or duels, read [references/sequences-and-duels.md](references/sequences-and-duels.md).
+- `iterations`: counts directional passes. Defaults to one. Accepts `'infinite'`.
+- `alternate: true`: reverses every other pass.
+- `speed`: keep it in `playback`.
 
-Storybook labels the three death previews `(Loop)` and sets `playback.iterations` to `'infinite'` for those previews. For a single defeat in a game, use `animation={{ preset: 'death', holdOnComplete: true }}` to play once and keep the landing pose. The other variants are `death2` and `death3`.
+Other controls, all inside `animation`:
 
-## Verification
+- `trigger`: changing it restarts the timeline, which replays an action without remounting the character.
+- `direction`, `startAt`, `holdOnComplete`, `transitionMs`.
 
-Run the consumer's typecheck and build. In the browser, check both species when relevant, pause/resume, trigger replay, finite completion and mirrored limbs at turn endpoints. Check visibility changes and unmount cleanup when modifying playback integration. For duels, verify impact timing, damage, restart/reset, and victory iterations. Avoid starting duplicate Storybook/dev servers and clean up servers started for the check.
+## Gotchas
+
+- Head-only portraits ignore gestures.
+- Read preset timing with `getPresetDurationMs(preset, playback)` instead of copying duration constants, so timing stays in sync with the library.
+- Validate preset names, because `getPresetSequence` can return `undefined` and the duration helper returns `null` for unknown presets or infinite playback. Do not promise a preset based only on a natural-language action name.
+- Storybook labels the three death previews `(Loop)` and sets `playback.iterations` to `'infinite'` for them. For a single defeat in a game, use `animation={{ preset: 'death', holdOnComplete: true }}` to play once and keep the landing pose. The other variants are `death2` and `death3`.
+
+## Implementation checklist
+
+- The consumer's typecheck and build pass.
+- In the browser, both species (when relevant) pause and resume, replay on trigger, complete finite playback, and mirror limbs at turn endpoints.
+- Playback integration changes handle visibility changes and unmount cleanup.
+- Duels have correct impact timing, damage, restart and reset, and victory iterations.
+- No duplicate Storybook or dev servers were started, and the servers started for the check are stopped.

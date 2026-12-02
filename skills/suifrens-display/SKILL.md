@@ -1,10 +1,9 @@
 ---
 name: suifrens-display
-description: Integrate @sugarcasino/suifrens-display-system character rendering in React, standalone SVG exports, or its Fastify SVG/PNG server. Use for capy and bullshark attributes, external versus embedded SVG accessories, palettes, skins, expressions, static gestures, runner or football kits. Use suifrens-animation for playback and duel scripts; Sugar NFT V1 reads and minting belong to sugar-nft.
+description: Use when rendering @sugarcasino/suifrens-display-system characters in React, standalone SVG exports, or its Fastify SVG/PNG server, including capy and bullshark attributes, external or embedded SVG accessories, palettes, skins, expressions, static gestures, and runner or football kits (playback and duels belong to suifrens-animation, NFT V1 reads and mints to sugar-nft). Use this whenever app code or a server shows a Suifren, capy, or bullshark image, even if the user does not name the package.
 license: MIT
 metadata:
   author: sugar
-  version: '1.0.0'
   short-description: Render Suifrens characters
   tags:
     - sugar
@@ -16,22 +15,30 @@ metadata:
 
 # Suifrens display
 
-Render the native SVG characters through `@sugarcasino/suifrens-display-system`. Keep character artwork and accessory geometry in the library. Fix library issues in its source rather than redrawing characters or patching installed output.
+## Default workflow
 
-## Rendering workflow
+1. Read [references/rendering.md](references/rendering.md) before choosing attributes, a renderer, accessories, kits or gestures. Use the Suifrens schema for character attributes.
+2. Read [references/http-rendering.md](references/http-rendering.md) before working with the Fastify example, HTTP image URLs, network selection, PNG dimensions, logos or shadows.
+3. Render the native SVG characters through the public exports and types of `@sugarcasino/suifrens-display-system`.
 
-Use the public exports and types of `@sugarcasino/suifrens-display-system`. Read [references/rendering.md](references/rendering.md) for attributes, renderer selection, accessories, kits and gestures.
+## Routing
 
-For the Fastify example, HTTP image URLs, network selection, PNG dimensions, logos or shadows, read [references/http-rendering.md](references/http-rendering.md).
+The package covers character appearance only.
 
-For motion, playback or battles, use [suifrens-animation](../suifrens-animation/SKILL.md).
+- Motion, playback or battles: [suifrens-animation](../suifrens-animation/SKILL.md).
+- Sugar NFT V1 ownership reads and minting: [sugar-nft](../sugar-nft/SKILL.md).
+- Wallet connections: out of scope.
+- Library defects: fix them in `SugarCasino/ts-sdks`, under `packages/suifrens-display-system`, following its contribution instructions.
 
-## Working boundaries
+## Gotchas
 
-This package handles character appearance. Wallet connections, NFT ownership reads, and minting are outside its scope; [sugar-nft](../sugar-nft/SKILL.md) covers Sugar NFT V1. Use the Suifrens schema for character attributes. Never build an accessory `renderOptions.assetSrc` from untrusted input: the renderer loads any URL it receives.
+- Keep character artwork and accessory geometry in the library. Do not redraw characters or patch installed output.
+- Do not edit `node_modules` or compiled `dist`, and do not add dependency patches.
+- Never build an accessory `renderOptions.assetSrc` from untrusted input. The renderer loads any URL it receives, so allow only URLs and data URLs the consumer controls.
+- A consumer integration request does not authorize publishing a library release.
 
-For a library defect, work in `SugarCasino/ts-sdks`, under `packages/suifrens-display-system`, following its contribution instructions. Do not edit `node_modules`, compiled `dist`, or introduce dependency patches. A consumer integration request does not authorize publishing a library release.
+## Implementation checklist
 
-## Verification
-
-Run the consumer's typecheck and build for changed imports and props. Inspect the relevant species at the intended size, including head/full rendering and accessories. For SVG exports, confirm that the output can resolve every referenced image.
+- The consumer's typecheck and build pass for changed imports and props.
+- The relevant species looks right at the intended size, in head and full rendering, with its accessories.
+- SVG exports can resolve every referenced image.
