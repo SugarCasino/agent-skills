@@ -1,6 +1,6 @@
 ---
 name: create-pvp-games
-description: Build, scaffold, review, or fix Sugar PvP game flows using @sugarcasino/sdk. Use when selecting the correct PvP game specification, designing shared PvP lobby or event-handling architecture, or adding a supported PvP game flow. For PvP Coinflip create, join, cancel, lobby, parameter, object, or event work, read references/pvp-coinflip.md.
+description: Use when building, reviewing, or fixing Sugar PvP game flows with @sugarcasino/sdk, including choosing the right PvP game specification, shared lobby or event-handling architecture, adding a supported PvP game, or PvP Coinflip create, join, cancel, lobby, parameter, object, or event work.
 license: MIT
 metadata:
   author: sugar
@@ -15,24 +15,19 @@ metadata:
 
 # Create Sugar PvP games
 
-Use this skill for application code that imports `@sugarcasino/sdk` and works with PvP games. If the user is using MCP tools instead, use `sugar-mcp`.
+This skill covers app code that imports `@sugarcasino/sdk` and works with PvP games. For MCP tools, use `sugar-mcp`.
 
 ## Workflow
 
 1. Identify the exact PvP game before choosing SDK builders, parameters, objects, or events.
-2. For PvP Coinflip, read [the PvP Coinflip specification](references/pvp-coinflip.md).
-3. For another PvP game, use its dedicated specification when available; do not adapt the coinflip builder, input shape, registry, or events.
-4. Share lobby state, wallet ownership, coin metadata, serialization, and event display across the UI where useful. Keep the transaction rules specific to each game.
+2. Read that game's specification. The current one is `pvp-coinflip` ([references/pvp-coinflip.md](references/pvp-coinflip.md)): create, join, cancel, lobby, parameter and object reads, and event decoding.
+3. For another PvP game, use its own specification when one exists. Do not adapt the coinflip builder, input shape, registry, or events to it.
+4. Share lobby state, wallet ownership, coin metadata, serialization, and event display across the UI where useful. Keep transaction rules specific to each game.
 
-## Current specification
+## Rules
 
-- `pvp-coinflip`: create, join, cancel, unresolved-lobby reads, parameter reads, object reads, and event decoding. Read `references/pvp-coinflip.md`.
-
-## Boundaries
-
-Optional PvP transaction fields accept explicit `undefined`, including with `exactOptionalPropertyTypes`. This has the same effect as omitting the option.
-
-- Treat each PvP game as a separate on-chain flow with its own inputs, builders, state lifecycle, and events.
-- Do not route PvP game transactions through `createGameBet`, which is only for standard games.
-- Use `client.sugar.getConfig().coins` for supported coin metadata and keep wallet addresses consistent as `owner`.
+- Each PvP game is a separate on-chain flow with its own inputs, builders, state lifecycle, and events.
+- `createGameBet` is only for standard games; do not route PvP transactions through it.
+- Optional PvP transaction fields accept explicit `undefined`, including with `exactOptionalPropertyTypes`, with the same effect as omitting them.
+- Use `client.sugar.getConfig().coins` for supported coin metadata and the connected wallet address as `owner`.
 - Decode Move payloads with generated BCS helpers and game-specific SDK parsers.

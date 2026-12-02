@@ -1,38 +1,16 @@
-# Keno specification
+# Keno
 
-Use this specification for `client.sugar.tx.createGameBet({ game: 'keno', ... })` when the player chooses board positions for a selected Keno configuration.
+The player chooses board positions for a selected Keno configuration.
 
 ## Inputs
 
-Required:
-
-- `owner`
-- `coinType`
-- `stake`
 - `configId: number`
-- `picks: number[]`
-
-Shared optional fields are `cashStake`, `betCount`, `metadata`, `gasBudget`, and `useGasCoin`.
+- `picks: number[]`: the player-selected board positions. The SDK validates each value as a u8-compatible integer; do not pre-encode them.
 
 ## Parameters
 
-Read current configuration and limits with:
-
-```ts
-const parameters = await client.sugar.getGameParameters({
-	game: 'keno',
-	coinType,
-});
-```
-
-Useful on-chain fields:
-
-- `min_stake`
-- `max_stake`
 - `configs.contents`
-- `max_number_of_games`
-
-Use `configId` from live `parameters.configs`. Validate non-default `betCount` against `max_number_of_games`. Pass `picks` as the player-selected board positions; the SDK validates each value as a u8-compatible integer.
+- `max_number_of_games`: maximum `betCount`
 
 ## Transaction
 
@@ -46,8 +24,6 @@ const tx = client.sugar.tx.createGameBet({
 	picks,
 });
 ```
-
-Do not hand-write the Keno Move call or pre-encode `picks`.
 
 ## Result details
 

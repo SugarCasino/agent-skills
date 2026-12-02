@@ -1,10 +1,8 @@
-# NFT V1 catalog and ownership specification
-
-Use this specification for SDK application code that reads the Sugar NFT V1 factory catalog or lists NFT V1 objects owned by an address.
+# NFT V1 catalog and ownership
 
 ## Catalog lookup
 
-The catalog object is named `NftV1Factory`. Its resolved object id is `objectIds.nftV1Factory`.
+The catalog object is `NftV1Factory`, at `objectIds.nftV1Factory`.
 
 ```ts
 const { nftV1Factory } = client.sugar.getConfig().objectIds;
@@ -27,7 +25,7 @@ const specs = factory.specs.contents.map(({ value }) => ({
 }));
 ```
 
-Preserve the BCS field names when the product needs the full catalog. Convert `u64` fields such as `price`, `supply`, and `available` when displaying them.
+Keep the BCS field names when the product needs the full catalog. Convert `u64` fields such as `price`, `supply`, and `available` when displaying them.
 
 ## Ownership lookup
 
@@ -49,10 +47,6 @@ const nfts = page.objects.map((object) => {
 });
 ```
 
-Determine ownership from the returned objects. Use `page.hasNextPage` to decide whether to request another page and pass `page.cursor` into that request when the product needs the full collection. Do not stop solely because a page contains no matching objects. Parse `content` with `NftV1`; do not rely on `objectBcs` for object reads.
+Ownership comes from the returned objects. To read the full collection, keep requesting pages while `page.hasNextPage` is true, passing `page.cursor` each time. A page with no matching objects does not mean the end. Parse `content` with `NftV1`; do not rely on `objectBcs` for object reads.
 
-## Boundaries
-
-- Use `client.sugar.getConfig().packageIds.nftV1` to derive the owned NFT type.
-- Use `client.sugar.getConfig().objectIds.nftV1Factory` for the catalog object.
-- Do not hard-code mainnet or testnet package ids, factory ids, or Move type strings.
+Do not hard-code mainnet or testnet package ids, factory ids, or Move type strings.

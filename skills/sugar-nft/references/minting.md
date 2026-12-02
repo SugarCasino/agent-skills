@@ -1,10 +1,4 @@
-# NFT V1 minting specification
-
-Use this specification for SDK application code that builds a Sugar NFT V1 mint transaction after selecting a catalog specification.
-
-## Builder
-
-Build NFT V1 mints with the configured SDK transaction builder:
+# NFT V1 minting
 
 ```ts
 const tx = client.sugar.tx.nftV1.mint({
@@ -14,24 +8,10 @@ const tx = client.sugar.tx.nftV1.mint({
 });
 ```
 
-Required:
+`owner` and `specId` are required. `maxPrice`, `gasBudget`, and `useGasCoin` are optional.
 
-- `owner`
-- `specId`
-
-Optional:
-
-- `maxPrice`
-- `gasBudget`
-- `useGasCoin`
-
-Derive `specId` from the decoded `NftV1Factory` catalog. The builder mints directly to the transaction sender, resolves the selected specification's SUI price from `objectIds.nftV1Factory`, and resolves the NFT package and SweetHouse object from SDK config.
+Take `specId` from the decoded `NftV1Factory` catalog. The builder mints directly to the transaction sender, resolves the selected specification's SUI price from `objectIds.nftV1Factory`, and resolves the NFT package and SweetHouse object from SDK config.
 
 Set `maxPrice` to the maximum mint price the user accepted, as a non-negative `bigint` in MIST. The cap excludes gas. When the transaction builds, the SDK reads the factory price and rejects with `RangeError` if it exceeds the cap, if `maxPrice` is not a non-negative `bigint`, or if `specId` is not in the factory catalog.
 
-## Boundaries
-
-- Do not hand-write the Move target.
-- Do not hard-code mint price, NFT package id, factory id, or SweetHouse id.
-- Use `useGasCoin` only when the app intentionally needs to override Mysten's default native SUI coin intent behavior.
-- Submit or serialize the unsigned transaction through the application's normal wallet flow.
+Do not hard-code the mint price or the SweetHouse id. Pass `useGasCoin` only when the app deliberately overrides Mysten's default native SUI coin intent behavior. Submit or serialize the unsigned transaction through the app's normal wallet flow.
