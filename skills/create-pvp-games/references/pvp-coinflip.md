@@ -52,7 +52,6 @@ Optional: `maxStake`, `metadata`, `gasBudget`, `useGasCoin`.
 
 ```ts
 const tx = client.sugar.tx.pvpCoinflip.joinGame({
-	maxStake: 1_000_000_000n, // Optional maximum in coin base units, excluding gas.
 	owner,
 	coinType: game.coin_type,
 	gameId: game.id,
