@@ -28,7 +28,7 @@ For motion, playback or battles, use [suifrens-animation](../suifrens-animation/
 
 ## Working boundaries
 
-This package handles character appearance. Wallet connections, NFT ownership reads, and minting are outside its scope; [sugar-nft](../sugar-nft/SKILL.md) covers Sugar NFT V1. Use the Suifrens schema for character attributes.
+This package handles character appearance. Wallet connections, NFT ownership reads, and minting are outside its scope; [sugar-nft](../sugar-nft/SKILL.md) covers Sugar NFT V1. Use the Suifrens schema for character attributes. Never build an accessory `renderOptions.assetSrc` from untrusted input: the renderer loads any URL it receives.
 
 For a library defect, work in `SugarCasino/ts-sdks`, under `packages/suifrens-display-system`, following its contribution instructions. Do not edit `node_modules`, compiled `dist`, or introduce dependency patches. A consumer integration request does not authorize publishing a library release.
 
