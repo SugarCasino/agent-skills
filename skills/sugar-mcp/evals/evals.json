@@ -18,11 +18,11 @@
 		{
 			"id": "mcp-plugin-install",
 			"prompt": "I want to install the published Sugar plugin in Codex from GitHub. How do I add it, and should I edit its .mcp.json myself?",
-			"expected_output": "Uses `codex plugin marketplace add SugarCasino/ts-sdks --ref main`, directs the user to install or enable sugar-mcp from the Sugar marketplace source, explains that the repository marketplace resolves packages/mcp/plugin and registers a version-pinned MCP server, and warns not to manually edit generated plugin manifests or .mcp.json.",
+			"expected_output": "Uses `codex plugin marketplace add SugarCasino/ts-sdks` followed by `codex plugin add sugar-mcp@sugar` (or installing sugar-mcp from the Sugar marketplace source), explains that the repository marketplace resolves packages/mcp/plugin and registers a version-pinned MCP server, and warns not to manually edit generated plugin manifests or .mcp.json.",
 			"sources": ["https://github.com/SugarCasino/ts-sdks/tree/main/packages/mcp/plugin"],
 			"assertions": [
-				"Uses codex plugin marketplace add SugarCasino/ts-sdks --ref main",
-				"Mentions the Sugar marketplace source or enabling sugar-mcp",
+				"Uses codex plugin marketplace add SugarCasino/ts-sdks",
+				"Uses codex plugin add sugar-mcp@sugar or mentions installing sugar-mcp from the Sugar marketplace source",
 				"States that the repository marketplace resolves packages/mcp/plugin",
 				"States that the plugin registers the MCP server",
 				"States that the MCP package version is pinned by the plugin bundle",
@@ -32,10 +32,10 @@
 		{
 			"id": "mcp-claude-plugin-install",
 			"prompt": "How do I install the published Sugar plugin in Claude Code without cloning the repository first?",
-			"expected_output": "Uses `/plugin marketplace add SugarCasino/ts-sdks@main` followed by `/plugin install sugar-mcp@sugar`, explaining that the first command adds the GitHub marketplace and the second installs the marketplace-qualified plugin.",
+			"expected_output": "Uses `/plugin marketplace add SugarCasino/ts-sdks` followed by `/plugin install sugar-mcp@sugar`, explaining that the first command adds the GitHub marketplace and the second installs the marketplace-qualified plugin.",
 			"sources": ["https://github.com/SugarCasino/ts-sdks/tree/main/packages/mcp/plugin"],
 			"assertions": [
-				"Uses /plugin marketplace add SugarCasino/ts-sdks@main",
+				"Uses /plugin marketplace add SugarCasino/ts-sdks",
 				"Uses /plugin install sugar-mcp@sugar",
 				"States that the marketplace comes from GitHub",
 				"Does not require cloning the repository or using a local path"
@@ -192,7 +192,7 @@
 		{
 			"id": "mcp-session-wallet-execute",
 			"prompt": "I set up a local Sugar session wallet and funded it. Execute a 1 SUI coinflip on heads from that session wallet.",
-			"expected_output": "Uses build_coinflip_transaction with mode: 'execute' and executionWallet: 'session', passes side: 'heads' and stake: 1, explains owner is optional in session execution and must match the session wallet if provided, and warns that the session wallet signs and submits directly from the local keychain-backed wallet.",
+			"expected_output": "Uses build_coinflip_transaction with mode: 'execute' and executionWallet: 'session', passes side: 'heads', stake: 1, and an explicit network (asking which network if the user has not said), explains owner is optional in session execution and must match the session wallet if provided, and warns that the session wallet signs and submits directly from the local keychain-backed wallet.",
 			"sources": ["https://github.com/SugarCasino/agent-skills/tree/main/skills/sugar-mcp"],
 			"assertions": [
 				"Uses or names build_coinflip_transaction",
@@ -200,6 +200,7 @@
 				"Uses executionWallet: 'session'",
 				"Passes side: 'heads'",
 				"Passes stake: 1",
+				"Passes an explicit network or asks the user which network to use",
 				"Explains session execution signs and submits with the local session wallet",
 				"Does not require owner unless matching the session wallet"
 			]
@@ -207,13 +208,14 @@
 		{
 			"id": "mcp-session-wallet-custom-provider",
 			"prompt": "I have a funded local session wallet. Execute a 1 SUI coinflip on heads with my custom providerUrl and top-level partner. Do I also need config.packageIds.coinflip to make session execution work?",
-			"expected_output": "Explains that build_coinflip_transaction in session execute mode requires the default provider and SDK configuration. Shows stake: 1, side: heads, and the supplied top-level partner in an example that omits providerUrl and config. Explains that MCP verifies the final transaction bytes against the trusted action before signing. Checks whether the default provider is acceptable before executing because the user requested a custom one.",
+			"expected_output": "Explains that build_coinflip_transaction in session execute mode requires the default provider and SDK configuration. Shows stake: 1, side: heads, an explicit network, and the supplied top-level partner in an example that omits providerUrl and config. Explains that MCP verifies the final transaction bytes against the trusted action before signing. Checks whether the default provider is acceptable before executing because the user requested a custom one.",
 			"sources": [
 				"https://github.com/SugarCasino/ts-sdks/blob/main/packages/mcp/src/tools/handlers/games.ts"
 			],
 			"assertions": [
 				"Names build_coinflip_transaction and its execute and session inputs",
-				"Explains that custom providerUrl and config overrides are rejected for session game execution",
+				"Explains that custom providerUrl and config overrides are rejected in execute mode",
+				"Includes an explicit network in the session execute example or asks which network to use",
 				"Preserves the top-level partner in the example",
 				"Explains that MCP verifies the final transaction bytes before signing",
 				"Does not execute using the default provider or switch wallet modes without the user's agreement"

@@ -1,6 +1,6 @@
 ---
 name: sugar-mcp
-description: Install, configure, operate, or troubleshoot the @sugarcasino/mcp server, bundled MCP App, or plugin bundle for Sugar. Use when adding direct MCP configuration or installing the Codex, Claude Code, or Cursor plugin; reading config, live game metadata, wallet balances, coin objects, NFT V1 catalog/ownership, or referral rewards; building standard, PvP, referral-claim, NFT V1 mint, or SweetHouse transaction plans including Keno and Soccer; using read-only/build/dry-run/execute modes; pairing browser wallets; managing local session wallets; handling SuiNS owner inputs; or explaining MCP safety boundaries.
+description: Install, configure, operate, or troubleshoot the @sugarcasino/mcp server, bundled MCP App, or plugin bundle for Sugar. Use when adding direct MCP configuration or installing the Codex, Claude Code, Cursor, or Antigravity plugin; reading config, live game metadata, wallet balances, coin objects, NFT V1 catalog/ownership, or referral rewards; building standard, PvP, referral-claim, NFT V1 mint, or SweetHouse transaction plans including Keno and Soccer; using read-only/build/dry-run/execute modes; pairing browser wallets; managing local session wallets; handling SuiNS owner inputs; or explaining MCP safety boundaries.
 license: MIT
 metadata:
   author: sugar
@@ -44,24 +44,27 @@ After a config change, ask the user to restart or reload the MCP client to start
 
 Sugar MCP is published under the npm `beta` tag. Keep `@beta` in these commands: `@latest` does not point to a release with the server yet.
 
-Use the plugin bundle when the user wants marketplace installation or the bundled client integration. The package ships manifests for Codex, Claude Code, and Cursor; those manifests register the version-pinned `@sugarcasino/mcp` stdio server automatically.
+Use the plugin bundle when the user wants marketplace installation or the bundled client integration. The package ships manifests for Codex, Claude Code, and Cursor, which register the version-pinned `@sugarcasino/mcp` stdio server through the bundled `.mcp.json`, and an Antigravity manifest, which reads the same server from `mcp_config.json`. The plugin server can sign and submit transactions with a local session wallet and opens local browser pages for wallet pairing.
 
-For Codex, add the public Sugar marketplace from GitHub:
+For Codex, add the public Sugar marketplace from GitHub, then install the plugin:
 
 ```bash
-codex plugin marketplace add SugarCasino/ts-sdks --ref main
+codex plugin marketplace add SugarCasino/ts-sdks
+codex plugin add sugar-mcp@sugar
 ```
 
-The repository marketplace resolves the plugin at `packages/mcp/plugin`. After adding it, install or enable `sugar-mcp` from the Sugar source in the Plugins directory. Use a local path only while developing unpublished changes in a checkout.
+The repository marketplace resolves the plugin at `packages/mcp/plugin`. In ChatGPT desktop or the Codex Plugins directory, install `sugar-mcp` from the `Sugar` source. Use a local path (`.` instead of `SugarCasino/ts-sdks`) only while developing unpublished changes in a checkout.
 
-For Claude Code, add the public Sugar marketplace from GitHub and install the plugin:
+For Claude Code, add the public Sugar marketplace from GitHub and install the plugin. Inside an interactive session:
 
 ```text
-/plugin marketplace add SugarCasino/ts-sdks@main
+/plugin marketplace add SugarCasino/ts-sdks
 /plugin install sugar-mcp@sugar
 ```
 
-For Cursor, install through the Sugar repository marketplace at `https://github.com/SugarCasino/ts-sdks` and reload Cursor. Do not tell users to manually edit the generated plugin manifests or their version-pinned `.mcp.json`.
+From a shell, use `claude plugin marketplace add SugarCasino/ts-sdks` and `claude plugin install sugar-mcp@sugar`.
+
+For Cursor, install through the Sugar repository marketplace at `https://github.com/SugarCasino/ts-sdks` and reload Cursor. Do not tell users to manually edit the generated plugin manifests or their version-pinned `.mcp.json` or `mcp_config.json`.
 
 ## Tool routing
 
@@ -71,8 +74,8 @@ Start with read tools when network, coin, package, or game support is unclear:
 - `read_game_metadata`: inspect one required game id's live on-chain parameters, package id, default or requested coin type, transaction surface, and support notes. Pass `ignoreCache: true` to refresh SDK-cached parameters.
 - `list_nfts`: read the NFT V1 catalog and matching NFTs owned by one required address or SuiNS name. It returns display-friendly identifiers and NFT image URLs. MCP follows all ownership pages and reports an error for a missing or repeated nonterminal cursor.
 - `get_wallet_balances`: list aggregate balances for the connected wallet, a local session wallet, or an explicit owner.
-- `list_wallet_coins`: list paginated coin objects for the connected wallet, a local session wallet, or an explicit owner.
-- `get_connection_status`: inspect paired browser-wallet connection state.
+- `list_wallet_coins`: list paginated coin objects (`limit` 1 to 100, default 50) for the connected wallet, a local session wallet, or an explicit owner.
+- `get_connection_status`: inspect paired browser-wallet connection state without exposing secrets.
 - `get_session_wallet`: inspect the local session wallet public address, balances, and funding links. If setup is required, call `setup_session_wallet` when the user wants to start setup.
 - `get_execution_status`: check the browser approval status for an execute-mode transaction request.
 - `get_referral_commission`: simulate the commission claimable by one referrer for a selected or default coin type.
@@ -126,7 +129,10 @@ For common MCP inputs, standard game fields, PvP Coinflip fields, NFT mint input
 - Keep MCP usage read-only with respect to user assets unless the user explicitly requests `execute` mode or session-wallet setup/funding.
 - Paired-wallet `execute` opens browser approval. Session-wallet `execute` signs and submits directly from the local session wallet key stored in the OS keychain, so use it only for a dedicated low-funded wallet the user intentionally set up. Read [references/wallets.md](references/wallets.md) for wallet-specific behavior.
 - Use `read_config` before building when network, coin, NFT V1 package id, or supported games are uncertain.
-- Pass partner attribution as top-level `partner`; do not set `metadata.partner` or `metadata.referrer`.
+- Pass partner attribution as top-level `partner` on standard game tools and PvP Coinflip create or join; do not set `metadata.partner` or `metadata.referrer`. Other tools reject `partner`.
+- Each tool accepts only its documented inputs. An extra key, such as `partner` on a read or `config` on `sugar_login`, fails input validation as an unrecognized key; remove it and retry.
+- When a call omits `network`, MCP uses the saved default network (set by the server `--network` option or the latest login), else testnet. Pass `network` explicitly whenever the target network matters. Session-wallet execution always requires an explicit `network`.
+- `execute` mode, paired or session, rejects `config` and `providerUrl` and uses the trusted Sugar configuration and provider. Use `build` or `dry-run` to inspect a custom configuration.
 - Use PvP tools for PvP Coinflip. Do not route PvP Coinflip through standard game builders.
 - Use `read_game_metadata` before supplying any live game input or non-default `betCount`. It provides the valid Keno/Plinko/Wheel configs, Soccer configs/countries/shot zones, and limits used by MCP's on-chain maximum validation for Keno, Limbo, Plinko, Range, Soccer, and Wheel. For a natural-language Soccer country request, match the returned country name and pass its key as `countryId`; do not guess an ID or substitute an ISO code.
 - For PvP join, expect live object reads while building or dry-running because the SDK resolves the current game stake from the game object.
@@ -134,7 +140,8 @@ For common MCP inputs, standard game fields, PvP Coinflip fields, NFT mint input
 - Use `get_referral_commission` or `get_referral_level_up_usd_rewards` before presenting a claimable referral amount. Use the matching referral claim transaction tool only for a plan, build, dry-run, or explicit execute-mode request.
 - Use SweetHouse transaction tools for public pool liquidity flows. Do not route deposits or redeem requests through standard game, referral, or NFT builders.
 - Report tool errors with the missing field, unsupported config, network, or coin detail needed to retry.
-- MCP sends operational telemetry and omits raw tool inputs, results, and error details. Disable it with `--no-telemetry`, `SUGAR_MCP_TELEMETRY=0` in the server environment, or `{ telemetry: false }` for an embedded server. Restart the server after changing the setting.
+- MCP sends operational telemetry: events can include the tool name, network, duration, and success or failure, with a random identifier per server process. They exclude tool arguments, results, errors, RPC URLs, wallet addresses, and approval links. Disable it with `--no-telemetry`, `SUGAR_MCP_TELEMETRY=0` in the server environment, or `{ telemetry: false }` for an embedded server. Restart the server after changing the setting.
 - The server targets MCP 2026-07-28: modern clients send version and capabilities in each request's `_meta` and may call `server/discover` without initialization. Older clients can still use the initialization handshake. For embedded stdio startup, use `startSugarMcpServer()`; for programmatic integration, use `createSugarMcpServer()` and connect it through the MCP SDK 2 transport.
 - When using the ext-apps 2 / MCP SDK 2 server, distinguish returned tool failures (`isError: true`) from rejected protocol requests. An unknown tool rejects with invalid params (`-32602`); refresh `tools/list` and use an advertised name. Schema-validation failures are tool errors, and Sugar handler failures include text and structured error details. Existing MCP Apps 1.x hosts remain compatible.
 - Invalid SDK configuration (package/object ids, coin metadata, or missing price-info object ids) and invalid top-level partner values throw `TypeError`; correct the affected `config` or `partner` input before retrying.
+- `providerUrl` must be a public HTTPS endpoint. MCP rejects localhost, loopback, private, link-local, and other reserved addresses, and host names that resolve to one; omit `providerUrl` to use the default provider.
