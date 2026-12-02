@@ -28,6 +28,8 @@ const nod = {
 
 Sequence duration and keyframe `at` values use milliseconds. Parts are `body`, `head`, `leftArm`, `rightArm`, `leftLeg`, `rightLeg`, `tail`, and `fin`. Check the species' registered parts before relying on a tail or fin. Pose values support rotation, translation and scale. Keep animation in the library's part system so attached accessories follow the appropriate body parts.
 
+Animation finds parts only through `data-suifren-animation-part="<part>"` on rendered SVG groups; it does not detect parts from transform matrices. Native groups and the built-in accessory artwork already carry the attribute. Library SVG artwork that should follow a limb must name its group with it. A custom accessory loaded through `renderOptions.assetSrc` moves as one unit: set `renderOptions.animationPart` to choose its part, otherwise the renderer picks one from the accessory type.
+
 ## Ground shadows
 
 Enable the boolean `shadow` prop on the image, for example `<SuiFrenImage attributes={attributes} shadow animation={{ preset: 'jump' }} />`. A built-in preset supplies its own shadow behavior. For a custom sequence, check that the installed package exposes `AnimationSequence.shadow` in `/animation`, then set the field on the sequence. Its public type is `AnimationShadow`.
@@ -64,8 +66,10 @@ const script = {
 
 The attack target is always the opposite fighter. Do not supply an explicit target side. Attacker options belong in `attacker`; impact options belong in `target`. Victory uses `iterations` (default five).
 
-Call `useDuelScript({ script, baseExpression: { left: 'happy', right: 'happy' }, ...options })` in a React component. It returns `{ state, restart, stop, reset }`. Disabling the hook or turning off `autoStart` during automatic playback stops the duel and clears `state.running`. You can still call `restart()` in manual mode. Unmounting the component cancels a running duel, including one started with `restart()` in manual mode. Stabilize scripts and option objects when appropriate so a render does not unintentionally restart an effect.
+Call `useDuelScript({ script, baseExpression: { left: 'happy', right: 'happy' }, ...options })` in a React component. It returns `{ state, restart, stop, reset }`. Disabling the hook or turning off `autoStart` during automatic playback stops the duel and clears `state.running`. You can still call `restart()` in manual mode. Unmounting the component cancels a running duel, including one started with `restart()` in manual mode. An inline `script` object whose steps are unchanged does not restart the duel on re-render. Changing the steps, `script.name`, the base expressions, health values or `idlePreset` restarts automatic playback.
 
 Use `state.left` and `state.right` as the source of each fighter's health, maximum health, expression and animation. Pass those to the battle sprite with the matching attributes. Use that same health state for the health bar. The hook controls the scene's animation. For scenes that show an on-chain game result, build the script from the verified result; the animation cannot determine the outcome.
 
-`SuiFrenBattleSprite` owns its embedded renderer, facing transform and health bar. Its API does not automatically accept every `SuiFrenImage` prop. Check its declared props before adding accessories or gestures to a battle sprite. Use `hitFlashTrigger` for repeated hit flashes without remounting the animated fighter.
+`SuiFrenBattleSprite` owns its embedded renderer, facing transform and health bar. It accepts `attributes`, `animation`, `health`, `maxHealth`, `label`, `facing`, `size`, `shadow` (default `true`), `healthBarProps`, `imageStyle`, `hitFlashTrigger` and `style`; it has no accessory or gesture props. Change `hitFlashTrigger` for each hit to flash without remounting the animated fighter. Each sprite generates its own hit-flash filter id, so several sprites can share a page; do not reference that id. A string `imageStyle.filter` is kept and combined with the flash.
+
+`MinecraftHealthBar` takes `health`, `maxHealth` (default 20), `hearts` (default 10), `size`, `label`, `showNumbers` and `style`. A fractional `hearts` value is rounded down, and health is split evenly across the drawn hearts with half-heart steps.

@@ -26,7 +26,7 @@ The server listens on port 3000. Reuse a running instance if it already has the 
 
 Use the individual NFT's full object ID from the selected network for `:suifrenId`. A wallet address, package ID or collection type cannot replace it. If the user provides only a collection URL, find a verified individual object ID rather than reusing the package address. For `:name`, use the case-sensitive catalogue name and URL-encode spaces and special characters.
 
-Invalid Suifren object IDs return HTTP 400 before any Sui read. A server instance runs up to four renders concurrently. On HTTP 503, honor the `Retry-After` header before retrying. Each Suifren render reads up to eight pages of 32 dynamic fields and looks up at most 32 equipped accessories. An incomplete scan returns HTTP 500.
+`:suifrenId` accepts 1 to 64 hexadecimal digits with an optional `0x` prefix and is normalized before the read; other IDs return HTTP 400 before any Sui read. A server instance runs up to four renders concurrently across routes and formats. On HTTP 503, honor the `Retry-After` header (one second) before retrying. Each Suifren render reads up to eight pages of 32 dynamic fields and looks up at most 32 equipped accessories. An accessory that disappears after it is listed is skipped. A scan that exceeds these limits returns HTTP 500.
 
 ## Query parameters
 
@@ -36,7 +36,7 @@ Invalid Suifren object IDs return HTTP 400 before any Sui read. A server instanc
 | `logo`    | SVG and PNG | omitted | `sui` or `sugar`; omit for no logo                           |
 | `shadow`  | SVG and PNG | `true`  | `true` or `false` to show or hide the shadow                 |
 
-Defaults apply to both accessories and Suifrens. Boolean logo values such as `logo=false` and `logo=true` return `400`; omit the parameter for no logo. PNG backgrounds are transparent. SVG responses use `image/svg+xml`; PNG responses use `image/png`.
+Defaults apply to both accessories and Suifrens. Boolean logo values such as `logo=false` and `logo=true`, unknown names and repeated `logo` parameters return `400`; omit the parameter for no logo. An invalid `width` returns `400` before any Sui read or render. PNG backgrounds are transparent. SVG responses use `image/svg+xml`; PNG responses use `image/png`.
 
 ```text
 http://localhost:3000/accessories/soccer%20team%20shirt/png?width=512&shadow=false
