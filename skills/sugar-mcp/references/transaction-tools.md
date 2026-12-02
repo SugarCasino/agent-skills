@@ -17,12 +17,16 @@ The default mode is `build`. Pass `mode: "read-only"` explicitly for a plan with
 
 App-capable clients may render the bundled Sugar Transaction Inspector UI. The App inspects results; signing and execution occur through the wallet paths described below. All tool responses should include text `content` and `structuredContent`.
 
+Dry-run results decode Sugar events only when they come from Sugar packages; look-alike events from other packages are dropped. If MCP cannot resolve the Sugar package addresses, those events are left out and `errors` explains why; the next dry-run retries. A failed dry-run includes an `errors` array from the transaction status.
+
 ## Common inputs
 
-- `network` defaults to `testnet`; only `testnet` and `mainnet` are supported.
-- `providerUrl` can override the Sui gRPC endpoint.
+- `network` is `testnet` or `mainnet`. When omitted, MCP uses the saved default network (set by the server `--network` option or the latest login), else `testnet`. If the saved credentials file is corrupt or unreadable, an omitted `network` returns an error asking to restore the file; passing `network` still works. Session-wallet execution requires an explicit `network`.
+- `providerUrl` can override the Sui gRPC endpoint for reads, `read-only`, `build`, and `dry-run`. It must use HTTPS. MCP rejects hosts that are localhost or a loopback, private, link-local, unspecified, or other reserved address, and host names that resolve to a private address.
 - `config` accepts SDK-style `packageIds`, `objectIds`, and coin-metadata overrides. Game, referral, and core packages currently use `@suigar/*` MVR names by default (independent of the npm `@sugarcasino/*` scope), and accept explicit overrides through `packageIds`. The `nftV1` package is configured per network. Use `config.packageIds.keno` to override the Keno package. Put a custom price-info object id beside its coin as `coins.sui.priceInfoObjectId` or `coins.usdc.priceInfoObjectId`; singleton ids such as `sweetHouse` and `nftV1Factory` belong in `objectIds`.
-- `partner` is a top-level partner wallet address forwarded through `sugar({ partner })`.
+- `partner` is a top-level partner wallet address forwarded through `sugar({ partner })`. Only standard game tools and PvP Coinflip create and join accept it.
+- `execute` mode, paired or session, rejects `config` and `providerUrl`. Use `build` or `dry-run` to inspect a custom configuration.
+- Inputs not listed for a tool fail validation as unrecognized keys.
 - Invalid package/object ids, coin metadata (`coinType`, `decimals`, or `priceInfoObjectId`), missing price-info object ids, and invalid top-level partner values throw `TypeError`. Correct the affected override or partner before retrying.
 - `owner` accepts a Sui address, SuiNS name, or SuiNS subname in build, dry-run, paired-wallet execute, NFT, wallet, SweetHouse, and referral reads.
 - Game and SweetHouse tools default to the SDK-configured SUI coin type. Commission reads and claims also default to configured SUI. Pass configured USDC explicitly for USDC commissions.
@@ -32,7 +36,7 @@ App-capable clients may render the bundled Sugar Transaction Inspector UI. The A
 - On game and SweetHouse tools, `executionWallet` is `"connected"` or `"session"` for execute mode. `"connected"` opens browser approval; `"session"` signs and submits with the local session wallet.
 - `sessionWalletId` selects a named local session wallet when supported and defaults to the first wallet.
 
-For game and SweetHouse tools using `mode: "execute"` with `executionWallet: "session"`, omit `config` and `providerUrl` to use the trusted defaults. See [wallets.md](wallets.md) for signing checks and browser approval limits.
+For game and SweetHouse tools using `mode: "execute"` with `executionWallet: "session"`, pass `network` and omit `config` and `providerUrl`. See [wallets.md](wallets.md) for signing checks and browser approval limits.
 
 Transaction tools that accept `metadata` require JSON-compatible strings, numbers, or booleans. Send large integer metadata values as strings.
 
@@ -54,17 +58,17 @@ Use `read_game_metadata` before showing or validating live stake limits, RTP, Ke
 
 For natural-language Soccer country requests, match the returned country name in `parameters.countries.contents[].value` and pass its `key` as `countryId`; do not guess an ID or substitute an ISO code.
 
-For standard wagers, review `stake` and `cashStake` in the summary. `stake` is the wager amount. `cashStake` is the wallet's contribution to it, with gas accounted for separately. Simulated balance changes and event amounts with unknown precision are labeled in base units. Gas uses SUI precision. MCP advertises spend-capable tools as destructive. In build mode, the server decodes the sender, gas, object inputs and Move calls from the unsigned bytes. The tool supplies the game-specific display inputs.
+For standard wagers, review `stake`, `cashStake`, and `betCount` in the summary. `stake` is the wager amount. `cashStake` is the wallet's contribution to it, with gas accounted for separately. `betCount` is the number of bets the request places and defaults to `1`; approval pages and the inspector show it. Simulated balance changes and event amounts with unknown precision are labeled in base units. Gas uses SUI precision. MCP advertises spend-capable tools as destructive. In build mode, the server decodes the sender, gas, object inputs and Move calls from the unsigned bytes. The tool supplies the game-specific display inputs.
 
 ## PvP Coinflip tools
 
 - `build_pvp_coinflip_create_transaction`: `owner`, `stake`, `creatorSide`, optional `isPrivate`
 - `build_pvp_coinflip_join_transaction`: `owner`, `gameId`, optional `coinType`, and optional `maxStake` (required for session execution)
-- `build_pvp_coinflip_cancel_transaction`: `owner`, `gameId`, optional `coinType`
+- `build_pvp_coinflip_cancel_transaction`: `owner`, `gameId`, optional `coinType` (no `partner`)
 
 PvP Coinflip create uses the MCP field name `creatorSide`; the SDK builder receives that value as `side`. Pass the selected lobby’s exact coin type to cancel. Cancellation and delayed SweetHouse claims can use pool coins outside the two configured aliases because they take no currency amount. Joining requires configured price information. PvP Coinflip cancel does not accept `metadata` or `useGasCoin`.
 
-For PvP join, the SDK resolves the live stake from the game object. Pass the selected lobby’s `coin_type` as `coinType`. Set `maxStake` to the player's authorized maximum in lobby currency units, using a decimal string such as `"1.5"` for 1.5 USDC. The cap excludes gas. MCP rejects a join if the live stake exceeds the supplied cap.
+For PvP join, the SDK resolves the live stake from the game object. Pass the selected lobby’s `coin_type` as `coinType`. Set `maxStake` to the player's authorized maximum in lobby currency units, using a decimal string such as `"1.5"` for 1.5 USDC. The cap excludes gas. MCP rejects a join if the live stake exceeds the supplied cap. A session-wallet join without `maxStake` returns a tool error with structured `errors`.
 
 ## NFT, referral, and SweetHouse tools
 
