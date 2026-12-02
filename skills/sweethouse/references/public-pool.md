@@ -4,6 +4,17 @@
 
 Deposits a supported coin into the public pool and sends staked coins back to `owner`.
 
+Required:
+
+- `owner`
+- `coinType`
+- `amount`
+
+Optional:
+
+- `gasBudget`
+- `useGasCoin`: omit it to keep Mysten's default native SUI coin intent behavior; set it only when the app needs to override that.
+
 ```ts
 const tx = client.sugar.tx.sweetHouse.deposit({
 	owner,
@@ -12,11 +23,19 @@ const tx = client.sugar.tx.sweetHouse.deposit({
 });
 ```
 
-Requires `owner`, `coinType`, and `amount`; accepts `gasBudget` and `useGasCoin`. Omit `useGasCoin` to keep Mysten's default native SUI coin intent behavior, and set it only when the app needs to override that.
-
 ## Redeem request
 
 Spends staked coins of the selected pool to create a redeem request.
+
+Required:
+
+- `owner`
+- `coinType`
+- `amount`
+
+Optional:
+
+- `gasBudget`
 
 ```ts
 const tx = client.sugar.tx.sweetHouse.redeemRequest({
@@ -26,11 +45,22 @@ const tx = client.sugar.tx.sweetHouse.redeemRequest({
 });
 ```
 
-Requires `owner`, `coinType`, and `amount`; accepts `gasBudget`. The builder sources `StakedCoin<coinType>`, not the underlying coin, and does not accept `useGasCoin` or explicit coin object ids.
+- The builder sources `StakedCoin<coinType>`, not the underlying coin.
+- Do not pass `useGasCoin` or explicit coin object ids; the builder does not accept them.
 
 ## Claim own redeem request after delay
 
-Once the on-chain delay has passed, claim your own redeem request with the pool's original `coinType`.
+Claims your own redeem request once the on-chain delay has passed.
+
+Required:
+
+- `owner`: the address that created the redeem request. The signer must be that address.
+- `coinType`: the pool's original coin type.
+- `requestId`: the redeem request object id, usually obtained from transaction effects or `RedeemRequestCreatedEvent`.
+
+Optional:
+
+- `gasBudget`
 
 ```ts
 const tx = client.sugar.tx.sweetHouse.claimOwnRedeemRequestAfterDelay({
@@ -40,11 +70,9 @@ const tx = client.sugar.tx.sweetHouse.claimOwnRedeemRequestAfterDelay({
 });
 ```
 
-Requires `owner`, `coinType`, and `requestId`; accepts `gasBudget`. The signer must be the address that created the redeem request. `requestId` is the redeem request object id, usually obtained from transaction effects or `RedeemRequestCreatedEvent`.
-
 ## Events
 
-Decode redeem events with the generated BCS helper. `parseSugarEvent` covers supported game events only.
+Decode redeem events with the generated BCS helper, because `parseSugarEvent` covers supported game events only.
 
 ```ts
 const event = client.sugar.bcs.RedeemRequestCreatedEvent.parse(suiEvent.bcs);

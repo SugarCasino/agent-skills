@@ -4,13 +4,21 @@ The player chooses a coin side.
 
 ## Inputs
 
+Required:
+
 - `side: 'heads' | 'tails'`
 
-Preserve the UI-selected side exactly. Do not substitute local random coin-flip logic before building the transaction.
+Optional:
+
+- None.
+
+Rules:
+
+- Pass the UI-selected `side` unchanged. Do not substitute local random coin-flip logic before building the transaction.
 
 ## Parameters
 
-Coinflip publishes only `min_stake` and `max_stake`, with no maximum `betCount`.
+- Only `min_stake` and `max_stake`. Coinflip publishes no maximum `betCount`.
 
 ## Transaction
 

@@ -4,8 +4,18 @@ The player chooses board positions for a selected Keno configuration.
 
 ## Inputs
 
+Required:
+
 - `configId: number`
-- `picks: number[]`: the player-selected board positions. The SDK validates each value as a u8-compatible integer; do not pre-encode them.
+- `picks: number[]`: the player-selected board positions.
+
+Optional:
+
+- None.
+
+Rules:
+
+- Pass `picks` as plain numbers. The SDK validates each value as a u8-compatible integer; do not pre-encode them.
 
 ## Parameters
 

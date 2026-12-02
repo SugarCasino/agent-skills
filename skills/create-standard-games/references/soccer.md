@@ -4,11 +4,21 @@ The player selects a Soccer configuration, country, and shot zone from live para
 
 ## Inputs
 
+Required:
+
 - `configId: number`
-- `countryId: number`: resolve the player's country name against `parameters.countries.contents[].value` and pass its `key`. If no name matches, ask for clarification; do not guess an id or substitute an ISO code.
+- `countryId: number`: resolve the player's country name against `parameters.countries.contents[].value` and pass the matching entry's `key`.
 - `shotZoneId: number`: one of the selected config's `shot_zone_ids`.
 
-For the stake input, use the selected configuration's `min_stake` and `max_stake`. Fall back to the coin's game-wide bounds when the configuration range is unavailable. Keep the UI selection tied to the same parameter snapshot used for validation.
+Optional:
+
+- None.
+
+Rules:
+
+- If no country name matches, ask for clarification. Do not guess an id or substitute an ISO code.
+- Validate the stake against the selected configuration's `min_stake` and `max_stake`. Fall back to the coin's game-wide bounds when the configuration range is unavailable.
+- Keep the UI selection tied to the same parameter snapshot used for validation.
 
 ## Parameters
 

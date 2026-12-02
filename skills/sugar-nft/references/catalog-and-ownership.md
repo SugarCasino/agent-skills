@@ -25,7 +25,8 @@ const specs = factory.specs.contents.map(({ value }) => ({
 }));
 ```
 
-Keep the BCS field names when the product needs the full catalog. Convert `u64` fields such as `price`, `supply`, and `available` when displaying them.
+- Keep the BCS field names when the product needs the full catalog.
+- Convert `u64` fields such as `price`, `supply`, and `available` when displaying them.
 
 ## Ownership lookup
 
@@ -47,6 +48,7 @@ const nfts = page.objects.map((object) => {
 });
 ```
 
-Ownership comes from the returned objects. To read the full collection, keep requesting pages while `page.hasNextPage` is true, passing `page.cursor` each time. A page with no matching objects does not mean the end. Parse `content` with `NftV1`; do not rely on `objectBcs` for object reads.
-
-Do not hard-code mainnet or testnet package ids, factory ids, or Move type strings.
+- Ownership comes from the returned objects.
+- To read the full collection, keep requesting pages while `page.hasNextPage` is true, passing `page.cursor` each time. A page with no matching objects does not mean the end.
+- Parse `content` with `NftV1`; do not rely on `objectBcs` for object reads.
+- Do not hard-code mainnet or testnet package ids, factory ids, or Move type strings.

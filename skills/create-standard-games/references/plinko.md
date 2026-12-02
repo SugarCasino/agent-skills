@@ -4,7 +4,13 @@ The player drops balls on a selected Plinko board configuration.
 
 ## Inputs
 
+Required:
+
 - `configId: number`
+
+Optional:
+
+- None.
 
 ## Parameters
 

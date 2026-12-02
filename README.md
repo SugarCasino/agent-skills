@@ -205,7 +205,7 @@ The public npm packages are `@sugarcasino/sdk`, `@sugarcasino/mcp`, and `@sugarc
 
 These skills follow the public APIs on [Sugar TypeScript SDKs main](https://github.com/SugarCasino/ts-sdks). Prefer `@latest` for new installs when it points to a compatible release. Keep an application's existing version pin unless an upgrade is requested. For beta use, verify that `@beta` selects a release with the features you need.
 
-The npm packages bundle skill entrypoints that fetch full instructions and relative references from `agent-skills/main`. Merge matching skill updates before publishing the SDK packages. Skill metadata versions are independent of npm package versions. See [public release coordination](https://github.com/SugarCasino/.github/blob/main/docs/publication.md).
+The npm packages bundle skill entrypoints that fetch full instructions and relative references from the `agent-skills` commit pinned when the package release was versioned. Merge matching skill updates before publishing the SDK packages. See [public release coordination](https://github.com/SugarCasino/.github/blob/main/docs/publication.md).
 
 ## Development checks
 
@@ -247,7 +247,7 @@ The validator checks frontmatter, matching folder and skill names, line limits, 
 
 Run `pnpm test` to check the publication identity rules. The [contribution policy](docs/git-publication-privacy.md) explains how these apply to SugarCasino members and external contributors.
 
-The skills start at version `1.0.0`. SDK and MCP packages have their own versions, so keep any version your app already requires. Package names and install commands follow [Sugar TypeScript SDKs](https://github.com/SugarCasino/ts-sdks).
+Keep any SDK or MCP version your app already requires. Package names and install commands follow [Sugar TypeScript SDKs](https://github.com/SugarCasino/ts-sdks).
 
 ## Skill structure
 

@@ -4,7 +4,13 @@ The player spins a selected Wheel configuration.
 
 ## Inputs
 
+Required:
+
 - `configId: number`
+
+Optional:
+
+- None.
 
 ## Parameters
 
