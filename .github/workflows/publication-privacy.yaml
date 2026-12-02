@@ -19,13 +19,24 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      # A PR must not be able to edit the guard, its member list or its Node version, so they come from the base commit.
+      - name: Checkout publication guard from the base branch
+        if: github.event_name == 'pull_request'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: .publication-guard
+          persist-credentials: false
       - name: Setup Node.js
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version-file: .node-version
+          node-version-file: ${{ github.event_name == 'pull_request' && '.publication-guard/.node-version' || '.node-version' }}
       - name: Test publication identity guard
-        run: node --test scripts/validate-git-identities.test.mjs scripts/check-publication-event.test.mjs
+        env:
+          GUARD_DIR: ${{ github.event_name == 'pull_request' && '.publication-guard' || '.' }}
+        run: node --test "$GUARD_DIR/scripts/validate-git-identities.test.mjs" "$GUARD_DIR/scripts/check-publication-event.test.mjs"
       - name: Check incoming commits and squash metadata
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: node scripts/check-publication-event.mjs
+          GUARD_DIR: ${{ github.event_name == 'pull_request' && '.publication-guard' || '.' }}
+        run: node "$GUARD_DIR/scripts/check-publication-event.mjs"
