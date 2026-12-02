@@ -39,8 +39,11 @@ jobs:
         run: pnpm test
 
   eval:
-    if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule'
+    # The API key is only exposed to code on main, not to a branch picked in a manual run.
+    if: (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule') && github.ref == 'refs/heads/main'
     needs: validate
+    # ANTHROPIC_API_KEY lives in this environment, which only main can deploy to.
+    environment: eval
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
