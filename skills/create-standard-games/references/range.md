@@ -54,7 +54,9 @@ const tx = client.sugar.tx.createGameBet({
 });
 ```
 
-Do not pre-scale range points in app code. With the default scale `1_000_000`, valid UI values are `0` to `100`; pass those human values to the SDK.
+Do not pre-scale range points in app code. The SDK sends `Math.round(point * scale)` for each point. `scale` defaults to `DEFAULT_RANGE_SCALE` (`1_000_000`), and scaled points are bounded by `RANGE_POINT_LIMIT` (`100_000_000`), both from `@sugarcasino/sdk/utils`. With the default scale, valid UI values are `0` to `100`; pass those human values to the SDK. A larger `scale` shrinks the valid UI range, for example `0` to `10` with `10_000_000`.
+
+Before building, the SDK throws `RangeError` unless the scaled points are safe integers with `0 <= leftPoint < rightPoint <= RANGE_POINT_LIMIT`, the bounds the contract enforces. The SDK does not check the live `min_zone_size` and `max_zone_size` parameters.
 
 ## Result details
 

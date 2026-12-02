@@ -34,7 +34,7 @@ const client = new SuiGrpcClient({ baseUrl, network }).$extend(
 
 `partner` must be a wallet address. Do not pass a campaign slug, label, or display name. Do not set `metadata.partner` or `metadata.referrer` on game transactions; the extension applies the configured partner across supported bet flows.
 
-The SDK normalizes `partner` and throws `TypeError` for invalid addresses, blank strings, or non-string runtime values. `undefined` leaves attribution unset.
+The SDK normalizes `partner` when the extension is created and throws `TypeError` for an invalid address, an empty or blank string, or a non-string runtime value. `undefined` leaves attribution unset. The configured address is written first in bet metadata under the reserved `partner` key; the SDK ignores `metadata.partner` and `metadata.referrer` with a warning.
 
 Keep the same partner for the lifetime of a client. If attribution changes by campaign or session, select or create a client with the new partner before building transactions.
 
@@ -60,7 +60,7 @@ const levelUpRewardsTx = client.sugar.tx.referral.claimLevelUpUsdRewards({
 });
 ```
 
-Both views return the simulated claim amount in base units. A result of `0n` can mean a zero balance or a failure to build the claim, simulate it, or decode the returned coin. The builders produce unsigned transactions that transfer the claimed coin to `owner`. Submit or serialize them through the application's normal wallet flow.
+Both views simulate the real claim transaction and return its amount in base units. A claim that aborts during simulation returns `0n`, so `0n` can mean nothing is claimable or that a pool or oracle check failed. Invalid claim options, a claim transaction that cannot be built, and provider or network failures reject instead of returning `0n`; handle them as errors. Simulated amounts can change before execution. The builders produce unsigned transactions that transfer the claimed coin to `owner`. Submit or serialize them through the application's normal wallet flow.
 
 Use `client.sugar.getConfig().coins` for supported commission `coinType` values and display decimals. Do not infer that a balance is claimable simply because a referrer or partner exists.
 

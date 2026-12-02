@@ -53,6 +53,8 @@ Every standard bet uses:
 - `gasBudget?: number | bigint`
 - `useGasCoin?: boolean`
 
+`createGameBet` dispatches on `game` to the matching game builder and throws `RangeError` for an unsupported game id. Option types such as `CreateGameBetOptions` and `CoinflipTransactionOptions` from `@sugarcasino/sdk/games` describe exactly these inputs; do not add a `config` field.
+
 Set `useGasCoin` only when the app needs to override Mysten's default native SUI coin intent behavior. Do not pass coin object ids, split coins manually, or add custom bet coin callbacks.
 
 For partner attribution, use [referrals](../referrals/SKILL.md); configure it once at the extension level and omit it from bet payloads.
@@ -83,9 +85,10 @@ For `BetResultEvent` parsing and decoded `gameDetails` behavior, read [event par
 - For partner attribution, follow [referrals](../referrals/SKILL.md); do not set `metadata.partner` or `metadata.referrer`.
 - `cashStake` defaults to the game stake. Pass `0` or `0n` explicitly to request a zero wallet contribution, excluding gas.
 - `betCount` defaults to `1`; before accepting a larger value, validate against the current game parameters when that game publishes a maximum: Keno, Limbo, and Range `max_number_of_games`, Plinko `max_number_of_balls`, Soccer `max_number_of_shots`, and Wheel `max_number_of_spins`.
-- Pass plain application values in `metadata`; let the SDK encode them.
-- For range, do not pre-scale points in app code. With the default scale `1_000_000`, valid UI values are `0` to `100`.
-- Convert UI amounts to base-unit `bigint`. Builders accept only non-negative safe integers as numeric `stake`, `cashStake`, and `betCount` values.
+- Pass plain application values in `metadata`; let the SDK encode them. `Uint8Array` and `number[]` values are written as bytes. A string that is a full 32-byte Sui address (64 hex characters, with or without `0x`) is hex-decoded to its 32 address bytes. Every other value, including numbers, booleans, `bigint`, and short hex-looking strings such as `'42'` or `'0x10'`, is written as the UTF-8 text of `String(value)`. `null` and `undefined` entries are skipped.
+- `partner` and `referrer` are reserved metadata keys. The SDK ignores them with a console warning and writes the configured partner first.
+- For range, do not pre-scale points in app code. With the default scale `1_000_000`, valid UI values are `0` to `100`. Limbo and Range validate their scaled inputs and throw `RangeError` before building; see their references.
+- Convert UI amounts to base-unit `bigint`. `stake`, `cashStake`, and `betCount` accept only a safe integer `number` or a `bigint` from `0` through `2^64 - 1`. Strings and other types throw `TypeError`; fractional, unsafe, negative, or larger values throw `RangeError`.
 - Use the connected wallet address as `owner` throughout the flow.
 - Use `client.sugar.getConfig().coins` when the UI needs supported coin types and decimals.
 - Metadata remains generic `VecMap<string, vector<u8>>` data in events; decode it according to the app's own metadata contract.

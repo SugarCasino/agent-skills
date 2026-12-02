@@ -40,7 +40,7 @@ const tx = client.sugar.tx.pvpCoinflip.createGame({
 });
 ```
 
-Preserve the creator-selected side and privacy flag exactly. Pass the base-unit `stake` as a `bigint` or non-negative safe integer.
+Preserve the creator-selected side and privacy flag exactly. Pass the base-unit `stake` as a safe integer `number` or a `bigint` from `0` through `2^64 - 1`. Other types throw `TypeError`; fractional, unsafe, negative, or larger values throw `RangeError`.
 
 ### Join
 
@@ -61,7 +61,7 @@ const tx = client.sugar.tx.pvpCoinflip.joinGame({
 
 Join derives the stake from `gameId` and resolves the selected coin's `priceInfoObjectId` from SDK coin metadata. Do not pass stake, side, or custom coin callbacks for join.
 
-Set `maxStake` to the maximum stake the user accepted, using a non-negative `bigint` in the lobby currency’s base units. For a six-decimal USDC lobby, `1_500_000n` authorizes 1.5 USDC. The selected `coinType` must match the game object. The cap excludes gas. When the transaction builds, the SDK reads the live game stake and rejects with `RangeError` if it exceeds the cap.
+Set `maxStake` to the maximum stake the user accepted, using a non-negative `bigint` in the lobby currency’s base units. For a six-decimal USDC lobby, `1_500_000n` authorizes 1.5 USDC. The cap excludes gas. When the transaction builds, the SDK reads the live game object and rejects with `RangeError` if its `stake_per_player` exceeds the cap, if `maxStake` is not a non-negative `bigint`, or if the normalized `coinType` differs from the game's coin type. Pass the lobby entry's `coin_type` as `coinType`. Without `maxStake`, join accepts whatever stake the game holds at build time.
 
 ### Cancel
 

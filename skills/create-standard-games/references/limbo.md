@@ -46,7 +46,7 @@ const tx = client.sugar.tx.createGameBet({
 });
 ```
 
-Keep UI multiplier input as a decimal number until it reaches the SDK.
+Keep UI multiplier input as a decimal number until it reaches the SDK. The SDK sends `Math.round(targetMultiplier * scale)` and `scale` to the contract. `scale` defaults to `DEFAULT_LIMBO_MULTIPLIER_SCALE` (`100`) from `@sugarcasino/sdk/utils`, so `2.5` becomes `250`, and precision beyond two decimals is rounded away. Before building, the SDK throws `RangeError` unless `scale` is a positive safe integer and the rounded multiplier is a safe integer above `0`. Validate the multiplier against `min_target_multiplier` and `max_target_multiplier` in the UI; the SDK does not check those bounds.
 
 ## Result details
 

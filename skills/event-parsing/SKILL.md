@@ -22,7 +22,7 @@ Use public SDK utilities and generated BCS helpers. Do not hand-decode `BetResul
 ## Default workflow
 
 1. Confirm the event source includes BCS bytes when payload decoding is needed.
-2. Prefer `parseSugarEvent(event)` for supported game events.
+2. Prefer `parseSugarEvent(event)` for supported game events. Pass `{ packageIds }` with trusted Sugar package addresses when events come from transactions the app did not build.
 3. Use generated BCS helpers for direct event parsing when the app needs specific event payloads.
 4. Use `parseGameDetails({ game, gameDetails })` for manual `BetResultEvent.game_details` decoding.
 5. Use raw Move numeric guards only for generated BCS values that did not come from SDK-normalized reads.
@@ -34,3 +34,4 @@ Use public SDK utilities and generated BCS helpers. Do not hand-decode `BetResul
 - SweetHouse redeem events use `client.sugar.bcs.RedeemRequestCreatedEvent`; referral claim events use their matching generated BCS helpers in [the event reference](references/events.md).
 - `client.sugar.getGameParameters()` already returns generated Move float fields as JavaScript numbers.
 - Parsed `u64` and `u128` game detail values return `bigint` to preserve precision.
+- Typed game detail values with trailing or non-canonical BCS bytes throw `TypeError`; isolate parse failures per event.

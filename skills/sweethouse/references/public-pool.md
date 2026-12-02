@@ -88,6 +88,6 @@ const event = client.sugar.bcs.RedeemRequestCreatedEvent.parse(suiEvent.bcs);
 ## Boundaries
 
 - Pass pool liquidity amounts as `amount`. The `stake` field belongs to game bets.
-- Pass `amount` as a base-unit `bigint` or a non-negative safe integer. Convert decimal UI amounts before calling the builder.
+- Pass `amount` as a base-unit `bigint` or a safe integer `number` from `0` through `2^64 - 1`. Strings and other types throw `TypeError`; fractional, unsafe, negative, or larger values throw `RangeError`. Convert decimal UI amounts before calling the builder.
 - Derive coin types and decimals from `client.sugar.getConfig().coins`.
 - Derive `objectIds.sweetHouse` from SDK config. Do not hard-code network-specific SweetHouse ids in app code.
