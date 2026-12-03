@@ -153,7 +153,7 @@ import { parseCoinType, toBigInt, toU8, toU16, toU32 } from '@sugarcasino/sdk/ut
 
 ### Utils exports
 
-Use these instead of local replacements: `parseCoinType`, `toBigInt`, `toU32`, `toU16`, `toU8`, `DEFAULT_QUERY_LIMIT`, `DEFAULT_GAS_BUDGET_MIST`, `RANGE_POINT_LIMIT`, `DEFAULT_RANGE_SCALE`, `DEFAULT_LIMBO_MULTIPLIER_SCALE`.
+Use these instead of local replacements: `parseCoinType`, `toBigInt`, `toU32`, `toU16`, `toU8`, `optionalOptions`, `DEFAULT_QUERY_LIMIT`, `DEFAULT_CACHE_TTL_MS`, `DEFAULT_GAS_BUDGET_MIST`, `RANGE_POINT_LIMIT`, `DEFAULT_RANGE_SCALE`, `DEFAULT_LIMBO_MULTIPLIER_SCALE`.
 
 `toBigInt(value)`:
 
@@ -174,6 +174,8 @@ Constants and parsers:
 
 - `DEFAULT_QUERY_LIMIT` is `50`. `getPvPCoinflipGames()` and `getPvPCoinflipGamesPage()` use it whenever `limit` is omitted, including when passing a cursor or signal.
 - `parseCoinType(type)` extracts the normalized first generic coin type from a Move object type string.
+- `DEFAULT_CACHE_TTL_MS` is the default `cacheTtl`: 30 minutes.
+- `optionalOptions(options)` returns a copy without `undefined` fields. Use it to forward options to Sui or other APIs that need optional fields left out under `exactOptionalPropertyTypes`. It keeps `null`, `false`, `0` and empty strings, and does not filter nested objects.
 
 ## Transactions
 
@@ -225,7 +227,7 @@ const base64 = await client.sugar.serializeTransactionToBase64({
 
 - `coinType` is required because parameters are stored per game and coin type.
 - The SDK already converts generated Move float fields to JavaScript numbers.
-- Parsed parameters are cached for `cacheTtl`, which defaults to 30 minutes.
+- Parsed parameters are cached for `cacheTtl`, which defaults to `DEFAULT_CACHE_TTL_MS` (30 minutes).
 - Concurrent reads share a pending load until it settles.
 - On a cached read, aborting one caller's signal cancels that caller's wait. Other callers can still receive the result.
 - Pass `ignoreCache: true` to force an on-chain refresh when stale parameters would be risky.
