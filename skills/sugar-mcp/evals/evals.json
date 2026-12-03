@@ -1,6 +1,6 @@
 {
 	"skill_name": "sugar-mcp",
-	"source_constraint": "Expected outputs are grounded in @sugarcasino/mcp behavior as a thin unsigned-transaction layer over @sugarcasino/sdk.",
+	"source_constraint": "Expected outputs are grounded in @sugarcasino/mcp behavior as a layer over @sugarcasino/sdk that builds unsigned transactions and executes only through a paired wallet or a local session wallet.",
 	"evals": [
 		{
 			"id": "mcp-install-config",
