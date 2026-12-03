@@ -47,9 +47,8 @@ const DEFAULT_EVAL_MODEL = 'claude-opus-5-5';
 const DEFAULT_JUDGE_MODEL = 'claude-haiku-5-5';
 const EVAL_MODEL = evalModelFlag ?? process.env.EVAL_MODEL ?? DEFAULT_EVAL_MODEL;
 const JUDGE_MODEL = judgeModelFlag ?? process.env.JUDGE_MODEL ?? DEFAULT_JUDGE_MODEL;
-// Thinking counts toward max_tokens on claude-opus-5-5.
-const MAX_TOKENS_RESPONSE = 16000;
-const MAX_TOKENS_JUDGE = 8192;
+const MAX_TOKENS_RESPONSE = 4096;
+const MAX_TOKENS_JUDGE = 2048;
 const CONCURRENCY = parseInt(concurrencyFlag ?? '3', 10);
 const EVAL_TIMEOUT = parseInt(timeoutFlag ?? '120000', 10);
 const JUDGE_SCHEMA = {
