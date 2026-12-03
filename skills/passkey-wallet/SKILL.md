@@ -1,6 +1,6 @@
 ---
 name: passkey-wallet
-description: Use when adding a self-custodial passkey wallet or passkey login to a Sui dApp with @sugarcasino/passkey-wallet, including registering it with dApp Kit, creating, recovering or reconnecting a wallet, signing and executing transactions, choosing the relying party ID, tuning session length or prompt timeout, or handling passkey errors. Use this whenever the user wants users to sign in or sign Sui transactions with Face ID, Touch ID, Windows Hello or a synced passkey instead of a browser extension wallet, even if they do not name the package.
+description: Use when adding a self-custodial passkey wallet or passkey login to a Sui dApp with @sugarcasino/passkey-wallet, including registering it with dApp Kit, creating a wallet or connecting an existing passkey, signing and executing transactions, choosing the relying party ID, tuning session length or prompt timeout, or handling passkey errors. Use this whenever the user wants users to sign in or sign Sui transactions with Face ID, Touch ID, Windows Hello or a synced passkey instead of a browser extension wallet, even if they do not name the package.
 license: MIT
 metadata:
   author: sugar
@@ -20,7 +20,7 @@ metadata:
 
 1. Choose the relying party ID before users hold funds, as described in [Relying party ID](#relying-party-id).
 2. Add `passkeyWalletInitializer()` to dApp Kit's `walletInitializers`, as described in [Setup](#setup).
-3. Offer `createPasskeyWallet()` for new users and `recoverPasskeyWallet()` for existing passkeys, then call `dAppKit.connectWallet()`.
+3. Offer `createPasskeyWallet()` then `dAppKit.connectWallet()` for new users, and `dAppKit.connectWallet()` alone for existing passkeys.
 4. Sign and execute through dApp Kit like any other wallet.
 5. Handle the [errors](#errors) a user can recover from.
 
@@ -62,23 +62,18 @@ export const dAppKit = createDAppKit({
 - Without dApp Kit, call `registerPasskeyWallet({ clients, webauthn })` once. It returns the `PasskeyWallet` and `unregister()`, which removes the wallet and stops following other tabs.
 - App-wide options are flat, WebAuthn options go in `webauthn` and wallet-list appearance goes in `wallet`.
 
-## Create, recover, reconnect
+## Create and connect
 
 | Action | Call | Passkey prompts |
 | --- | --- | --- |
 | New wallet | `await createPasskeyWallet(wallet, { label })` | 1 (2 if the authenticator cannot evaluate PRF at creation) |
-| Existing passkey on a new browser | `await recoverPasskeyWallet(wallet)` | 1 |
-| Reconnect after a disconnect | `dAppKit.connectWallet({ wallet })` | 1 |
+| Existing passkey, on a new browser or after a disconnect | `dAppKit.connectWallet({ wallet })` | 1, in the passkey picker |
 | Reload the page | dApp Kit auto-connect | 0 while the session is valid, else 1 at the first signature |
 | Sign after unlocking | Any signing feature | 0 |
 
 ```tsx
 import { useDAppKit, useWallets } from '@mysten/dapp-kit-react';
-import {
-	createPasskeyWallet,
-	isPasskeyWallet,
-	recoverPasskeyWallet,
-} from '@sugarcasino/passkey-wallet';
+import { createPasskeyWallet, isPasskeyWallet } from '@sugarcasino/passkey-wallet';
 
 const dAppKit = useDAppKit();
 const wallet = useWallets().find((uiWallet) => isPasskeyWallet(uiWallet));
@@ -89,15 +84,14 @@ async function createWallet(email: string) {
 }
 
 async function useExistingPasskey() {
-	await recoverPasskeyWallet(wallet!);
 	await dAppKit.connectWallet({ wallet: wallet! });
 }
 ```
 
 - `label` names the passkey in the password manager, such as the user's email. It defaults to `webauthn.rpName`.
-- The helpers accept a dApp Kit `UiWallet` or a Wallet Standard `Wallet`. A `PasskeyWallet` from `registerPasskeyWallet()` also has `create()` and `recover()` methods.
-- `standard:connect` never creates a passkey. With no connected wallet it recovers one.
-- A disconnect forgets the wallet on this browser, so offer both creating and recovering to a disconnected user.
+- The helpers accept a dApp Kit `UiWallet` or a Wallet Standard `Wallet`. A `PasskeyWallet` from `registerPasskeyWallet()` also has a `create()` method.
+- `standard:connect` never creates a passkey. With no connected wallet it opens the wallet of the passkey the user picks, on a new browser too.
+- A disconnect forgets the wallet on this browser, so offer both creating a wallet and using an existing passkey to a disconnected user.
 - Each creation makes a new passkey and a new address. Each passkey opens its own wallet.
 - Connections and disconnections follow across tabs. A disconnect ends the session and forgets the wallet on this browser.
 
@@ -162,5 +156,5 @@ try {
 
 - `rpId` is fixed and as narrow as the app allows.
 - `passkeyWalletInitializer()` is in dApp Kit's `walletInitializers`, or `registerPasskeyWallet()` runs once with a client for every network the app uses.
-- `createPasskeyWallet()` and `recoverPasskeyWallet()` are both offered, and are followed by `dAppKit.connectWallet()`.
+- Both creating a wallet (`createPasskeyWallet()` then `dAppKit.connectWallet()`) and using an existing passkey (`dAppKit.connectWallet()`) are offered.
 - `PasskeyCancelledError` shows a retry, and other `PasskeyWalletError` subclasses show their message.

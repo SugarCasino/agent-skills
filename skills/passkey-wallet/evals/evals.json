@@ -1,16 +1,17 @@
 {
 	"skill_name": "passkey-wallet",
-	"source_constraint": "Expected outputs are grounded in the public @sugarcasino/passkey-wallet surface: passkeyWalletInitializer, registerPasskeyWallet, createPasskeyWallet, recoverPasskeyWallet, isPasskeyWallet, PasskeyWallet and its error classes.",
+	"source_constraint": "Expected outputs are grounded in the public @sugarcasino/passkey-wallet surface: passkeyWalletInitializer, registerPasskeyWallet, createPasskeyWallet, isPasskeyWallet, PasskeyWallet and its error classes.",
 	"evals": [
 		{
 			"id": "passkey-wallet-setup",
 			"prompt": "Add a passkey login to my Sui React app on app.example.com so users can sign transactions with Face ID instead of installing a wallet extension. We use dApp Kit on testnet.",
-			"expected_output": "Installs @sugarcasino/passkey-wallet, adds passkeyWalletInitializer({ webauthn: { rpName, rpId } }) to dApp Kit's walletInitializers, offers createPasskeyWallet() and recoverPasskeyWallet() followed by dAppKit.connectWallet(), and explains that the rpId must be fixed before users hold funds.",
+			"expected_output": "Installs @sugarcasino/passkey-wallet, adds passkeyWalletInitializer({ webauthn: { rpName, rpId } }) to dApp Kit's walletInitializers, offers createPasskeyWallet() followed by dAppKit.connectWallet() for new users and dAppKit.connectWallet() alone for existing passkeys, and explains that the rpId must be fixed before users hold funds.",
 			"sources": ["https://github.com/SugarCasino/agent-skills/tree/main/skills/passkey-wallet"],
 			"assertions": [
 				"Adds passkeyWalletInitializer to dApp Kit's walletInitializers",
 				"Puts rpName and rpId inside the webauthn option",
-				"Calls createPasskeyWallet() or recoverPasskeyWallet() before dAppKit.connectWallet()",
+				"Calls createPasskeyWallet() before dAppKit.connectWallet() for new users",
+				"Uses dAppKit.connectWallet() alone for existing passkeys",
 				"States that changing rpId after launch locks users out of their wallets"
 			]
 		},
