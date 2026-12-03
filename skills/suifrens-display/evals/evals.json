@@ -37,7 +37,7 @@
 				"Uses /accessories/soccer%20team%20shirt/png?width=512&shadow=false on localhost port 3000, allowing a different query parameter order",
 				"Explains mainnet is the default network, PNG width defaults to 1024 and accepts integers 1 through 4096, logo is omitted by default and shadow defaults to true for both image types",
 				"Requires an individual Suifren NFT object ID on testnet instead of the collection package address",
-				"Does not require the HTTP consumer to install the TypeScript SDK, connect a wallet or submit a transaction",
+				"States that the HTTP consumer needs no TypeScript SDK, wallet or transaction",
 				"Omits logo for no logo and explains that logo=true and logo=false return 400"
 			]
 		}

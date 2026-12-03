@@ -35,7 +35,6 @@ The package covers character appearance only.
 - Keep character artwork and accessory geometry in the library. Do not redraw characters or patch installed output.
 - Do not edit `node_modules` or compiled `dist`, and do not add dependency patches.
 - Never build an accessory `renderOptions.assetSrc` from untrusted input. The renderer loads any URL it receives, so allow only URLs and data URLs the consumer controls.
-- A consumer integration request does not authorize publishing a library release.
 
 ## Implementation checklist
 

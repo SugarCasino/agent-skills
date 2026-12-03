@@ -34,7 +34,7 @@ description: Use when {specific Sugar task, product surface, or trigger}.
 {Concise instructions for the agent.}
 ```
 
-The `description` should name the task that calls for the skill: SDK setup, standard game transactions, a specific PvP game flow, MCP server operation, or skill discovery.
+The `description` should name the task that calls for the skill, such as SDK setup, standard game transactions, a specific PvP game flow, event parsing, NFT V1, SweetHouse, referrals, MCP server operation, or Suifrens rendering and animation.
 
 ### Sugar skill boundaries
 
@@ -45,10 +45,10 @@ The `description` should name the task that calls for the skill: SDK setup, stan
 - Use `sugar-nft` for application-side NFT V1 ownership, catalog lookups, and mint transaction building using SDK-resolved package/object ids, BCS helpers, and `client.sugar.tx.nftV1.mint`.
 - Use `sweethouse` for public pool deposits, redeem requests, and delayed self-claims.
 - Use `referrals` for SDK partner attribution and referral reward claims.
-- Use `sugar-mcp` for installing, configuring, operating, or troubleshooting the `@sugarcasino/mcp` server, bundled MCP App, or its Codex, Claude Code, and Cursor plugin bundle.
+- Use `sugar-mcp` for installing, configuring, operating, or troubleshooting the `@sugarcasino/mcp` server, bundled MCP App, or its Codex, Claude Code, Cursor, and Antigravity plugin bundle.
 - Use `suifrens-display` for character rendering, accessories, kits, gestures, SVG exports and the Fastify SVG/PNG example.
 - Use `suifrens-animation` for playback, custom sequences, battle sprites and duel scripts. Keep presentation separate from on-chain outcomes.
-- Keep SDK and MCP guidance separate. MCP skills should describe tool usage, read-only/build/dry-run modes, and unsigned transaction behavior. SDK skills should describe application code that imports `@sugarcasino/sdk`.
+- Keep SDK and MCP guidance separate. MCP skills should describe tool usage, the read-only, build, dry-run and execute modes, and which wallet signs in execute mode. SDK skills should describe application code that imports `@sugarcasino/sdk`.
 
 ### Context efficiency
 

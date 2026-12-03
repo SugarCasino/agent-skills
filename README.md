@@ -203,7 +203,7 @@ Add Suifrens animation playback and a scripted duel
 
 The public npm packages are `@sugarcasino/sdk`, `@sugarcasino/mcp`, and `@sugarcasino/suifrens-display-system`. This repository distributes skills through the skills CLI; its private package manifest is development tooling and is not published to npm.
 
-These skills follow the public APIs on [Sugar TypeScript SDKs main](https://github.com/SugarCasino/ts-sdks). Prefer `@latest` for new installs when it points to a compatible release. Keep an application's existing version pin unless an upgrade is requested. For beta use, verify that `@beta` selects a release with the features you need.
+These skills follow the public APIs on [Sugar TypeScript SDKs main](https://github.com/SugarCasino/ts-sdks). Install with `@beta` while it is the supported channel, and switch to `@latest` once stable releases ship. Keep an application's existing version pin unless an upgrade is requested.
 
 The npm packages bundle skill entrypoints that fetch full instructions and relative references from the `agent-skills` commit pinned when the package release was versioned. Merge matching skill updates before publishing the SDK packages. See [public release coordination](https://github.com/SugarCasino/.github/blob/main/docs/publication.md).
 

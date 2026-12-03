@@ -47,14 +47,38 @@ const DEFAULT_EVAL_MODEL = 'claude-opus-5-5';
 const DEFAULT_JUDGE_MODEL = 'claude-haiku-5-5';
 const EVAL_MODEL = evalModelFlag ?? process.env.EVAL_MODEL ?? DEFAULT_EVAL_MODEL;
 const JUDGE_MODEL = judgeModelFlag ?? process.env.JUDGE_MODEL ?? DEFAULT_JUDGE_MODEL;
-const MAX_TOKENS_RESPONSE = 4096;
+const MAX_TOKENS_RESPONSE = 5120;
 const MAX_TOKENS_JUDGE = 2048;
 const CONCURRENCY = parseInt(concurrencyFlag ?? '3', 10);
 const EVAL_TIMEOUT = parseInt(timeoutFlag ?? '120000', 10);
+const JUDGE_SCHEMA = {
+	type: 'object',
+	properties: {
+		grades: {
+			type: 'array',
+			items: {
+				type: 'object',
+				properties: {
+					index: { type: 'integer' },
+					expectation: { type: 'string' },
+					pass: { type: 'boolean' },
+					reason: { type: 'string' },
+				},
+				required: ['index', 'expectation', 'pass', 'reason'],
+				additionalProperties: false,
+			},
+		},
+	},
+	required: ['grades'],
+	additionalProperties: false,
+};
 
 const client = new Anthropic();
 
 function contentText(message) {
+	if (message.stop_reason === 'refusal' || message.stop_reason === 'max_tokens') {
+		throw new Error(`Model stopped with stop_reason ${message.stop_reason}`);
+	}
 	return message.content
 		.filter((block) => block.type === 'text')
 		.map((block) => block.text)
@@ -65,17 +89,8 @@ async function generateResponse(skillContext, prompt) {
 	const response = await client.messages.create({
 		model: EVAL_MODEL,
 		max_tokens: MAX_TOKENS_RESPONSE,
-		...(EVAL_MODEL === 'claude-haiku-5-5' ? { thinking: { type: 'disabled' } } : {}),
-		system: `You are an expert Sugar developer assistant for Sui applications.
-
-Answer as if you are helping an engineer integrate Sugar. Ground your response in the provided skill reference and keep the SDK and MCP surfaces separate:
-- For application code, prefer public @sugarcasino/sdk imports, client.sugar extension APIs, SDK transaction builders, SDK BCS helpers, and documented SDK utilities.
-- For MCP tasks, use the @sugarcasino/mcp tool names, modes, wallet boundaries, and unsigned-transaction behavior described by the skill.
-- For Suifrens rendering and animation, use public display-system imports and props for character rendering, accessories, playback and duels. Character rendering does not require SDK transaction setup.
-- Do not invent Sugar APIs, Move targets, package ids, object ids, coin-selection code, or unsupported tools.
-- Preserve exact field names and game-specific routing from the skill, especially for standard games, PvP coinflip, referrals, NFT V1, and MCP transaction modes.
-
-Use the following skill reference to answer the user's question.
+		// Production agents load the skill without extra guidance, so the harness adds none.
+		system: `Use the following skill reference to answer the user's question.
 
 ${skillContext}`,
 		messages: [{ role: 'user', content: prompt }],
@@ -107,24 +122,16 @@ ${expectedOutput}
 ${expectations.map((e, i) => `${i + 1}. ${e}`).join('\n')}
 </expectations>
 
-Return ONLY valid JSON - an array where each entry has:
-  { "index": <1-based>, "expectation": "<the expectation text>", "pass": true/false, "reason": "<brief explanation>" }
-
-Do not include any text outside the JSON array.`;
+Grade every expectation: give its 1-based index, its text, whether it passes, and a brief reason.`;
 
 	const result = await client.messages.create({
 		model: JUDGE_MODEL,
 		max_tokens: MAX_TOKENS_JUDGE,
-		...(JUDGE_MODEL === 'claude-haiku-5-5' ? { thinking: { type: 'disabled' } } : {}),
+		output_config: { effort: 'low', format: { type: 'json_schema', schema: JUDGE_SCHEMA } },
 		messages: [{ role: 'user', content: judgePrompt }],
 	});
 
-	const text = contentText(result);
-	const jsonMatch = text.match(/\[[\s\S]*\]/);
-	if (!jsonMatch) {
-		throw new Error(`Judge did not return valid JSON:\n${text}`);
-	}
-	return JSON.parse(jsonMatch[0]);
+	return JSON.parse(contentText(result)).grades;
 }
 
 const evalSemaphore = new Semaphore(CONCURRENCY);
