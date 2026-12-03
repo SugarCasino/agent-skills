@@ -68,4 +68,3 @@ Other controls, all inside `animation`:
 - In the browser, both species (when relevant) pause and resume, replay on trigger, complete finite playback, and mirror limbs at turn endpoints.
 - Playback integration changes handle visibility changes and unmount cleanup.
 - Duels have correct impact timing, damage, restart and reset, and victory iterations.
-- No duplicate Storybook or dev servers were started, and the servers started for the check are stopped.
