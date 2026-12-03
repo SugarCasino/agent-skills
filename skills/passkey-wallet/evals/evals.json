@@ -5,7 +5,7 @@
 		{
 			"id": "passkey-wallet-setup",
 			"prompt": "Add a passkey login to my Sui React app on app.example.com so users can sign transactions with Face ID instead of installing a wallet extension. We use dApp Kit on testnet.",
-			"expected_output": "Installs @sugarcasino/passkey-wallet, registers it once with registerPasskeyWallet({ clients, passkey: { rpName, rpId } }) using the dApp Kit testnet client, offers create() and recover() followed by dAppKit.connectWallet(), and explains that the rpId must be fixed before users hold funds.",
+			"expected_output": "Installs @sugarcasino/passkey-wallet, registers it once with registerPasskeyWallet({ clients, webauthn: { rpName, rpId } }) using the dApp Kit testnet client, offers create() and recover() followed by dAppKit.connectWallet(), and explains that the rpId must be fixed before users hold funds.",
 			"sources": ["https://github.com/SugarCasino/agent-skills/tree/main/skills/passkey-wallet"],
 			"assertions": [
 				"Calls registerPasskeyWallet once, outside React components",

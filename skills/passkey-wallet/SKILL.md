@@ -47,7 +47,7 @@ export const dAppKit = createDAppKit({
 
 export const { wallet: passkeyWallet, unregister } = registerPasskeyWallet({
 	clients: [dAppKit.getClient('mainnet'), dAppKit.getClient('testnet')],
-	passkey: { rpName: 'My App', rpId: 'app.example.com' },
+	webauthn: { rpName: 'My App', rpId: 'app.example.com' },
 });
 ```
 
@@ -55,14 +55,14 @@ export const { wallet: passkeyWallet, unregister } = registerPasskeyWallet({
 | --- | --- | --- |
 | `clients` | Required | One Sui client per supported network. They build and execute transactions. |
 | `sessionDurationMs` | 7 days | How long signing and reloads need no prompt after an unlock. `0` keeps the key in memory only, so the session ends at the next reload. |
-| `passkey.rpName` | Required | Name shown in the passkey prompts. |
-| `passkey.rpId` | Current hostname | Domain the passkeys are bound to. |
-| `passkey.promptTimeoutMs` | 60 seconds | How long a passkey prompt waits before failing with `PasskeyCancelledError`. Browsers may clamp it. |
+| `webauthn.rpName` | Required | Name shown in the passkey prompts. |
+| `webauthn.rpId` | Current hostname | Domain the passkeys are bound to. |
+| `webauthn.promptTimeoutMs` | 60 seconds | How long a passkey prompt waits before failing with `PasskeyCancelledError`. Browsers may clamp it. |
 | `wallet.name` | `Passkey` | Name in wallet lists. dApp Kit reconnects a wallet by its name, so keep it stable. |
 | `wallet.icon` | A person with a key | Icon in wallet lists, as a data URL. |
 
 - Register once, outside React components. `unregister()` removes the wallet and stops following other tabs.
-- App-wide options are flat, passkey options go in `passkey` and wallet-list appearance goes in `wallet`.
+- App-wide options are flat, WebAuthn options go in `webauthn` and wallet-list appearance goes in `wallet`.
 
 ## Create, recover, reconnect
 
@@ -91,7 +91,7 @@ async function useExistingPasskey() {
 }
 ```
 
-- `label` names the passkey in the password manager, such as the user's email. It defaults to `passkey.rpName`.
+- `label` names the passkey in the password manager, such as the user's email. It defaults to `webauthn.rpName`.
 - `standard:connect` never creates a passkey. With no known wallet it runs `recover()`.
 - `passkeyWallet.knownAddress` is the address last used on this browser, or `null`. Use it to offer "Reconnect" instead of "Create".
 - Each `create()` makes a new passkey and a new address. Each passkey opens its own wallet.
