@@ -35,14 +35,18 @@ import { createDAppKit } from '@mysten/dapp-kit-react';
 import { SuiGrpcClient } from '@mysten/sui/grpc';
 import { registerPasskeyWallet } from '@sugarcasino/passkey-wallet';
 
+const GRPC_URLS = {
+	mainnet: 'https://fullnode.mainnet.sui.io:443',
+	testnet: 'https://fullnode.testnet.sui.io:443',
+};
+
 export const dAppKit = createDAppKit({
-	networks: ['testnet'],
-	createClient: (network) =>
-		new SuiGrpcClient({ network, baseUrl: 'https://fullnode.testnet.sui.io:443' }),
+	networks: ['mainnet', 'testnet'],
+	createClient: (network) => new SuiGrpcClient({ network, baseUrl: GRPC_URLS[network] }),
 });
 
 export const { wallet: passkeyWallet, unregister } = registerPasskeyWallet({
-	clients: [dAppKit.getClient('testnet')],
+	clients: [dAppKit.getClient('mainnet'), dAppKit.getClient('testnet')],
 	passkey: { rpName: 'My App', rpId: 'app.example.com' },
 });
 ```
