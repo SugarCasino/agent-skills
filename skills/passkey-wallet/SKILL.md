@@ -59,7 +59,7 @@ export const { wallet: passkeyWallet, unregister } = registerPasskeyWallet({
 | `passkey.rpId` | Current hostname | Domain the passkeys are bound to. |
 | `passkey.promptTimeoutMs` | 60 seconds | How long a passkey prompt waits before failing with `PasskeyCancelledError`. Browsers may clamp it. |
 | `wallet.name` | `Passkey` | Name in wallet lists. dApp Kit reconnects a wallet by its name, so keep it stable. |
-| `wallet.icon` | A key | Icon in wallet lists, as a data URL. |
+| `wallet.icon` | A person with a key | Icon in wallet lists, as a data URL. |
 
 - Register once, outside React components. `unregister()` removes the wallet and stops following other tabs.
 - App-wide options are flat, passkey options go in `passkey` and wallet-list appearance goes in `wallet`.
