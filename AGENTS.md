@@ -2,7 +2,7 @@
 
 ## Repository overview
 
-This repository contains skills for coding agents building with Sugar on Sui. The skills cover SDK integration, running the MCP server, transaction rules for each game, and Suifrens rendering and animation.
+This repository contains skills for coding agents building with Sugar on Sui. The skills cover SDK integration, running the MCP server, transaction rules for each game, the passkey wallet, and Suifrens rendering and animation.
 
 ## Creating or updating a skill
 
@@ -46,6 +46,7 @@ The `description` should name the task that calls for the skill, such as SDK set
 - Use `sweethouse` for public pool deposits, redeem requests, and delayed self-claims.
 - Use `referrals` for SDK partner attribution and referral reward claims.
 - Use `sugar-mcp` for installing, configuring, operating, or troubleshooting the `@sugarcasino/mcp` server, bundled MCP App, or its Codex, Claude Code, Cursor, and Antigravity plugin bundle.
+- Use `passkey-wallet` for adding `@sugarcasino/passkey-wallet` to a Sui dApp: registration with dApp Kit, create, recover and reconnect flows, sessions, prompts, the relying party ID and passkey errors. It is generic and does not depend on `@sugarcasino/sdk`.
 - Use `suifrens-display` for character rendering, accessories, kits, gestures, SVG exports and the Fastify SVG/PNG example.
 - Use `suifrens-animation` for playback, custom sequences, battle sprites and duel scripts. Keep presentation separate from on-chain outcomes.
 - Keep SDK and MCP guidance separate. MCP skills should describe tool usage, the read-only, build, dry-run and execute modes, and which wallet signs in execute mode. SDK skills should describe application code that imports `@sugarcasino/sdk`.
