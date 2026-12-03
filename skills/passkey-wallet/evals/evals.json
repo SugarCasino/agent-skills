@@ -1,27 +1,26 @@
 {
 	"skill_name": "passkey-wallet",
-	"source_constraint": "Expected outputs are grounded in the public @sugarcasino/passkey-wallet surface: registerPasskeyWallet, PasskeyWallet and its error classes.",
+	"source_constraint": "Expected outputs are grounded in the public @sugarcasino/passkey-wallet surface: passkeyWalletInitializer, registerPasskeyWallet, createPasskeyWallet, recoverPasskeyWallet, isPasskeyWallet, PasskeyWallet and its error classes.",
 	"evals": [
 		{
 			"id": "passkey-wallet-setup",
 			"prompt": "Add a passkey login to my Sui React app on app.example.com so users can sign transactions with Face ID instead of installing a wallet extension. We use dApp Kit on testnet.",
-			"expected_output": "Installs @sugarcasino/passkey-wallet, registers it once with registerPasskeyWallet({ clients, webauthn: { rpName, rpId } }) using the dApp Kit testnet client, offers create() and recover() followed by dAppKit.connectWallet(), and explains that the rpId must be fixed before users hold funds.",
+			"expected_output": "Installs @sugarcasino/passkey-wallet, adds passkeyWalletInitializer({ webauthn: { rpName, rpId } }) to dApp Kit's walletInitializers, offers createPasskeyWallet() and recoverPasskeyWallet() followed by dAppKit.connectWallet(), and explains that the rpId must be fixed before users hold funds.",
 			"sources": ["https://github.com/SugarCasino/agent-skills/tree/main/skills/passkey-wallet"],
 			"assertions": [
-				"Calls registerPasskeyWallet once, outside React components",
-				"Passes the dApp Kit client in clients",
-				"Puts rpName and rpId inside the passkey option",
-				"Calls create() or recover() before dAppKit.connectWallet()",
+				"Adds passkeyWalletInitializer to dApp Kit's walletInitializers",
+				"Puts rpName and rpId inside the webauthn option",
+				"Calls createPasskeyWallet() or recoverPasskeyWallet() before dAppKit.connectWallet()",
 				"States that changing rpId after launch locks users out of their wallets"
 			]
 		},
 		{
 			"id": "passkey-wallet-prompts-and-session",
 			"prompt": "With @sugarcasino/passkey-wallet, my users complain the passkey prompt shows up again after a few days and after they disconnect. How many prompts should they see, and how do I make sessions last 30 days?",
-			"expected_output": "Explains that signing needs no prompt during a session, that a reload needs none while the session is valid, that reconnecting after a disconnect asks once, and sets sessionDurationMs to 30 days at registration.",
+			"expected_output": "Explains that signing needs no prompt during a session, that a reload needs none while the session is valid, that reconnecting after a disconnect asks once, and sets sessionDurationMs to 30 days in the initializer options.",
 			"sources": ["https://github.com/SugarCasino/agent-skills/tree/main/skills/passkey-wallet"],
 			"assertions": [
-				"Sets sessionDurationMs to 30 days in registerPasskeyWallet",
+				"Sets sessionDurationMs to 30 days in passkeyWalletInitializer or registerPasskeyWallet",
 				"States that sessionDurationMs defaults to 7 days",
 				"States that a disconnect ends the session and reconnecting asks for the passkey once",
 				"States that signatures during a valid session need no prompt"
