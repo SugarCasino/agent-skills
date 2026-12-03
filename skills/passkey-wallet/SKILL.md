@@ -92,10 +92,10 @@ async function useExistingPasskey() {
 ```
 
 - `label` names the passkey in the password manager, such as the user's email. It defaults to `webauthn.rpName`.
-- `standard:connect` never creates a passkey. With no known wallet it runs `recover()`.
-- `passkeyWallet.knownAddress` is the address last used on this browser, or `null`. Use it to offer "Reconnect" instead of "Create".
+- `standard:connect` never creates a passkey. With no connected wallet it runs `recover()`.
+- A disconnect forgets the wallet on this browser, so offer both `create()` and `recover()` to a disconnected user.
 - Each `create()` makes a new passkey and a new address. Each passkey opens its own wallet.
-- Connections and disconnections follow across tabs. A disconnect ends the session.
+- Connections and disconnections follow across tabs. A disconnect ends the session and forgets the wallet on this browser.
 
 ## Sign and execute
 
@@ -159,5 +159,4 @@ try {
 - `rpId` is fixed and as narrow as the app allows.
 - `registerPasskeyWallet()` runs once, with a client for every network the app uses.
 - `create()` and `recover()` are both offered, and are followed by `dAppKit.connectWallet()`.
-- `knownAddress` drives a reconnect option.
 - `PasskeyCancelledError` shows a retry, and other `PasskeyWalletError` subclasses show their message.
