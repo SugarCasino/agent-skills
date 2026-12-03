@@ -34,10 +34,10 @@
 		{
 			"id": "pvp-lobby-and-resolved-state",
 			"prompt": "Build a PvP coinflip lobby view. How do I list open matches, and can I keep reading the Game object after someone joins? What if the node cannot return the inline values?",
-			"expected_output": "Uses client.sugar.getPvPCoinflipGames for unresolved lobby matches, explains registry membership is the pending-state signal, and says joined/resolved games are removed/deleted so resolution should be read from events. Describes the retry without values and the bulk object read.",
+			"expected_output": "Uses client.sugar.getPvPCoinflipGames, or getPvPCoinflipGamesPage for continuation, for unresolved lobby matches, explains registry membership is the pending-state signal, and says joined/resolved games are removed/deleted so resolution should be read from events. Describes the retry without values and the bulk object read.",
 			"sources": ["https://github.com/SugarCasino/agent-skills/tree/main/skills/create-pvp-games"],
 			"assertions": [
-				"Uses client.sugar.getPvPCoinflipGames for lobby listing",
+				"Uses client.sugar.getPvPCoinflipGames or client.sugar.getPvPCoinflipGamesPage for lobby listing",
 				"Mentions options such as limit, cursor, signal, or throwOnError",
 				"Explains unresolved registry membership is the live pending-state signal",
 				"States joined/resolved game objects are deleted or no longer live",

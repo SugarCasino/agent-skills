@@ -137,12 +137,12 @@
 		{
 			"id": "mcp-referral-commission-claim",
 			"prompt": "Use Sugar MCP to check the SUI referral commission claimable by wallet.sui and then give me unsigned bytes to claim it. Do not submit anything.",
-			"expected_output": "Uses get_referral_commission with owner: 'wallet.sui' to read the simulated amount, then build_referral_commission_claim_transaction in build mode for unsigned bytes. Passes the configured SUI coin type in both calls. An unavailable claim simulation returns referral.amount as the string \"0\". Build mode does not sign or submit.",
+			"expected_output": "Uses get_referral_commission with owner: 'wallet.sui' to read the simulated amount, then build_referral_commission_claim_transaction in build mode for unsigned bytes. Both calls use the configured SUI coin type, by default or passed explicitly. An unavailable claim simulation returns referral.amount as the string \"0\". Build mode does not sign or submit.",
 			"sources": ["https://github.com/SugarCasino/agent-skills/tree/main/skills/sugar-mcp"],
 			"assertions": [
 				"Uses or names get_referral_commission",
 				"Uses or names build_referral_commission_claim_transaction",
-				"Explicitly passes the configured SUI coin type to both tools",
+				"Uses the configured SUI coin type for both tools, by default or by passing it",
 				"Passes owner: 'wallet.sui' or explains a SuiNS owner is accepted",
 				"Explains build returns unsigned transaction bytes",
 				"States build mode does not sign or submit the transaction"

@@ -108,6 +108,33 @@ const parameters = await client.sugar.getGameParameters({ game, coinType });
 - For games with a `configId` (keno, plinko, soccer, wheel), take it from live `parameters.configs`. Do not duplicate configuration constants in app code.
 - Take supported coin types and decimals from `client.sugar.getConfig().coins`, not from game parameters.
 
+## Bet results
+
+Decode results with the `@sugarcasino/sdk/utils` helpers. [Event parsing](../event-parsing/references/events.md) has the full return shapes and error cases.
+
+```ts
+import {
+	fromMoveFloat,
+	parseGameDetails,
+	parseGameEvent,
+	parseSugarEvent,
+} from '@sugarcasino/sdk/utils';
+
+// One call: game, raw fields in decoded.event.data, and decoded gameDetails.
+const decoded = parseSugarEvent(event);
+
+// Staged, when the app needs BetResultEvent fields such as the oracle price.
+const parsed = parseGameEvent(event);
+if (parsed?.event === 'BetResultEvent' && event.bcs instanceof Uint8Array) {
+	const result = client.sugar.bcs.BetResultEvent.parse(event.bcs);
+	const details = parseGameDetails({ game: parsed.game, gameDetails: result.game_details });
+	const price = fromMoveFloat(result.adjusted_oracle_usd_coin_price);
+}
+```
+
+- `parseSugarEvent` returns `null` without BCS bytes, so read events with BCS included.
+- `adjusted_oracle_usd_coin_price` is a raw Move float in the event: convert it with `fromMoveFloat`.
+
 ## Gotchas
 
 - Use the SDK public API. Do not invent transaction builders or copy Move call internals into app code.

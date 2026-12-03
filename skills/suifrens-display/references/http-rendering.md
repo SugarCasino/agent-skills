@@ -2,7 +2,7 @@
 
 The [Fastify example in ts-sdks](https://github.com/SugarCasino/ts-sdks/tree/main/packages/suifrens-display-system/examples/fastify) serves static Suifren and accessory images.
 
-- HTTP consumers do not install the TypeScript SDK or submit transactions.
+- HTTP consumers do not install the TypeScript SDK, connect a wallet or submit transactions.
 - The example has no game or transaction endpoints.
 - Static image responses do not play browser animation timelines.
 - It is a repository example, not a hosted API or a package export. Read its README and current source before changing its server behavior.
