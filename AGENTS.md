@@ -99,7 +99,7 @@ Each skill has `evals/evals.json` with realistic prompts and checks that its gui
 
 - Cover the main task of the skill and its most common mistakes. `source_constraint`, `expected_output` and `sources` are optional, but `prompt` and `assertions` are required.
 - Write each assertion so it can be checked against the answer alone, such as "Uses `passkeyWalletInitializer()` in `walletInitializers`".
-- Update the evals when the skill's API or recommended flow changes, then run `pnpm run validate`.
+- Update the evals when the skill's API, defaults or recommended flow changes, including prompts whose premise describes the old behavior, then run `pnpm run validate`.
 
 ### Script requirements
 

@@ -17,12 +17,12 @@
 		},
 		{
 			"id": "passkey-wallet-prompts-and-session",
-			"prompt": "With @sugarcasino/passkey-wallet, my users complain the passkey prompt shows up again after a few days and after they disconnect. How many prompts should they see, and how do I make sessions last 30 days?",
-			"expected_output": "Explains that signing needs no prompt during a session, that a reload needs none while the session is valid, that reconnecting after a disconnect asks once, and sets sessionDurationMs to 30 days in the initializer options.",
+			"prompt": "With @sugarcasino/passkey-wallet, my users complain they get a passkey prompt at every transaction and again after they disconnect. How many prompts should they see, and how do I give them 30-day sessions?",
+			"expected_output": "Explains that every signature asks for the passkey by default, that signing needs no prompt during a session, that a reload needs none while the session is valid, that reconnecting after a disconnect asks once, and sets sessionDurationMs to 30 days in the initializer options.",
 			"sources": ["https://github.com/SugarCasino/agent-skills/tree/main/skills/passkey-wallet"],
 			"assertions": [
 				"Sets sessionDurationMs to 30 days in passkeyWalletInitializer or registerPasskeyWallet",
-				"States that sessionDurationMs defaults to 7 days",
+				"States that sessionDurationMs defaults to 0, so every signature asks for the passkey",
 				"States that a disconnect ends the session and reconnecting asks for the passkey once",
 				"States that signatures during a valid session need no prompt"
 			]
