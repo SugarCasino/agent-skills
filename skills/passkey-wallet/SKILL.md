@@ -52,7 +52,7 @@ export const dAppKit = createDAppKit({
 
 | Option | Default | Meaning |
 | --- | --- | --- |
-| `sessionDurationMs` | 7 days | How long signing and reloads need no prompt after an unlock. `0` keeps the key in memory only, so the session ends at the next reload. |
+| `sessionDurationMs` | `0` | How long signing and reloads need no prompt after an unlock. `0` keeps no session: every signature asks for the passkey. |
 | `webauthn.rpName` | Required | Name shown in the passkey prompts. |
 | `webauthn.rpId` | Current hostname | Domain the passkeys are bound to. |
 | `webauthn.promptTimeoutMs` | 60 seconds | How long a passkey prompt waits before failing with `PasskeyCancelledError`. Browsers may clamp it. |
@@ -69,8 +69,8 @@ export const dAppKit = createDAppKit({
 | --- | --- | --- |
 | New wallet | `await createPasskeyWallet(wallet, { label })` | 1 (2 if the authenticator cannot evaluate PRF at creation) |
 | Existing passkey, on a new browser or after a disconnect | `dAppKit.connectWallet({ wallet })` | 1, in the passkey picker |
-| Reload the page | dApp Kit auto-connect | 0 while the session is valid, else 1 at the first signature |
-| Sign after unlocking | Any signing feature | 0 |
+| Reload the page | dApp Kit auto-connect | 0 |
+| Sign | Any signing feature | 1 per signature by default. With `sessionDurationMs`, 0 while the session is valid, else 1 |
 
 ```tsx
 import { useDAppKit, useWallets } from '@mysten/dapp-kit-react';
