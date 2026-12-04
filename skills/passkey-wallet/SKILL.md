@@ -108,7 +108,7 @@ const result = await dAppKit.signAndExecuteTransaction({ transaction });
 ```
 
 - Signatures are standard secp256r1 Sui signatures. Verify them with `verifyPersonalMessageSignature()` or `verifyTransactionSignature()` from `@mysten/sui/verify`.
-- Concurrent signatures share one passkey prompt.
+- With a session, concurrent signatures share one passkey prompt. Without one, they queue and each gets its own prompt.
 - The chain must match one of the dApp Kit networks, or of the `clients` given to `registerPasskeyWallet()`.
 
 ## Errors
