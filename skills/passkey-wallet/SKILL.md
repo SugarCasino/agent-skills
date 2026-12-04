@@ -59,7 +59,7 @@ export const dAppKit = createDAppKit({
 | `wallet.icon` | A person with a key | Icon in wallet lists, as a data URL. |
 
 - The initializer registers the wallet with one dApp Kit client per network. Create dApp Kit once, outside React components.
-- Without dApp Kit, call `registerPasskeyWallet({ clients, webauthn })` once. It returns the `PasskeyWallet` and `unregister()`, which removes the wallet and stops following other tabs.
+- Without dApp Kit, call `registerPasskeyWallet({ clients, webauthn })` once. It returns the wallet and `unregister()`, which removes the wallet and stops following other tabs.
 - App-wide options are flat, WebAuthn options go in `webauthn` and wallet-list appearance goes in `wallet`.
 
 ## Create and connect
@@ -89,7 +89,7 @@ async function useExistingPasskey() {
 ```
 
 - `label` names the passkey in the password manager, such as the user's email. It defaults to `webauthn.rpName`.
-- The helpers accept a dApp Kit `UiWallet` or a Wallet Standard `Wallet`. A `PasskeyWallet` from `registerPasskeyWallet()` also has a `create()` method.
+- The helpers accept a dApp Kit `UiWallet` or a Wallet Standard `Wallet`, such as the one `registerPasskeyWallet()` returns.
 - `standard:connect` never creates a passkey. With no connected wallet it opens the wallet of the passkey the user picks, on a new browser too.
 - A disconnect ends the session and forgets the wallet on this browser, so offer both creating a wallet and using an existing passkey to a disconnected user.
 - Each creation makes a new passkey and a new address. Each passkey opens its own wallet.
