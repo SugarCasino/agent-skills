@@ -91,9 +91,9 @@ async function useExistingPasskey() {
 - `label` names the passkey in the password manager, such as the user's email. It defaults to `webauthn.rpName`.
 - The helpers accept a dApp Kit `UiWallet` or a Wallet Standard `Wallet`. A `PasskeyWallet` from `registerPasskeyWallet()` also has a `create()` method.
 - `standard:connect` never creates a passkey. With no connected wallet it opens the wallet of the passkey the user picks, on a new browser too.
-- A disconnect forgets the wallet on this browser, so offer both creating a wallet and using an existing passkey to a disconnected user.
+- A disconnect ends the session and forgets the wallet on this browser, so offer both creating a wallet and using an existing passkey to a disconnected user.
 - Each creation makes a new passkey and a new address. Each passkey opens its own wallet.
-- Connections and disconnections follow across tabs. A disconnect ends the session and forgets the wallet on this browser.
+- Connections and disconnections follow across tabs.
 
 ## Sign and execute
 

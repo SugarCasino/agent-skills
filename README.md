@@ -130,7 +130,7 @@ Add `@sugarcasino/passkey-wallet`, a self-custodial Wallet Standard wallet unloc
 Use when:
 
 - Registering the passkey wallet with dApp Kit
-- Creating, recovering or reconnecting a passkey wallet
+- Creating a passkey wallet or connecting an existing passkey
 - Signing and executing transactions without a browser extension wallet
 - Choosing the relying party ID, session length or prompt timeout
 - Handling cancelled prompts, passkeys without PRF support or the wrong passkey
