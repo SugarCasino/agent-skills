@@ -21,6 +21,11 @@
 			"skills": ["suifrens-display", "suifrens-animation"]
 		},
 		{
+			"title": "Sugar wallets",
+			"description": "Skills for adding the @sugarcasino/passkey-wallet passkey wallet to any Sui dApp.",
+			"skills": ["passkey-wallet"]
+		},
+		{
 			"title": "Sugar MCP",
 			"description": "Skills for configuring and operating the @sugarcasino/mcp server, MCP App, wallet tools, and plugin bundle.",
 			"skills": ["sugar-mcp"]

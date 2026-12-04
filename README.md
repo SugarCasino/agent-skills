@@ -123,6 +123,18 @@ Use when:
 - Building, dry-running, or explicitly executing transactions in read-only, build, dry-run, or execute mode
 - Explaining MCP support boundaries for Sugar games
 
+### passkey-wallet
+
+Add `@sugarcasino/passkey-wallet`, a self-custodial Wallet Standard wallet unlocked by a passkey, to any Sui dApp.
+
+Use when:
+
+- Registering the passkey wallet with dApp Kit
+- Creating a passkey wallet or connecting an existing passkey
+- Signing and executing transactions without a browser extension wallet
+- Choosing the relying party ID, session length or prompt timeout
+- Handling cancelled prompts, passkeys without PRF support or the wrong passkey
+
 ### suifrens-display
 
 Render capys and bullsharks with palettes, accessories, gestures, and runner or football kits. Includes standalone SVG exports and the Fastify SVG/PNG example.
@@ -192,6 +204,10 @@ Use Sugar MCP to set up a local session wallet and show its balances
 ```
 
 ```text
+Add a passkey wallet to this Sui dApp
+```
+
+```text
 Render a Suifren with a runner kit and a thumbs-up gesture
 ```
 
@@ -201,7 +217,7 @@ Add Suifrens animation playback and a scripted duel
 
 ## Package releases and compatibility
 
-The public npm packages are `@sugarcasino/sdk`, `@sugarcasino/mcp`, and `@sugarcasino/suifrens-display-system`. This repository distributes skills through the skills CLI; its private package manifest is development tooling and is not published to npm.
+The public npm packages are `@sugarcasino/sdk`, `@sugarcasino/mcp`, `@sugarcasino/passkey-wallet`, and `@sugarcasino/suifrens-display-system`. This repository distributes skills through the skills CLI; its private package manifest is development tooling and is not published to npm.
 
 These skills follow the public APIs on [Sugar TypeScript SDKs main](https://github.com/SugarCasino/ts-sdks). Install with `@beta` while it is the supported channel, and switch to `@latest` once stable releases ship. Keep an application's existing version pin unless an upgrade is requested.
 
