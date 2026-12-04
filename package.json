@@ -18,7 +18,7 @@
 		"lint:fix": "pnpm run oxlint:fix && pnpm run oxfmt:fix"
 	},
 	"dependencies": {
-		"@anthropic-ai/sdk": "^1.15.0",
+		"@anthropic-ai/sdk": "^1.16.0",
 		"glob": "^15.0.0"
 	},
 	"devDependencies": {
@@ -30,7 +30,7 @@
 	"devEngines": {
 		"packageManager": {
 			"name": "pnpm",
-			"version": "12.25.1",
+			"version": "12.26.0",
 			"onFail": "warn"
 		},
 		"runtime": {
@@ -39,5 +39,5 @@
 			"onFail": "warn"
 		}
 	},
-	"packageManager": "pnpm@12.25.1"
+	"packageManager": "pnpm@12.26.0"
 }
