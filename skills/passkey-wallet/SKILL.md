@@ -52,7 +52,7 @@ export const dAppKit = createDAppKit({
 
 | Option | Default | Meaning |
 | --- | --- | --- |
-| `sessionDurationMs` | `0` | How long signing and reloads need no prompt after an unlock. `0` keeps no session: every signature asks for the passkey. |
+| `sessionDurationMs` | `0` | How long signatures need no prompt after an unlock, even after a reload. `0` keeps no session: every signature asks for the passkey. |
 | `webauthn.rpName` | Required | Name shown in the passkey prompts. |
 | `webauthn.rpId` | Current hostname | Domain the passkeys are bound to. |
 | `webauthn.promptTimeoutMs` | 60 seconds | How long a passkey prompt waits before failing with `PasskeyCancelledError`. Browsers may clamp it. |
@@ -149,7 +149,7 @@ try {
 ## Gotchas
 
 - A lost passkey that was not synced cannot be recovered. Tell users to keep it in a synced passkey manager.
-- A script injected into the page can sign while a session is active, as with a zkLogin session key. Keep a strict CSP.
+- A script injected into the page can sign while a session is active, as with a zkLogin session key. Without a session it can still open a passkey prompt, which does not show what is signed. Keep a strict CSP.
 - `localhost` passkeys only work on `localhost`. Test production `rpId` behavior on the real domain.
 - Do not store or log signatures as proof of login without verifying them for the address.
 
