@@ -6,6 +6,7 @@ metadata:
   author: sugar
   short-description: Add a passkey wallet to a Sui dApp
   tags:
+    - sugar
     - sui
     - wallet
     - passkey

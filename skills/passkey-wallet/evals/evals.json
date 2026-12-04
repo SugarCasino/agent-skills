@@ -1,6 +1,6 @@
 {
 	"skill_name": "passkey-wallet",
-	"source_constraint": "Expected outputs are grounded in the public @sugarcasino/passkey-wallet surface: passkeyWalletInitializer, registerPasskeyWallet, createPasskeyWallet, isPasskeyWallet, PasskeyWallet and its error classes.",
+	"source_constraint": "Expected outputs are grounded in the public @sugarcasino/passkey-wallet surface: passkeyWalletInitializer, registerPasskeyWallet, createPasskeyWallet, isPasskeyWallet, the PasskeyWallet type and its error classes.",
 	"evals": [
 		{
 			"id": "passkey-wallet-setup",

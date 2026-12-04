@@ -12,6 +12,7 @@ This repository contains skills for coding agents building with Sugar on Sui. Th
 skills/
   {skill-name}/
     SKILL.md
+    evals/evals.json
     scripts/
     references/
     lib/
@@ -19,6 +20,7 @@ skills/
 
 - `skills/{skill-name}/` uses kebab-case and must match the `name` in frontmatter.
 - `SKILL.md` is required and must use that exact uppercase filename.
+- `evals/evals.json` is required: `pnpm run validate` fails without it. See [Evals](#evals).
 - `scripts/`, `references/`, and `lib/` are optional. Add them only when they directly support the skill.
 
 ### SKILL.md format
@@ -26,7 +28,14 @@ skills/
 ```md
 ---
 name: { skill-name }
-description: Use when {specific Sugar task, product surface, or trigger}.
+description: Use when {specific Sugar task, product surface, or trigger}. Use this whenever {situations where the skill helps}, even if the user does not name {the package or product}.
+license: MIT
+metadata:
+  author: sugar
+  short-description: { Short imperative phrase }
+  tags:
+    - sugar
+    - { topic }
 ---
 
 # {Skill Title}
@@ -35,6 +44,15 @@ description: Use when {specific Sugar task, product surface, or trigger}.
 ```
 
 The `description` should name the task that calls for the skill, such as SDK setup, standard game transactions, a specific PvP game flow, event parsing, NFT V1, SweetHouse, referrals, MCP server operation, or Suifrens rendering and animation.
+
+- The `description` is the only part an agent reads before it decides to load the skill. Put every trigger there, not in the body. Agents tend to skip skills they would benefit from, so end it with the "Use this whenever ..., even if ..." sentence.
+- Start `tags` with `sugar`, then add the topics of the skill.
+
+### Writing
+
+- Write instructions in the imperative, and give the reason behind a rule instead of stressing it with `MUST`, `NEVER` or capitals. An agent that knows why a rule exists applies it to cases the skill does not list.
+- Show the shortest working code for each task, with the public imports.
+- End with `## Gotchas` and `## Implementation checklist`. When a skill has several references, list them in `## Routing` with the task each one covers.
 
 ### Sugar skill boundaries
 
@@ -54,10 +72,34 @@ The `description` should name the task that calls for the skill, such as SDK set
 ### Context efficiency
 
 - Keep each `SKILL.md` concise and under 500 lines.
-- Move detailed reference material to directly linked files under `references/`.
+- Move detailed reference material to directly linked files under `references/`, and say in `SKILL.md` when to read each one. Give a reference over 300 lines a table of contents.
 - Prefer public Sugar imports: `@sugarcasino/sdk`, `@sugarcasino/sdk/games`, and `@sugarcasino/sdk/utils`.
 - Include SDK internals only when they help explain how to use a public API.
 - Do not add README files inside individual skills.
+
+### Evals
+
+Each skill has `evals/evals.json` with realistic prompts and checks that its guidance leads to correct code:
+
+```json
+{
+	"skill_name": "{skill-name}",
+	"source_constraint": "{Which public surface the expected outputs rely on}",
+	"evals": [
+		{
+			"id": 1,
+			"prompt": "{A request a developer would actually type}",
+			"expected_output": "{What a correct answer does}",
+			"sources": ["https://github.com/SugarCasino/agent-skills/tree/main/skills/{skill-name}"],
+			"assertions": ["{An objectively verifiable check}"]
+		}
+	]
+}
+```
+
+- Cover the main task of the skill and its most common mistakes. `source_constraint`, `expected_output` and `sources` are optional, but `prompt` and `assertions` are required.
+- Write each assertion so it can be checked against the answer alone, such as "Uses `passkeyWalletInitializer()` in `walletInitializers`".
+- Update the evals when the skill's API or recommended flow changes, then run `pnpm run validate`.
 
 ### Script requirements
 
