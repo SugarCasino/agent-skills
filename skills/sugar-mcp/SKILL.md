@@ -148,10 +148,8 @@ Referral reads:
   - `--no-telemetry`
   - `SUGAR_MCP_TELEMETRY=0` in the server environment
   - `{ telemetry: false }` for an embedded server
-- The server targets MCP 2026-07-28. Modern clients send version and capabilities in each request's `_meta` and may call `server/discover` without initialization. Older clients can still use the initialization handshake.
 - Embedded stdio startup: use `startSugarMcpServer()`.
 - Programmatic integration: use `createSugarMcpServer()` and connect it through the MCP SDK 2 transport.
-- With the ext-apps 2 / MCP SDK 2 server, returned tool failures (`isError: true`) differ from rejected protocol requests. Existing MCP Apps 1.x hosts remain compatible.
 
 | Condition | Result |
 | --- | --- |

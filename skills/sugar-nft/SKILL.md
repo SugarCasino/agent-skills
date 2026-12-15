@@ -18,14 +18,9 @@ metadata:
 
 1. Extend the Sui client with `sugar()` for the intended network.
 2. Read `nftV1` from `client.sugar.getConfig().packageIds` and `nftV1Factory` from `objectIds`.
-3. Read [references/catalog-and-ownership.md](references/catalog-and-ownership.md) before reading the catalog or listing owned NFTs.
-4. Fetch the factory with `content: true` and decode it with `client.sugar.bcs.NftV1Factory.parse(object.content)`.
-5. List owned NFTs with `client.core.listOwnedObjects()`. Decode each object with `client.sugar.bcs.NftV1.parse(object.content)`. Pass:
-   - `type: client.sugar.bcs.NftV1.typeTag({ package: nftV1 })`
-   - `content: true`
-   - pagination
-6. Read [references/minting.md](references/minting.md) before building a mint.
-7. Mint only through `client.sugar.tx.nftV1.mint` with a catalog-derived `specId`. Pass `maxPrice` when the user sets a mint-price cap.
+3. Read the catalog and list owned NFTs as [references/catalog-and-ownership.md](references/catalog-and-ownership.md) shows.
+4. Read [references/minting.md](references/minting.md) before building a mint.
+5. Mint only through `client.sugar.tx.nftV1.mint` with a catalog-derived `specId`. Pass `maxPrice` when the user sets a mint-price cap.
 
 ## Routing
 

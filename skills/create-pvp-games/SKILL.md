@@ -31,7 +31,6 @@ metadata:
 
 - Each PvP game is a separate on-chain flow with its own inputs, builders, state lifecycle, and events.
 - `createGameBet` is only for standard games. Do not route PvP transactions through it.
-- Optional PvP transaction fields accept explicit `undefined`, including with `exactOptionalPropertyTypes`, with the same effect as omitting them.
 - Take supported coin metadata from `client.sugar.getConfig().coins`.
 - Pass the connected wallet address as `owner`.
 - Decode Move payloads with generated BCS helpers and game-specific SDK parsers.
