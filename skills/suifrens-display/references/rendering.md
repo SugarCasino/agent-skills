@@ -41,6 +41,8 @@ Attribute values:
 | `mainColor`, `secondaryColor` | palette keys from `COLORS` in `/colors`, without a leading `#` |
 | skins | `SUIFREN_SKINS` from `/attributes` |
 | ear shapes | `EAR_GENE_TO_EAR_SHAPE` from `/attributes` |
+| bullshark fin styles | `BULLSHARK_FIN_STYLES` from `/attributes` |
+| gestures | `SUIFREN_GESTURES` and `SuiFrenGesture` from `/attributes` |
 | expressions | `ALL_EXPRESSIONS`, `POSITIVE_EXPRESSIONS`, or `NEGATIVE_EXPRESSIONS` from `/expressions` |
 | shared color, skin and expression fields | `SuiFrenAppearance` from `/attributes` |
 
@@ -92,7 +94,7 @@ const outfit = buildRunnerAccessories({ color: '#ec7da6', number: 3, mirrorBib: 
 // Pass outfit as the image component's accessories array.
 ```
 
-- `color` is a six-digit hex value. `number` (the bib) is an integer from 1 to 99. Invalid values fall back to library defaults.
+- `color` is a six-digit hex value with a leading `#`, such as `'#ec7da6'`. `number` (the bib) is an integer from 1 to 99. Invalid values fall back to library defaults.
 - Set `mirrorBib` when the consumer mirrors the whole character.
 - The helper supports both species and preserves separate leg layers.
 
@@ -114,7 +116,7 @@ A custom `SoccerTeamKit` from `/kits` contains:
 
 ### Gestures
 
-- The shared static `gesture` prop accepts `'thumbs_up'`, `'thumbs_down'`, and `'point'`.
+- The shared static `gesture` prop accepts `'thumbs_up'`, `'thumbs_down'`, and `'point'`, listed in `SUIFREN_GESTURES`. Build gesture selectors from that list.
 - Gestures work on both full-body species and both image renderers.
 - A held object takes precedence over a gesture.
 - Head portraits ignore gestures.

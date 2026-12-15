@@ -55,7 +55,7 @@ npx -y @sugarcasino/mcp@beta logout                    # --all for every network
 npx -y @sugarcasino/mcp@beta clean
 ```
 
-- CLI `login` and `logout` accept `--no-open`, `--timeout-ms`, and `--max-body-bytes`.
+- CLI `login` and `logout` accept `--no-open`, `--timeout-ms` (`SUGAR_MCP_BRIDGE_TIMEOUT_MS`, default 300000) and `--max-body-bytes` (`SUGAR_MCP_BRIDGE_MAX_BODY_BYTES`, default 16384, at most 1048576).
 - `clean` removes only the paired-wallet credentials. Session wallets keep their metadata and their signing keys in the OS keychain.
 
 ## Local session wallet

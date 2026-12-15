@@ -1,6 +1,6 @@
 ---
 name: suifrens-animation
-description: Use when adding Suifrens animation with @sugarcasino/suifrens-display-system, such as playback configuration, iterations, play state, triggers, custom part sequences, ground shadows, timing helpers, battle sprites, health bars, or useDuelScript attack and victory steps (static portraits, accessories and gestures belong to suifrens-display). Use this whenever a Suifren should move, react, fight, or replay an action.
+description: Use when adding Suifrens animation with @sugarcasino/suifrens-display-system, such as playback configuration, iterations, play state, triggers, custom part sequences, ground shadows, timing helpers, battle sprites, health bars, or useDuelScript attack, death and victory steps (static portraits, accessories and gestures belong to suifrens-display). Use this whenever a Suifren should move, react, fight, or replay an action.
 license: MIT
 metadata:
   author: sugar
@@ -19,7 +19,7 @@ metadata:
 
 1. Confirm the task needs motion. Character attributes, renderers, accessories and static gestures need no animation timeline; use [suifrens-display](../suifrens-display/SKILL.md) for them.
 2. Configure `SuiFrenImage` playback as described in [Image playback](#image-playback).
-3. Import animation types, `getPresetSequence` and `getPresetDurationMs` from `/animation`.
+3. Import animation types, `getPresetSequence` and `getPresetDurationMs` from `/animation`. It also exports `normalizePlayback`, `clamp` and `nowMs`. Do not copy them.
 4. Read [references/sequences-and-duels.md](references/sequences-and-duels.md) before writing a custom sequence, a ground shadow or a duel.
 
 ## Image playback

@@ -8,6 +8,7 @@ import {
 	fromMoveI64,
 	isMoveFloat,
 	isMoveI64,
+	parseBetResultGame,
 	parseGameDetails,
 	parseGameEvent,
 	parseSugarEvent,
@@ -49,7 +50,7 @@ Without `packageIds`:
 - Only module and event names are checked.
 - The game comes from the reported `module` or, for a core bet result, from the witness type argument.
 
-Do not use `client.sugar.getConfig().packageIds` as the allowlist. It holds only `nftV1` and any package ids you configured as overrides; game and core packages resolve through MVR names by default. Supply the deployed Sugar package addresses your application trusts.
+Do not use `client.sugar.getConfig().packageIds` as the allowlist. It holds only `nftV1`, `playSession` and any package ids you configured as overrides; game and core packages resolve through MVR names by default. Supply the deployed Sugar package addresses your application trusts.
 
 ## One-call decoding
 

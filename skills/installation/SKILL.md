@@ -57,7 +57,7 @@ npm install @sugarcasino/sdk@beta
 To migrate an app from an older `@mysten/sui` major:
 
 1. Run `npx @sugarcasino/codemod@beta --list` to see the available migrations.
-2. Preview one with `--dry --print` before applying it.
+2. Preview one with `npx @sugarcasino/codemod@beta <migration> ./src --dry --print`, then run it without `--dry`. Applying needs a clean Git working tree unless you pass `--allow-dirty`.
 
 ## Client setup
 
@@ -128,11 +128,11 @@ Extension options and overrides:
 
 ## Public surface
 
-| Entrypoint               | Contents                                                 |
-| ------------------------ | -------------------------------------------------------- |
-| `@sugarcasino/sdk`       | Extension, client type, coin and network lists and types |
-| `@sugarcasino/sdk/games` | Game ids, game lists, game-specific option types         |
-| `@sugarcasino/sdk/utils` | Parser and numeric helpers and constants                 |
+| Entrypoint               | Contents                                                |
+| ------------------------ | ------------------------------------------------------- |
+| `@sugarcasino/sdk`       | Extension, client type, coin, network and package types |
+| `@sugarcasino/sdk/games` | Game ids, game lists, per-game settings, option types   |
+| `@sugarcasino/sdk/utils` | Parser and numeric helpers and constants                |
 
 ```ts
 import { sugar } from '@sugarcasino/sdk';
@@ -143,20 +143,22 @@ import { parseCoinType, toBigInt, toU8, toU16, toU32 } from '@sugarcasino/sdk/ut
 
 ### Root exports
 
-- `sugar`, `SugarClient`, `SUGAR_COINS`, `SUPPORTED_SUI_NETWORKS`, `SugarCoin`, `SugarNetwork`.
+- `sugar`, `SugarClient`, `SUGAR_COINS`, `SUPPORTED_SUI_NETWORKS`, `SugarCoin`, `SugarNetwork`, `SugarPackage`.
 - `SUGAR_COINS` is the readonly list of coin keys (`sui`, `usdc`) that `SugarCoin` derives from.
 - Use `SugarCoin` and `SugarNetwork` when app code needs supported coin or network types.
+- `SugarPackage` lists the keys of `config.packageIds`.
 
 ### Games exports
 
 - Lists: `GAMES`, `COIN_SIDES` (`heads`, `tails`), `PVP_COINFLIP_ACTIONS` (`create`, `join`, `cancel`). Reuse these lists in selectors and validation.
+- `GAME_SETTINGS[game].packageId` is the game's key in `config.packageIds`. Read it there instead of mapping game ids to package keys yourself. Each entry also holds the generated `settingsKey` and `parameters` BCS structs.
 - Public types: `Game`, `StandardGame`, `PvPGame`, `CoinSide`, `PvPCoinflipAction`, `CreateGameBetOptions`, `CoinflipTransactionOptions`, `KenoTransactionOptions`, `LimboTransactionOptions`, `PlinkoTransactionOptions`, `RangeTransactionOptions`, `SoccerTransactionOptions`, `WheelTransactionOptions`, `CreatePvPCoinflipTransactionOptions`, `JoinPvPCoinflipTransactionOptions`, `CancelPvPCoinflipTransactionOptions`.
 - Play session types: `OpenPlaySessionOptions`, `PlaySessionCoinOptions`, `PlaySessionBetOptions`, `EndPlaySessionOptions`, `PausePlaySessionOptions`, `ResumePlaySessionOptions`, `RevokePlaySessionOptions`, `FoundPlaySession`, `PlaySessionAllowance`, `PlaySessionAllowanceRef`, `PlaySessionAllowanceStatus`.
 - The option types match exactly what `createGameBet` and the `pvpCoinflip` builders accept. The extension supplies the resolved config and partner.
 
 ### Utils exports
 
-Use these instead of local replacements: `parseCoinType`, `toBigInt`, `toU32`, `toU16`, `toU8`, `optionalOptions`, `DEFAULT_QUERY_LIMIT`, `DEFAULT_CACHE_TTL_MS`, `DEFAULT_GAS_BUDGET_MIST`, `RANGE_POINT_LIMIT`, `DEFAULT_RANGE_SCALE`, `DEFAULT_LIMBO_MULTIPLIER_SCALE`.
+Use these instead of local replacements: `parseCoinType`, `isMoveFloat`, `fromMoveFloat`, `isMoveI64`, `fromMoveI64`, `toBigInt`, `toU32`, `toU16`, `toU8`, `optionalOptions`, `DEFAULT_QUERY_LIMIT`, `DEFAULT_CACHE_TTL_MS`, `DEFAULT_GAS_BUDGET_MIST`, `RANGE_POINT_LIMIT`, `DEFAULT_RANGE_SCALE`, `DEFAULT_LIMBO_MULTIPLIER_SCALE`. The event parsers are in `event-parsing`.
 
 `toBigInt(value)`:
 

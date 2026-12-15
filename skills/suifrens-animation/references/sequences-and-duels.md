@@ -51,15 +51,13 @@ Part detection:
 
 - Enable the boolean `shadow` prop on the image, as in `<SuiFrenImage attributes={attributes} shadow animation={{ preset: 'jump' }} />`.
 - A built-in preset supplies its own shadow behavior.
-- For a custom sequence, check that the installed package exposes `AnimationSequence.shadow` in `/animation`, then set the field on the sequence. Its public type is `AnimationShadow`.
+- For a custom sequence, set `shadow` (type `AnimationShadow`, from `/animation`) on the sequence.
 
 | Sequence value | Behavior with the image shadow enabled | Examples |
 | --- | --- | --- |
 | `'static'` (default) | Keeps the standing footprint at its usual size and position. | Custom sequences that omit the field |
 | `'projected'` | Projects the body's transformations onto the ground, following horizontal movement and rotation. | `death`, `death2`, `death3` |
 | `'airborne'` | Shrinks and fades the footprint as the body rises. Animate negative `translate.y` on the `body` track and return to zero on landing. | `jump`, `walkJumpSit` |
-
-- When updating a custom sequence with `shadow: 'falling'`, use `shadow: 'projected'`.
 
 ## Duels
 
@@ -85,11 +83,14 @@ const script = {
 			target: { damage: 2, preset: 'hit', delayMs: 140 },
 			afterMs: 140,
 		},
+		{ type: 'death', label: 'Right falls', side: 'right', preset: 'death' },
 		{ type: 'victory', label: 'Left wins', side: 'left', iterations: 3 },
 	],
 } satisfies DuelScript;
 ```
 
+- Steps are `wait`, `pose`, `attack`, `death` and `victory`.
+- Reaching 0 health does not end a fighter: add a `death` step for the loser before `victory`.
 - Do not give a target side, because the attack target is always the opposite fighter.
 - Put attacker options in `attacker` and impact options in `target`.
 - Victory uses `iterations` (default five).
@@ -97,34 +98,32 @@ const script = {
 
 ### `useDuelScript` hook
 
-Call `useDuelScript({ script, baseExpression: { left: 'happy', right: 'happy' }, ...options })` in a React component. It returns `{ state, restart, stop, reset }`.
+Call `useDuelScript({ script, baseExpression: { left: 'happy', right: 'happy' }, ...options })` in a React component. It returns `{ state, restart, stop, reset }`. Options: `maxHealth` and `initialHealth` (a number or `{ left, right }`, max defaults to 20), `idlePreset` (default `'idle'`), `autoStart` (default `true`) and `disabled`.
 
 - Disabling the hook or turning off `autoStart` during automatic playback stops the duel and clears `state.running`.
 - `restart()` still works in manual mode.
 - Unmounting the component cancels a running duel, including one started with `restart()` in manual mode.
 - An inline `script` object whose steps are unchanged does not restart the duel on re-render.
 - Changing the steps, `script.name`, the base expressions, health values or `idlePreset` restarts automatic playback.
-- `state.left` and `state.right` are the source of each fighter's health, maximum health, expression and animation. Pass them to the battle sprite with the matching attributes, and use the same health state for the health bar; do not keep a second counter.
+- `state.left` and `state.right` are the source of each fighter's health, maximum health, expression and animation. Pass them to the battle sprite with the matching attributes, and use the same health state in its `healthBar`; do not keep a second counter.
 
 ### `SuiFrenBattleSprite` component
 
-Owns its embedded renderer, facing transform and health bar.
+Owns its embedded renderer, facing transform and optional health bar. Use it, without `healthBar`, for any fighter that needs facing, so you never re-create its mirror transform.
 
 Props:
 
 - `attributes`
 - `animation`
-- `health`
-- `maxHealth`
-- `label`
 - `facing`
 - `size`
 - `shadow` (default `true`)
-- `healthBarProps`
+- `healthBar` (`MinecraftHealthBarProps`)
 - `imageStyle`
 - `hitFlashTrigger`
 - `style`
 
+- Omit `healthBar` to render no health bar. Pass `healthBar={{ health: state.left.health, maxHealth: state.left.maxHealth, label }}` for a fighter.
 - It has no accessory or gesture props.
 - Change `hitFlashTrigger` for each hit to flash without remounting the animated fighter.
 - Each sprite generates its own hit-flash filter id, so several sprites can share a page. Do not reference that id.

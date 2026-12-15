@@ -107,7 +107,7 @@ Start with these when network, coin, NFT V1 package id, or game support is uncle
 `read_game_metadata`:
 
 - Required: `game`.
-- Optional: `ignoreCache: true` refreshes SDK-cached parameters.
+- Optional: `coinType` (defaults to SUI) and `ignoreCache: true`, which refreshes SDK-cached parameters.
 - Call it before showing stake limits, RTP, or game configs, and before supplying any live game input or a non-default `betCount`. Use `read_config` only for broad discovery.
 
 `list_nfts`:
