@@ -34,7 +34,7 @@ metadata:
 
 - Use public SDK utilities and generated BCS helpers.
 - Do not hand-decode `BetResultEvent.game_details`.
-- To read the game of a `BetResultEvent` from its type alone, use `parseBetResultWitness(eventType)` from `@sugarcasino/sdk/utils`. It returns `{ game, address }` from the first type argument, or `null`. Do not parse the witness type argument yourself, and do not trust the event's `module`, which the calling transaction chooses.
+- To read the game of a `BetResultEvent` from its type alone, use `parseBetResultGame(eventType)` from `@sugarcasino/sdk/utils`. It returns `{ game, packageId }`, or `null`. Do not parse the event type yourself, and do not trust the event's `module`, which the calling transaction chooses.
 - Do not copy SDK numeric struct guards into app code.
 - `client.sugar.getGameParameters()` already returns generated Move float fields as JavaScript numbers. Do not apply raw numeric guards to them.
 - Parsed `u64` and `u128` game detail values are `bigint` to preserve precision. Convert them to strings or decimal values for display.
