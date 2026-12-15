@@ -117,13 +117,12 @@ Props:
 - `facing`
 - `size`
 - `shadow` (default `true`)
-- `healthBar` (`MinecraftHealthBarProps`: `health`, `maxHealth`, `label`, `hearts`, `size`, `showNumbers`, `style`)
+- `healthBar` (`MinecraftHealthBarProps`)
 - `imageStyle`
 - `hitFlashTrigger`
 - `style`
 
 - Omit `healthBar` to render no health bar. Pass `healthBar={{ health: state.left.health, maxHealth: state.left.maxHealth, label }}` for a fighter.
-- A `maxHealth` below 0 counts as 0, and a bar with no health left shows empty hearts.
 - It has no accessory or gesture props.
 - Change `hitFlashTrigger` for each hit to flash without remounting the animated fighter.
 - Each sprite generates its own hit-flash filter id, so several sprites can share a page. Do not reference that id.

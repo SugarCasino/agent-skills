@@ -151,7 +151,7 @@ import { parseCoinType, toBigInt, toU8, toU16, toU32 } from '@sugarcasino/sdk/ut
 ### Games exports
 
 - Lists: `GAMES`, `COIN_SIDES` (`heads`, `tails`), `PVP_COINFLIP_ACTIONS` (`create`, `join`, `cancel`). Reuse these lists in selectors and validation.
-- `GAME_SETTINGS[game].packageId` is the game's key in `config.packageIds`, for example `'pvpCoinflip'` for `'pvp-coinflip'`. Read it there instead of mapping game ids to package keys yourself. Each entry also holds the generated `settingsKey` and `parameters` BCS structs.
+- `GAME_SETTINGS[game].packageId` is the game's key in `config.packageIds`. Read it there instead of mapping game ids to package keys yourself. Each entry also holds the generated `settingsKey` and `parameters` BCS structs.
 - Public types: `Game`, `StandardGame`, `PvPGame`, `CoinSide`, `PvPCoinflipAction`, `CreateGameBetOptions`, `CoinflipTransactionOptions`, `KenoTransactionOptions`, `LimboTransactionOptions`, `PlinkoTransactionOptions`, `RangeTransactionOptions`, `SoccerTransactionOptions`, `WheelTransactionOptions`, `CreatePvPCoinflipTransactionOptions`, `JoinPvPCoinflipTransactionOptions`, `CancelPvPCoinflipTransactionOptions`.
 - Play session types: `OpenPlaySessionOptions`, `PlaySessionCoinOptions`, `PlaySessionBetOptions`, `EndPlaySessionOptions`, `PausePlaySessionOptions`, `ResumePlaySessionOptions`, `RevokePlaySessionOptions`, `FoundPlaySession`, `PlaySessionAllowance`, `PlaySessionAllowanceRef`, `PlaySessionAllowanceStatus`.
 - The option types match exactly what `createGameBet` and the `pvpCoinflip` builders accept. The extension supplies the resolved config and partner.

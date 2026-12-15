@@ -19,7 +19,7 @@ metadata:
 
 1. Confirm the task needs motion. Character attributes, renderers, accessories and static gestures need no animation timeline; use [suifrens-display](../suifrens-display/SKILL.md) for them.
 2. Configure `SuiFrenImage` playback as described in [Image playback](#image-playback).
-3. Import animation types, `getPresetSequence` and `getPresetDurationMs` from `/animation`. It also exports `normalizePlayback`, which applies the library's playback defaults (compare normalized playback rather than raw options), and the `clamp` and `nowMs` helpers used by duel and movement loops. Do not copy them.
+3. Import animation types, `getPresetSequence` and `getPresetDurationMs` from `/animation`. It also exports `normalizePlayback`, `clamp` and `nowMs`. Do not copy them.
 4. Read [references/sequences-and-duels.md](references/sequences-and-duels.md) before writing a custom sequence, a ground shadow or a duel.
 
 ## Image playback
