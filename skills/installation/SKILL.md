@@ -44,10 +44,9 @@ Character rendering does not need `sugar()` on a Sui client.
 
 - Use an ESM project (`"type": "module"`).
 - Use Node.js `^24.0.0 || ^26.0.0`.
-- The SDK targets `@mysten/sui@^3.1.2` and `@mysten/bcs@^2.1.4`.
 - Use the same Sui SDK major across the app and its Mysten peers, including dApp Kit and Enoki when installed. See the [Sui 3.0 migration guide](https://sdk.mystenlabs.com/sui/migrations/sui-3.0).
 - For a new integration, check the beta release's peer dependencies before installing.
-- Keep the package version the application already requires. These instructions follow the npm packages in `SugarCasino/ts-sdks`; a skill version does not specify an SDK release.
+- Keep the package version the application already requires.
 
 ```bash
 npm view @sugarcasino/sdk@beta version peerDependencies
@@ -106,7 +105,6 @@ Extension options and overrides:
 - Values supplied in nested config overrides must still be valid.
 - `packageIds.nftV1` is configured per network because it is not resolved from MVR.
 - Generated game, referral, and core bindings use `@suigar/*` MVR names by default. Optional `packageIds` entries override them.
-- The on-chain `@suigar/*` names are independent of the npm `@sugarcasino/*` scope. Verify the installed bindings before overriding them.
 - Use `objectIds` for singleton objects such as `sweetHouse` and `nftV1Factory`.
 - `packageIds.playSession` and `objectIds.playSessionRegistry` have defaults on testnet only. On mainnet they are empty strings.
 
@@ -177,7 +175,7 @@ Use these instead of local replacements: `parseCoinType`, `isMoveFloat`, `fromMo
 
 Constants and parsers:
 
-- `DEFAULT_QUERY_LIMIT` is `50`. `getPvPCoinflipGames()` and `getPvPCoinflipGamesPage()` use it whenever `limit` is omitted, including when passing a cursor or signal.
+- `DEFAULT_QUERY_LIMIT` is `50`.
 - `parseCoinType(type)` extracts the normalized first generic coin type from a Move object type string.
 - `DEFAULT_CACHE_TTL_MS` is the default `cacheTtl`: 30 minutes.
 - `optionalOptions(options)` returns a copy without `undefined` fields. Use it to forward options to Sui or other APIs that need optional fields left out under `exactOptionalPropertyTypes`. It keeps `null`, `false`, `0` and empty strings, and does not filter nested objects.

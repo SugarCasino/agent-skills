@@ -90,7 +90,7 @@ if (parsed?.event === 'BetResultEvent' && event.bcs instanceof Uint8Array) {
 }
 ```
 
-- `parseGameEvent(event)` returns `{ game, event }`. Do not use the older `gameId` or `eventName` field names.
+- `parseGameEvent(event)` returns `{ game, event }`.
 - `parseGameDetails({ game, gameDetails })` decodes known detail keys and keeps the on-chain key names.
 
 ## Game details

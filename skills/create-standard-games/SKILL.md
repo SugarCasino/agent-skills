@@ -67,10 +67,8 @@ Optional:
 Rules:
 
 - Option types such as `CreateGameBetOptions` and `CoinflipTransactionOptions` from `@sugarcasino/sdk/games` describe exactly these inputs. Do not add a `config` field.
-- SDK-owned optional fields accept explicit `undefined`, including with `exactOptionalPropertyTypes`, and get the same defaults as when omitted.
 - Use the connected wallet address as `owner` throughout the flow.
-- Convert UI amounts to base-unit `bigint`.
-- `stake`, `cashStake`, and `betCount` accept only a safe integer `number` or a `bigint` from `0` through `2^64 - 1`.
+- Convert UI amounts to base-unit `bigint`. `stake`, `cashStake`, and `betCount` follow the [base-unit rules](../installation/SKILL.md).
 - `cashStake` defaults to the game stake. Pass `0` or `0n` explicitly to request a zero wallet contribution, excluding gas.
 - `betCount` defaults to `1`. Before accepting a larger value, validate it against the maximum the game reference lists. Coinflip publishes none.
 - The SDK sources bet coins through Mysten coin intents, from both coin objects and the address balance. Set `useGasCoin` only to override Mysten's default native SUI coin intent behavior.
@@ -81,8 +79,6 @@ Errors:
 | Condition                                                                      | Error        |
 | ------------------------------------------------------------------------------ | ------------ |
 | Unsupported `game` id (`createGameBet` dispatches on `game` to a game builder) | `RangeError` |
-| `stake`, `cashStake`, or `betCount` is a string or other non-number type       | `TypeError`  |
-| `stake`, `cashStake`, or `betCount` is fractional, unsafe, negative, or larger | `RangeError` |
 
 ### Metadata
 
@@ -105,37 +101,10 @@ const parameters = await client.sugar.getGameParameters({ game, coinType });
 ```
 
 - Generated Move float fields come back as JavaScript numbers.
-- Results are cached for 30 minutes by default. Pass `ignoreCache: true` when a fresh on-chain read is needed.
+- Pass `ignoreCache: true` when a fresh on-chain read is needed.
 - Every game publishes `min_stake` and `max_stake`. The game reference lists its other useful fields.
 - For games with a `configId` (keno, plinko, soccer, wheel), take it from live `parameters.configs`. Do not duplicate configuration constants in app code.
 - Take supported coin types and decimals from `client.sugar.getConfig().coins`, not from game parameters.
-
-## Bet results
-
-Decode results with the `@sugarcasino/sdk/utils` helpers. [Event parsing](../event-parsing/references/events.md) has the full return shapes and error cases.
-
-```ts
-import {
-	fromMoveFloat,
-	parseGameDetails,
-	parseGameEvent,
-	parseSugarEvent,
-} from '@sugarcasino/sdk/utils';
-
-// One call: game, raw fields in decoded.event.data, and decoded gameDetails.
-const decoded = parseSugarEvent(event);
-
-// Staged, when the app needs BetResultEvent fields such as the oracle price.
-const parsed = parseGameEvent(event);
-if (parsed?.event === 'BetResultEvent' && event.bcs instanceof Uint8Array) {
-	const result = client.sugar.bcs.BetResultEvent.parse(event.bcs);
-	const details = parseGameDetails({ game: parsed.game, gameDetails: result.game_details });
-	const price = fromMoveFloat(result.adjusted_oracle_usd_coin_price);
-}
-```
-
-- `parseSugarEvent` returns `null` without BCS bytes, so read events with BCS included.
-- `adjusted_oracle_usd_coin_price` is a raw Move float in the event: convert it with `fromMoveFloat`.
 
 ## Gotchas
 

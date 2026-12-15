@@ -16,7 +16,7 @@ Read parameters before presenting or validating current PvP stake limits or game
 const parameters = await client.sugar.getGameParameters({ game: 'pvp-coinflip', coinType });
 ```
 
-- Results are cached for 30 minutes by default. Pass `ignoreCache: true` when the lobby needs a fresh on-chain read.
+- Pass `ignoreCache: true` when the lobby needs a fresh on-chain read.
 
 ## Actions
 
@@ -56,8 +56,7 @@ const tx = client.sugar.tx.pvpCoinflip.createGame({
 ```
 
 - Pass the creator's `side` and `isPrivate` unchanged.
-- Pass the base-unit `stake` as a safe integer `number` or a `bigint` from `0` through `2^64 - 1`.
-- A `stake` of another type throws `TypeError`. A fractional, unsafe, negative, or larger `stake` throws `RangeError`.
+- Pass `stake` in base units, as described in [installation](../../installation/SKILL.md).
 
 ### Join
 

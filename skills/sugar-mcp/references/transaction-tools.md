@@ -15,7 +15,6 @@
 - Only game and SweetHouse tools support `executionWallet: "session"`, and only standard game tools support `"play-session"`.
 - NFT mint and referral claims require `owner` and use paired browser-wallet approval in `execute` mode.
 - App-capable clients may render the bundled Sugar Transaction Inspector UI. It only inspects results; signing and execution go through the wallet paths in [wallets.md](wallets.md).
-- All tool responses should include text `content` and `structuredContent`.
 
 ### Dry-run results
 
@@ -39,7 +38,7 @@
 ### `config`
 
 - Accepts SDK-style `packageIds`, `objectIds`, and coin-metadata overrides.
-- Game, referral, and core packages default to `@suigar/*` MVR names (independent of the npm `@sugarcasino/*` scope) and accept overrides through `packageIds`, such as `config.packageIds.keno`.
+- Game, referral, and core packages default to `@suigar/*` MVR names and accept overrides through `packageIds`, such as `config.packageIds.keno`.
 - The `nftV1` package is configured per network.
 - Put a custom price-info object id beside its coin: `coins.sui.priceInfoObjectId` or `coins.usdc.priceInfoObjectId`.
 - Put singleton ids such as `sweetHouse`, `nftV1Factory` and `playSessionRegistry` in `objectIds`.
@@ -66,7 +65,7 @@ These throw `TypeError`; correct the affected override or partner before retryin
 - `amount`, `stake`, and `cashStake` are currency amounts such as `1` or `1.5`, not base units. `stake: 1` means one whole coin; the SDK takes base units (`1_000_000_000n` for one SUI).
 - Use plain decimal strings for exact values (`"1.5"`).
 - For a nine-decimal coin, numeric `1e-9` and the string `"0.000000001"` both mean one base unit.
-- `gasBudget` is in MIST. Play session bets refuse it.
+- `gasBudget` is in MIST.
 
 ### Execution and other inputs
 
@@ -76,8 +75,6 @@ These throw `TypeError`; correct the affected override or partner before retryin
 - `useGasCoin` overrides Mysten's default coin intent on tools that source native SUI coins: native SUI bets, NFT V1 mint, and SweetHouse deposit. PvP Coinflip cancel and SweetHouse redeem and claim do not accept it.
 
 ## Standard game tools
-
-`owner` is not required with `executionWallet: "play-session"`, which always bets for the paired wallet.
 
 | Tool | Required | Optional |
 | --- | --- | --- |
@@ -104,7 +101,6 @@ Summary review:
 - `cashStake` is the wallet's contribution to `stake`, with gas counted separately.
 - `betCount` is the number of bets placed, defaults to `1`, and appears on approval pages and in the inspector.
 - Simulated balance changes and event amounts with unknown precision are labeled in base units. Gas uses SUI precision.
-- MCP advertises spend-capable tools as destructive.
 - In `build` mode, the server decodes the sender, gas, object inputs, and Move calls from the unsigned bytes, and the tool supplies the game-specific display inputs.
 
 ## PvP Coinflip tools
