@@ -108,7 +108,7 @@ Call `useDuelScript({ script, baseExpression: { left: 'happy', right: 'happy' },
 
 ### `SuiFrenBattleSprite` component
 
-Owns its embedded renderer, facing transform and health bar.
+Owns its embedded renderer, facing transform and optional health bar. Use it, without `health` and `maxHealth`, for any fighter that needs facing, so you never re-create its mirror transform.
 
 Props:
 
@@ -125,6 +125,8 @@ Props:
 - `hitFlashTrigger`
 - `style`
 
+- `health` and `maxHealth` go together. Omit both to render no health bar; `label` and `healthBarProps` apply only with one.
+- A `maxHealth` below 0 counts as 0, and a bar with no health left shows empty hearts.
 - It has no accessory or gesture props.
 - Change `hitFlashTrigger` for each hit to flash without remounting the animated fighter.
 - Each sprite generates its own hit-flash filter id, so several sprites can share a page. Do not reference that id.
