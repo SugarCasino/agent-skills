@@ -136,6 +136,7 @@ Use when:
 - Signing and executing transactions without a browser extension wallet
 - Choosing the relying party ID or prompt timeout
 - Opening an existing passkey with one prompt
+- Keeping the wallet on the browser after a disconnect
 - Handling cancelled prompts
 
 ### suifrens-display
