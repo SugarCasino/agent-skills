@@ -2,7 +2,6 @@
 
 The [Fastify example in ts-sdks](https://github.com/SugarCasino/ts-sdks/tree/main/packages/suifrens-display-system/examples/fastify) serves static Suifren and accessory images.
 
-- HTTP consumers do not install the TypeScript SDK, connect a wallet or submit transactions.
 - The example has no game or transaction endpoints.
 - Static image responses do not play browser animation timelines.
 - It is a repository example, not a hosted API or a package export. Read its README and current source before changing its server behavior.
@@ -20,7 +19,7 @@ pnpm --filter @sugarcasino/suifrens-fastify dev --network testnet
 - The server listens on port 3000. Reuse a running instance if it already has the required configuration.
 - `--network` accepts only `mainnet` and `testnet`. Omitting it selects mainnet.
 - Watch restarts preserve the network choice.
-- No wallet, private key, database or `.env` is needed.
+- HTTP consumers need no TypeScript SDK, wallet, transaction, private key, database or `.env`.
 - Suifren reads require access to the public Sui fullnode over gRPC.
 
 ## Routes and identifiers
