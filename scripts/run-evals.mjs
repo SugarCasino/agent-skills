@@ -16,7 +16,9 @@
  *   pnpm run eval -- --timeout 60000
  *
  * Environment:
- *   ANTHROPIC_API_KEY   required
+ *   Anthropic credentials: ANTHROPIC_API_KEY, an `ant auth login` profile, or the
+ *   identity federation variables set by CI (ANTHROPIC_FEDERATION_RULE_ID,
+ *   ANTHROPIC_ORGANIZATION_ID, ANTHROPIC_IDENTITY_TOKEN_FILE)
  *   EVAL_MODEL          model for generating responses (default: claude-opus-5-5)
  *   JUDGE_MODEL         model for grading responses    (default: claude-haiku-5-5)
  */

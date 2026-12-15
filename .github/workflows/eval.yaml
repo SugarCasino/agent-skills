@@ -42,8 +42,11 @@ jobs:
     # The API key is only exposed to code on main, not to a branch picked in a manual run.
     if: (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule') && github.ref == 'refs/heads/main'
     needs: validate
-    # ANTHROPIC_API_KEY lives in this environment, which only main can deploy to.
+    # The Anthropic federation rule only accepts tokens from this environment, which only main can deploy to.
     environment: eval
+    permissions:
+      contents: read
+      id-token: write
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -59,13 +62,27 @@ jobs:
           node-version-file: .node-version
       - name: Run evaluations
         env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ANTHROPIC_FEDERATION_RULE_ID: ${{ vars.ANTHROPIC_FEDERATION_RULE_ID }}
+          ANTHROPIC_ORGANIZATION_ID: ${{ vars.ANTHROPIC_ORGANIZATION_ID }}
+          ANTHROPIC_SERVICE_ACCOUNT_ID: ${{ vars.ANTHROPIC_SERVICE_ACCOUNT_ID }}
+          ANTHROPIC_WORKSPACE_ID: ${{ vars.ANTHROPIC_WORKSPACE_ID }}
+          ANTHROPIC_IDENTITY_TOKEN_FILE: ${{ runner.temp }}/anthropic-identity-token
           EVAL_SKILL: ${{ inputs.skill }}
         run: |
-          if [ -z "$ANTHROPIC_API_KEY" ]; then
-            echo "Evaluations skipped: ANTHROPIC_API_KEY is not configured."
+          if [ -z "$ANTHROPIC_FEDERATION_RULE_ID" ] || [ -z "$ANTHROPIC_ORGANIZATION_ID" ]; then
+            echo "Evaluations skipped: Anthropic identity federation is not configured."
             exit 0
           fi
+          # The SDK reads the file on each token exchange; GitHub tokens are short-lived, so keep a fresh one there.
+          fetch_identity_token() {
+            curl -sSf -G -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+              --data-urlencode "audience=https://api.anthropic.com" "$ACTIONS_ID_TOKEN_REQUEST_URL" |
+              jq -er .value > "$ANTHROPIC_IDENTITY_TOKEN_FILE.tmp"
+            mv "$ANTHROPIC_IDENTITY_TOKEN_FILE.tmp" "$ANTHROPIC_IDENTITY_TOKEN_FILE"
+          }
+          fetch_identity_token
+          (while sleep 240; do fetch_identity_token || echo "Identity token refresh failed." >&2; done) &
+          trap 'kill $!' EXIT
           if [ -n "$EVAL_SKILL" ]; then
             pnpm run eval -- --skill "$EVAL_SKILL"
           else
