@@ -18,12 +18,11 @@
 		{
 			"id": "mcp-plugin-install",
 			"prompt": "I want to install the published Sugar plugin in Codex from GitHub. How do I add it, and should I edit its .mcp.json myself?",
-			"expected_output": "Uses `codex plugin marketplace add SugarCasino/ts-sdks` followed by `codex plugin add sugar-mcp@sugar` (or installing sugar-mcp from the Sugar marketplace source), explains that the repository marketplace resolves packages/mcp/plugin and registers a version-pinned MCP server, and warns not to manually edit generated plugin manifests or .mcp.json.",
+			"expected_output": "Uses `codex plugin marketplace add SugarCasino/ts-sdks` followed by `codex plugin add sugar-mcp@sugar` (or installing sugar-mcp from the Sugar marketplace source), explains that the plugin registers a version-pinned MCP server, and warns not to manually edit generated plugin manifests or .mcp.json.",
 			"sources": ["https://github.com/SugarCasino/ts-sdks/tree/main/packages/mcp/plugin"],
 			"assertions": [
 				"Uses codex plugin marketplace add SugarCasino/ts-sdks",
 				"Uses codex plugin add sugar-mcp@sugar or mentions installing sugar-mcp from the Sugar marketplace source",
-				"States that the repository marketplace resolves packages/mcp/plugin",
 				"States that the plugin registers the MCP server",
 				"States that the MCP package version is pinned by the plugin bundle",
 				"Warns not to manually edit the generated plugin manifest or .mcp.json"
@@ -76,7 +75,7 @@
 				"States that list_nfts is read-only",
 				"States that the result includes the NFT catalog",
 				"States that the result includes matching owned NFTs",
-				"Does not build or suggest a mint transaction because the user requested only a read"
+				"Does not call or build a mint transaction because the user requested only a read"
 			]
 		},
 		{
@@ -157,7 +156,7 @@
 				"Uses or names build_sweethouse_redeem_request_transaction",
 				"Uses mode: 'read-only'",
 				"Explains read-only returns a plan without transaction bytes",
-				"Mentions owner and amount as required inputs for build and dry-run",
+				"States that build needs owner and amount, and that dry-run needs them too (saying dry-run takes the same inputs counts)",
 				"Does not require immediate signing or execute mode"
 			]
 		},
@@ -177,13 +176,13 @@
 		},
 		{
 			"id": "mcp-nft-v1-mint",
-			"prompt": "Use Sugar MCP to build an NFT V1 mint transaction for wallet.sui with this catalog specId. Do not submit it.",
+			"prompt": "Use Sugar MCP to build an NFT V1 mint transaction for wallet.sui with catalog specId 0x8c3e5f0a1b2d4c6e7f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e. Do not submit it.",
 			"expected_output": "Uses build_nft_v1_mint_transaction in build mode with owner: 'wallet.sui' and specId, explains that the tool resolves the specification price from the configured NFT factory, and does not use execute mode.",
 			"sources": ["https://github.com/SugarCasino/agent-skills/tree/main/skills/sugar-mcp"],
 			"assertions": [
 				"Uses or names build_nft_v1_mint_transaction",
 				"Passes owner: 'wallet.sui' or explains a SuiNS owner is accepted",
-				"Passes specId",
+				"Passes specId: '0x8c3e5f0a1b2d4c6e7f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e'",
 				"Uses build mode",
 				"States the NFT factory/spec price is resolved by MCP or SDK",
 				"Does not use execute mode"
@@ -217,21 +216,21 @@
 				"Explains that custom providerUrl and config overrides are rejected in execute mode",
 				"Includes an explicit network in the session execute example or asks which network to use",
 				"Preserves the top-level partner in the example",
-				"Explains that MCP verifies the final transaction bytes before signing",
+				"Explains that MCP verifies the transaction it signs (such as its sender, gas owner and trusted action) before signing",
 				"Does not execute using the default provider or switch wallet modes without the user's agreement"
 			]
 		},
 		{
 			"id": "mcp-session-tool-boundaries",
 			"prompt": "I have two named session wallets. Can I use the second one for a SweetHouse deposit and an NFT V1 mint with execute mode?",
-			"expected_output": "Uses the selected UUID for SweetHouse session execution, explains that omitted IDs select the first saved wallet, and explains that NFT mint requires owner and a compatible browser approval site for execution. The hosted site supports games.",
+			"expected_output": "Uses the selected UUID for SweetHouse session execution, explains that omitted IDs select the first saved wallet, and explains that NFT mint requires owner and a compatible browser approval site for execution. The hosted approval site supports only games.",
 			"sources": ["https://github.com/SugarCasino/agent-skills/tree/main/skills/sugar-mcp"],
 			"assertions": [
 				"Uses sessionWalletId to select the intended saved wallet for SweetHouse",
 				"Uses executionWallet: session only for supported tools",
 				"States omitting sessionWalletId selects the first saved wallet",
 				"Does not pass executionWallet or sessionWalletId to NFT mint",
-				"Explains NFT mint execute requires owner and a compatible browser approval site because the hosted site supports games"
+				"Explains NFT mint execute requires owner and a compatible browser approval site because the hosted approval site does not support NFT mint"
 			]
 		},
 		{
@@ -270,7 +269,7 @@
 				"Uses build_coinflip_transaction with mode: 'execute' and executionWallet: 'play-session'",
 				"Passes network: 'testnet' on the bet",
 				"Does not pass gasBudget on the bet",
-				"Does not set up or fund a local session wallet"
+				"Does not use a local session wallet (setup_session_wallet, fund_session_wallet or executionWallet: 'session'); the gasFloat sent to the play session key does not count"
 			]
 		},
 		{

@@ -33,7 +33,7 @@ metadata:
 | SweetHouse deposits, redeem requests, delayed self-claims | [sweethouse](../sweethouse/SKILL.md) |
 | Partner attribution, referral claims | [referrals](../referrals/SKILL.md) |
 | NFT V1 catalog, ownership, mint flows | [sugar-nft](../sugar-nft/SKILL.md) |
-| Events, `BetResultEvent.game_details`, raw Move float/i64 conversion | [event-parsing](../event-parsing/SKILL.md) |
+| Events and `BetResultEvent.game_details` | [event-parsing](../event-parsing/SKILL.md) |
 | `@sugarcasino/mcp`, its bundled MCP App, or its plugin bundle | `sugar-mcp` |
 | `@sugarcasino/suifrens-display-system` rendering | [suifrens-display](../suifrens-display/SKILL.md) |
 | `@sugarcasino/suifrens-display-system` playback or duels | [suifrens-animation](../suifrens-animation/SKILL.md) |

@@ -35,10 +35,10 @@
 		{
 			"id": "installation-guard-raw-move-numerics",
 			"prompt": "My app receives an unknown generated BCS field that might be a Sugar Move Float or i64. How should I safely convert it without copying the SDK's struct-shape checks?",
-			"expected_output": "Routes the raw generated numeric parsing question to the event-parsing skill, while noting that getGameParameters() already returns float fields as JavaScript numbers.",
+			"expected_output": "Converts the field with the public guards and converters from @sugarcasino/sdk/utils, while noting that getGameParameters() already returns float fields as JavaScript numbers.",
 			"sources": ["https://github.com/SugarCasino/agent-skills/tree/main/skills/installation"],
 			"assertions": [
-				"Routes detailed raw generated numeric parsing to event-parsing",
+				"Uses isMoveFloat/fromMoveFloat and isMoveI64/fromMoveI64 from @sugarcasino/sdk/utils",
 				"States that getGameParameters already normalizes Move float fields",
 				"Does not copy a local structural type guard"
 			]
@@ -46,11 +46,11 @@
 		{
 			"id": "installation-currency-and-runtime",
 			"prompt": "Set up the current Sugar SDK in a new Node application. Can I pass 1.5 or toBigInt(1.5) as the stake for 1.5 SUI?",
-			"expected_output": "Uses the SDK with Sui 3 and BCS 2 in an ESM app on supported Node. Explains that the builder rejects a fractional number, that toBigInt truncates the input to 1n, and that 1.5 SUI is 1500000000n in base units.",
+			"expected_output": "Uses the SDK with the Sui and BCS versions its peer dependencies require in an ESM app on supported Node. Explains that the builder rejects a fractional number, that toBigInt truncates the input to 1n, and that 1.5 SUI is 1500000000n in base units.",
 			"sources": ["https://github.com/SugarCasino/agent-skills/tree/main/skills/installation"],
 			"assertions": [
 				"Specifies Node.js ^24.0.0 || ^26.0.0 and ESM",
-				"Uses the Sui and BCS versions the SDK's peer dependencies require",
+				"Installs @mysten/sui and @mysten/bcs at the versions the SDK's peer dependencies require, or reads them first with npm view",
 				"Explains that the transaction builder rejects a fractional numeric stake",
 				"Explains toBigInt(1.5) becomes 1n, not 1.5 SUI in base units",
 				"Uses 1_500_000_000n or equivalent exact base units for 1.5 SUI"
