@@ -56,7 +56,8 @@ const tx = client.sugar.tx.pvpCoinflip.createGame({
 ```
 
 - Pass the creator's `side` and `isPrivate` unchanged.
-- Pass `stake` in base units, as described in [installation](../../installation/SKILL.md).
+- Pass the base-unit `stake` as a safe integer `number` or a `bigint` from `0` through `2^64 - 1`.
+- A `stake` of another type throws `TypeError`. A fractional, unsafe, negative, or larger `stake` throws `RangeError`.
 
 ### Join
 

@@ -52,6 +52,7 @@ The `description` should name the task that calls for the skill, such as SDK set
 
 - Write instructions in the imperative, and give the reason behind a rule instead of stressing it with `MUST`, `NEVER` or capitals. An agent that knows why a rule exists applies it to cases the skill does not list.
 - Show the shortest working code for each task, with the public imports.
+- Each skill must work when it is the only one installed: users can install a single skill. Repeat the rules and code its task needs instead of sending the agent to another skill. Link other skills only to hand off a different task.
 - End with `## Gotchas` and `## Implementation checklist`. When a skill has several references, list them in `## Routing` with the task each one covers.
 
 ### Sugar skill boundaries
