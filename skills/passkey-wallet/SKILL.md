@@ -62,7 +62,6 @@ export const dAppKit = createDAppKit({
 
 - The initializer registers the wallet with one dApp Kit client per network. Create dApp Kit once, outside React components.
 - Without dApp Kit, call `registerPasskeyWallet({ clients, webauthn })` once. It returns the wallet and `unregister()`, which removes the wallet and stops following other tabs.
-- App-wide options such as `onConnect` are flat, WebAuthn options go in `webauthn` and wallet-list appearance goes in `wallet`.
 
 ## Create and connect
 
