@@ -92,6 +92,7 @@ Use when:
 
 - Building `coinflip`, `keno`, `limbo`, `plinko`, `range`, `soccer`, or `wheel` bet transactions
 - Mapping UI inputs to `client.sugar.tx.createGameBet({ game, ...options })`
+- Opening play sessions so a session key bets without a wallet prompt
 - Reviewing standard game amount, metadata, or coin handling
 - Fixing AI-generated standard Sugar game code
 
@@ -117,6 +118,7 @@ Use when:
 - Reading Sugar config or game metadata through MCP tools
 - Pairing browser wallets, checking balances, or listing coin objects
 - Setting up, inspecting, or funding a local session wallet
+- Opening a play session so the agent bets from the paired wallet within a stake limit and an expiry
 - Browsing the NFT V1 catalog and a wallet's matching NFTs through `list_nfts`
 - Building NFT V1 mint transactions through `build_nft_v1_mint_transaction`
 - Building SweetHouse deposit, redeem request, or delayed redeem claim transactions
@@ -125,15 +127,16 @@ Use when:
 
 ### passkey-wallet
 
-Add `@sugarcasino/passkey-wallet`, a self-custodial Wallet Standard wallet unlocked by a passkey, to any Sui dApp.
+Add `@sugarcasino/passkey-wallet`, a self-custodial Wallet Standard wallet whose account is a native Sui passkey, to any Sui dApp.
 
 Use when:
 
 - Registering the passkey wallet with dApp Kit
 - Creating a passkey wallet or connecting an existing passkey
 - Signing and executing transactions without a browser extension wallet
-- Choosing the relying party ID, session length or prompt timeout
-- Handling cancelled prompts, passkeys without PRF support or the wrong passkey
+- Choosing the relying party ID or prompt timeout
+- Opening an existing passkey with one prompt
+- Handling cancelled prompts
 
 ### suifrens-display
 
@@ -153,6 +156,10 @@ Set up Sugar in this app
 
 ```text
 Build a coinflip transaction
+```
+
+```text
+Let players bet on coinflip without approving every bet in their wallet
 ```
 
 ```text

@@ -58,13 +58,13 @@ The `description` should name the task that calls for the skill, such as SDK set
 
 - Use `installation` for base `@sugarcasino/sdk` setup, client extension wiring, config, serialization, and public exports.
 - Use `event-parsing` for Sugar event decoding, `BetResultEvent.game_details`, generated BCS event helpers, and raw Move float or i64 conversion.
-- Use `create-standard-games` for standard single-player game transactions: `coinflip`, `keno`, `limbo`, `plinko`, `range`, `soccer`, and `wheel`.
+- Use `create-standard-games` for standard single-player game transactions: `coinflip`, `keno`, `limbo`, `plinko`, `range`, `soccer`, and `wheel`. It also covers play sessions in `references/play-sessions.md`.
 - Use `create-pvp-games` for PvP game flows. Read the specification for the selected game. It currently includes `references/pvp-coinflip.md` for create, join, cancel, lobby listing, and object/event parsing. Add another specification when a new PvP game is supported.
 - Use `sugar-nft` for application-side NFT V1 ownership, catalog lookups, and mint transaction building using SDK-resolved package/object ids, BCS helpers, and `client.sugar.tx.nftV1.mint`.
 - Use `sweethouse` for public pool deposits, redeem requests, and delayed self-claims.
 - Use `referrals` for SDK partner attribution and referral reward claims.
 - Use `sugar-mcp` for installing, configuring, operating, or troubleshooting the `@sugarcasino/mcp` server, bundled MCP App, or its Codex, Claude Code, Cursor, and Antigravity plugin bundle.
-- Use `passkey-wallet` for adding `@sugarcasino/passkey-wallet` to a Sui dApp: registration with dApp Kit, creating a wallet or connecting an existing passkey, sessions, prompts, the relying party ID and passkey errors. It is generic and does not depend on `@sugarcasino/sdk`.
+- Use `passkey-wallet` for adding `@sugarcasino/passkey-wallet` to a Sui dApp: registration with dApp Kit, creating a wallet or connecting an existing passkey, prompts, the relying party ID and passkey errors. It is generic and does not depend on `@sugarcasino/sdk`.
 - Use `suifrens-display` for character rendering, accessories, kits, gestures, SVG exports and the Fastify SVG/PNG example.
 - Use `suifrens-animation` for playback, custom sequences, battle sprites and duel scripts. Keep presentation separate from on-chain outcomes.
 - Keep SDK and MCP guidance separate. MCP skills should describe tool usage, the read-only, build, dry-run and execute modes, and which wallet signs in execute mode. SDK skills should describe application code that imports `@sugarcasino/sdk`.

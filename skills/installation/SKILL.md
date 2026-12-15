@@ -28,6 +28,7 @@ metadata:
 | Task | Skill |
 | --- | --- |
 | Standard games | `create-standard-games` |
+| Play sessions: standard game bets without a wallet prompt | [play-sessions](../create-standard-games/references/play-sessions.md) |
 | PvP games | `create-pvp-games` |
 | SweetHouse deposits, redeem requests, delayed self-claims | [sweethouse](../sweethouse/SKILL.md) |
 | Partner attribution, referral claims | [referrals](../referrals/SKILL.md) |
@@ -43,7 +44,7 @@ Character rendering does not need `sugar()` on a Sui client.
 
 - Use an ESM project (`"type": "module"`).
 - Use Node.js `^24.0.0 || ^26.0.0`.
-- The SDK targets `@mysten/sui@^3.0.1` and `@mysten/bcs@^2.1.4`.
+- The SDK targets `@mysten/sui@^3.1.2` and `@mysten/bcs@^2.1.4`.
 - Use the same Sui SDK major across the app and its Mysten peers, including dApp Kit and Enoki when installed. See the [Sui 3.0 migration guide](https://sdk.mystenlabs.com/sui/migrations/sui-3.0).
 - For a new integration, check the beta release's peer dependencies before installing.
 - Keep the package version the application already requires. These instructions follow the npm packages in `SugarCasino/ts-sdks`; a skill version does not specify an SDK release.
@@ -107,6 +108,7 @@ Extension options and overrides:
 - Generated game, referral, and core bindings use `@suigar/*` MVR names by default. Optional `packageIds` entries override them.
 - The on-chain `@suigar/*` names are independent of the npm `@sugarcasino/*` scope. Verify the installed bindings before overriding them.
 - Use `objectIds` for singleton objects such as `sweetHouse` and `nftV1Factory`.
+- `packageIds.playSession` and `objectIds.playSessionRegistry` have defaults on testnet only. On mainnet they are empty strings.
 
 ## Config and coins
 
@@ -149,6 +151,7 @@ import { parseCoinType, toBigInt, toU8, toU16, toU32 } from '@sugarcasino/sdk/ut
 
 - Lists: `GAMES`, `COIN_SIDES` (`heads`, `tails`), `PVP_COINFLIP_ACTIONS` (`create`, `join`, `cancel`). Reuse these lists in selectors and validation.
 - Public types: `Game`, `StandardGame`, `PvPGame`, `CoinSide`, `PvPCoinflipAction`, `CreateGameBetOptions`, `CoinflipTransactionOptions`, `KenoTransactionOptions`, `LimboTransactionOptions`, `PlinkoTransactionOptions`, `RangeTransactionOptions`, `SoccerTransactionOptions`, `WheelTransactionOptions`, `CreatePvPCoinflipTransactionOptions`, `JoinPvPCoinflipTransactionOptions`, `CancelPvPCoinflipTransactionOptions`.
+- Play session types: `OpenPlaySessionOptions`, `PlaySessionCoinOptions`, `PlaySessionBetOptions`, `EndPlaySessionOptions`, `PausePlaySessionOptions`, `ResumePlaySessionOptions`, `RevokePlaySessionOptions`, `FoundPlaySession`, `PlaySessionAllowance`, `PlaySessionAllowanceRef`, `PlaySessionAllowanceStatus`.
 - The option types match exactly what `createGameBet` and the `pvpCoinflip` builders accept. The extension supplies the resolved config and partner.
 
 ### Utils exports
@@ -183,6 +186,7 @@ Runtime builders live only on the registered extension.
 
 ```ts
 client.sugar.tx.createGameBet({ game, ...options });
+client.sugar.tx.playSession.open(options); // Also end, pause, resume and revoke
 client.sugar.tx.pvpCoinflip.createGame(options);
 client.sugar.tx.pvpCoinflip.joinGame(options);
 client.sugar.tx.pvpCoinflip.cancelGame(options);
@@ -192,6 +196,8 @@ client.sugar.tx.nftV1.mint(options);
 client.sugar.tx.sweetHouse.deposit(options);
 client.sugar.tx.sweetHouse.redeemRequest(options);
 client.sugar.tx.sweetHouse.claimOwnRedeemRequestAfterDelay(options);
+client.sugar.getPlaySession({ owner, session }); // One session, or null
+client.sugar.getPlaySessionAllowances({ owner }); // Allowances of all the owner's sessions
 client.sugar.getPvPCoinflipGames(options); // Single-page array
 client.sugar.getPvPCoinflipGamesPage(options); // { games, cursor, hasNextPage }
 client.sugar.serializeTransactionToBase64({ transaction: tx });

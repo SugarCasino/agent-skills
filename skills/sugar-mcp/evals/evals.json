@@ -1,6 +1,6 @@
 {
 	"skill_name": "sugar-mcp",
-	"source_constraint": "Expected outputs are grounded in @sugarcasino/mcp behavior as a layer over @sugarcasino/sdk that builds unsigned transactions and executes only through a paired wallet or a local session wallet.",
+	"source_constraint": "Expected outputs are grounded in @sugarcasino/mcp behavior as a layer over @sugarcasino/sdk that builds unsigned transactions and executes only through a paired wallet, a local session wallet or a play session.",
 	"evals": [
 		{
 			"id": "mcp-install-config",
@@ -82,13 +82,13 @@
 		{
 			"id": "mcp-readonly-vs-build-dryrun-execute",
 			"prompt": "I want to inspect what a Sugar limbo bet would do before signing anything. Which Sugar MCP mode should I use, and when would I use build, dry-run, or execute instead?",
-			"expected_output": "Recommends read-only for a resolved plan without bytes, build for unsigned base64 bytes, dry-run for Sui simulation, and execute only when the user explicitly wants paired-wallet approval or session-wallet execution.",
+			"expected_output": "Recommends read-only for a resolved plan without bytes, build for unsigned base64 bytes, dry-run for Sui simulation, and execute only when the user explicitly wants paired-wallet approval, session-wallet or play-session execution.",
 			"sources": ["https://github.com/SugarCasino/agent-skills/tree/main/skills/sugar-mcp"],
 			"assertions": [
 				"Recommends read-only for inspection without bytes",
 				"Explains build returns unsigned base64 transaction bytes",
 				"Explains dry-run simulates the unsigned transaction through Sui APIs",
-				"Explains execute requires paired-wallet approval or a local session wallet",
+				"Explains execute requires paired-wallet approval, a local session wallet or a play session",
 				"Mentions limbo uses targetMultiplier"
 			]
 		},
@@ -256,6 +256,33 @@
 				"Derives http://localhost:5173 from the configured approval URL",
 				"Explains that the URL path and trailing slash do not affect the origin",
 				"Checks the browser scheme, host, and port for an origin mismatch"
+			]
+		},
+		{
+			"id": "mcp-play-session-open-and-bet",
+			"prompt": "My wallet is paired on testnet. I want you to place Sugar coinflip bets for me from that wallet for the next 12 hours without asking me each time, 5 SUI in total at most. Which Sugar MCP calls do you make?",
+			"expected_output": "Calls open_play_session with network: 'testnet', one SUI coin entry with stakeLimit '5' and durationHours: 12, has the paired wallet approve it once, with build mode or a compatible approval site because the hosted site does not support it, checks get_play_session, then calls build_coinflip_transaction with mode: 'execute', executionWallet: 'play-session' and network: 'testnet'.",
+			"sources": ["https://github.com/SugarCasino/agent-skills/tree/main/skills/sugar-mcp"],
+			"assertions": [
+				"Uses open_play_session with a 5 SUI stakeLimit and durationHours: 12",
+				"States that the paired wallet approves the opening once",
+				"States that the hosted approval site does not support the opening, and uses build mode or a compatible approval site",
+				"Uses build_coinflip_transaction with mode: 'execute' and executionWallet: 'play-session'",
+				"Passes network: 'testnet' on the bet",
+				"Does not pass gasBudget on the bet",
+				"Does not set up or fund a local session wallet"
+			]
+		},
+		{
+			"id": "mcp-play-session-close-lost-key",
+			"prompt": "I opened a Sugar play session from my old laptop, which I no longer have. Close it through Sugar MCP on this machine.",
+			"expected_output": "Calls get_play_session to find the session in otherSessions, then close_play_session with its openingDigest, signed by the paired wallet. Explains that end_play_session cannot do it because it needs the key of the old laptop, and that the gas left on that key cannot be returned.",
+			"sources": ["https://github.com/SugarCasino/agent-skills/tree/main/skills/sugar-mcp"],
+			"assertions": [
+				"Uses get_play_session and reads otherSessions",
+				"Uses close_play_session with the openingDigest of that session",
+				"States that the paired wallet signs the closing",
+				"Does not rely on end_play_session to stop the old session"
 			]
 		}
 	]

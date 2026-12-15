@@ -1,6 +1,6 @@
 ---
 name: create-standard-games
-description: Use when building, reviewing, or fixing standard single-player Sugar game code with @sugarcasino/sdk (coinflip, keno, limbo, plinko, range, soccer, wheel), including client.sugar.tx.createGameBet options, live stake limits, RTP or configurations, stake/cashStake/betCount/metadata, BetResultEvent decoding, or AI-generated code that selects coins manually, invents game builders, or routes standard games through MCP, SweetHouse, or PvP APIs. Use this whenever app code places a single-player Sugar bet or shows live stake limits, even if the user names only the game.
+description: Use when building, reviewing, or fixing standard single-player Sugar game code with @sugarcasino/sdk (coinflip, keno, limbo, plinko, range, soccer, wheel), including client.sugar.tx.createGameBet options, live stake limits, RTP or configurations, stake/cashStake/betCount/metadata, play sessions (a session key that bets without a wallet prompt, through client.sugar.tx.playSession), BetResultEvent decoding, or AI-generated code that selects coins manually, invents game builders, or routes standard games through MCP, SweetHouse, or PvP APIs. Use this whenever app code places a single-player Sugar bet, shows live stake limits or wants fewer wallet prompts while playing, even if the user names only the game.
 license: MIT
 metadata:
   author: sugar
@@ -27,8 +27,9 @@ metadata:
 2. Confirm the client has the `sugar()` extension registered.
 3. Read [live game parameters](#live-game-parameters) to validate inputs.
 4. Build the transaction with `client.sugar.tx.createGameBet({ game, ...options })`. Use the same option shape in frontend forms, backend handlers, and event decoding.
-5. Serialize only if the wallet or transport layer needs bytes.
-6. Decode `BetResultEvent` and its `gameDetails` with [event parsing](../event-parsing/references/events.md).
+5. To bet without a wallet prompt each time, read [references/play-sessions.md](references/play-sessions.md) and pass `session` to the same builder.
+6. Serialize only if the wallet or transport layer needs bytes.
+7. Decode `BetResultEvent` and its `gameDetails` with [event parsing](../event-parsing/references/events.md).
 
 ## Routing
 
@@ -61,6 +62,7 @@ Optional:
 - `metadata?: Record<string, string | number | boolean | bigint | Uint8Array | number[] | null | undefined>`
 - `gasBudget?: number | bigint`
 - `useGasCoin?: boolean`
+- `session?: PlaySessionBetOptions`, for [play sessions](references/play-sessions.md)
 
 Rules:
 
@@ -71,7 +73,7 @@ Rules:
 - `stake`, `cashStake`, and `betCount` accept only a safe integer `number` or a `bigint` from `0` through `2^64 - 1`.
 - `cashStake` defaults to the game stake. Pass `0` or `0n` explicitly to request a zero wallet contribution, excluding gas.
 - `betCount` defaults to `1`. Before accepting a larger value, validate it against the maximum the game reference lists. Coinflip publishes none.
-- The SDK sources bet coins through Mysten `coinWithBalance` transaction arguments. Set `useGasCoin` only to override Mysten's default native SUI coin intent behavior.
+- The SDK sources bet coins through Mysten coin intents, from both coin objects and the address balance. Set `useGasCoin` only to override Mysten's default native SUI coin intent behavior.
 - Do not pass coin object ids, split coins manually, or add custom bet coin callbacks.
 
 Errors:
@@ -138,6 +140,7 @@ if (parsed?.event === 'BetResultEvent' && event.bcs instanceof Uint8Array) {
 ## Gotchas
 
 - Use the SDK public API. Do not invent transaction builders or copy Move call internals into app code.
+- A session bet is a normal `createGameBet` call with `session`. Do not move the player's funds to an app-held wallet to avoid prompts.
 - Do not model standard games with PvP builders, SweetHouse builders, or MCP transaction tool names.
 
 ## Implementation checklist
@@ -147,4 +150,5 @@ if (parsed?.event === 'BetResultEvent' && event.bcs instanceof Uint8Array) {
 - A `betCount` above `1` is checked against the game's maximum.
 - `owner` is the connected wallet address in every step.
 - Bet metadata has no `partner` or `referrer` key.
+- If the app uses play sessions, the player sees the stake limit and expiry, and can pause and close the session.
 - `BetResultEvent` is decoded with the event parsing helpers.

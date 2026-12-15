@@ -1,6 +1,6 @@
 ---
 name: sugar-mcp
-description: Use when installing, configuring, operating, or troubleshooting the @sugarcasino/mcp server, its bundled MCP App, or its Codex, Claude Code, Cursor, or Antigravity plugin, including reading config, live game metadata, wallet balances, coin objects, NFT V1 catalog and ownership, or referral rewards; building standard, PvP, referral-claim, NFT V1 mint, or SweetHouse transaction plans (Keno and Soccer included); choosing read-only, build, dry-run, or execute mode; pairing browser wallets; managing local session wallets; passing SuiNS owners; or explaining MCP safety boundaries. Use this whenever the user works with Sugar through an AI agent or MCP client rather than through app code.
+description: Use when installing, configuring, operating, or troubleshooting the @sugarcasino/mcp server, its bundled MCP App, or its Codex, Claude Code, Cursor, or Antigravity plugin, including reading config, live game metadata, wallet balances, coin objects, NFT V1 catalog and ownership, or referral rewards; building standard, PvP, referral-claim, NFT V1 mint, or SweetHouse transaction plans (Keno and Soccer included); choosing read-only, build, dry-run, or execute mode; pairing browser wallets; managing local session wallets; opening, using, pausing or closing play sessions that bet from the paired wallet within approved limits; passing SuiNS owners; or explaining MCP safety boundaries. Use this whenever the user works with Sugar through an AI agent or MCP client rather than through app code.
 license: MIT
 metadata:
   author: sugar
@@ -21,7 +21,8 @@ metadata:
 3. Pick the builder for the flow from [Transaction and wallet tools](#transaction-and-wallet-tools).
 4. Read [references/transaction-tools.md](references/transaction-tools.md) before calling any builder, for its modes, required fields, and input rules.
 5. Read [references/wallets.md](references/wallets.md) before pairing a browser wallet, setting up or funding a session wallet, or using `execute` mode.
-6. Report tool errors with the missing field, unsupported config, network, owner, or coin detail needed to retry.
+6. Read [references/play-sessions.md](references/play-sessions.md) before opening or using a play session, so the agent can bet from the paired wallet without an approval per bet.
+7. Report tool errors with the missing field, unsupported config, network, owner, or coin detail needed to retry.
 
 ## Routing
 
@@ -58,7 +59,7 @@ Use the plugin bundle when the user wants marketplace installation or the bundle
 
 - The Codex, Claude Code, and Cursor manifests register the version-pinned `@sugarcasino/mcp` stdio server through the bundled `.mcp.json`.
 - The Antigravity manifest reads the same server from `mcp_config.json`.
-- The plugin server can sign and submit with a local session wallet and opens local browser pages for wallet pairing.
+- The plugin server can sign and submit with a local session wallet or play session key and opens local browser pages for wallet pairing.
 - The repository marketplace resolves the plugin at `packages/mcp/plugin`.
 
 Codex and Claude Code install from the public GitHub marketplace.
@@ -98,7 +99,8 @@ Start with these when network, coin, NFT V1 package id, or game support is uncle
 | `list_wallet_coins` | Paginated coin objects for the same wallets (`limit` 1 to 100, default 50) |
 | `get_connection_status` | Paired browser-wallet state, without secrets |
 | `get_session_wallet` | The local session wallet's public address, balances, and funding links |
-| `get_execution_status` | Browser approval status for an execute-mode request |
+| `get_play_session` | The paired wallet's play sessions: status, stake limits, amounts staked, expiry and gas left |
+| `get_execution_status` | Browser approval status for an execute-mode request, from its `requestId` only |
 | `get_referral_commission` | Simulated commission claimable by one referrer for a selected or default coin type |
 | `get_referral_level_up_usd_rewards` | Simulated USD level-up rewards claimable by one referrer |
 
@@ -134,12 +136,13 @@ Referral reads:
 | SweetHouse public pool (deposits, staked-coin redeem requests, delayed self-claims) | `build_sweethouse_deposit_transaction`, `build_sweethouse_redeem_request_transaction`, `build_sweethouse_claim_own_redeem_request_after_delay_transaction` |
 | Paired browser wallet | `sugar_login`, `sugar_logout` |
 | Local session wallet | `setup_session_wallet` (opens the one-time setup flow in the local browser), `fund_session_wallet` |
+| Play session | `open_play_session`, `pause_play_session`, `resume_play_session`, `close_play_session`, `end_play_session` |
 | Slots | None. Slots are backend-driven and have no MCP transaction builder. |
 
 ## Server behavior
 
 - The MCP server uses `@sugarcasino/sdk` to read config, game metadata, balances, coin objects, NFTs, and referral rewards, and to build or dry-run unsigned transactions.
-- Execution requires explicit approval from a paired wallet or a local session wallet the user created.
+- Execution requires one of: browser approval from the paired wallet, a local session wallet the user created, or a play session the paired wallet approved.
 - MCP sends operational telemetry: tool name, network, duration, and success or failure, with a random identifier per server process. It excludes tool arguments, results, errors, RPC URLs, wallet addresses, and approval links.
 - Disable telemetry with any of these, then restart the server:
   - `--no-telemetry`
@@ -158,12 +161,13 @@ Referral reads:
 
 ## Gotchas
 
-- Keep MCP read-only with respect to user assets unless the user explicitly asks for `execute` mode or session-wallet setup or funding.
+- Keep MCP read-only with respect to user assets unless the user explicitly asks for `execute` mode, session-wallet setup or funding, or a play session.
 - Paired-wallet `execute` opens browser approval.
 - Session-wallet `execute` signs and submits directly with the local session wallet key stored in the OS keychain, without a browser approval. Use it only for a dedicated low-funded wallet the user intentionally set up.
-- Pass `network` explicitly whenever the target network matters. Session-wallet execution requires it.
-- `execute` mode, paired or session, rejects `config` and `providerUrl` and uses the trusted Sugar configuration and provider. Use `build` or `dry-run` to inspect a custom configuration.
-- Pass partner attribution as top-level `partner` (forwarded through `sugar({ partner })`) on standard game tools and PvP Coinflip create or join, never as `metadata.partner` or `metadata.referrer`. Other tools reject `partner`.
+- Play-session `execute` also signs and submits without a browser approval, within the stake limit and expiry the paired wallet approved. It works for standard games only. Confirm the stake with the user as for any bet.
+- Pass `network` explicitly whenever the target network matters. Session-wallet and play-session execution require it.
+- `execute` mode, with any wallet, rejects `config` and `providerUrl` and uses the trusted Sugar configuration and provider. Use `build` or `dry-run` to inspect a custom configuration.
+- Pass partner attribution as top-level `partner` (forwarded through `sugar({ partner })`) on standard game tools, PvP Coinflip create or join, and `open_play_session`, never as `metadata.partner` or `metadata.referrer`. Other tools reject `partner`.
 - Pass only a tool's documented inputs. An extra key, such as `partner` on a read or `config` on `sugar_login`, fails validation as an unrecognized key; remove it and retry.
 - Route each flow to its own builders. PvP Coinflip never goes through `build_coinflip_transaction`. SweetHouse deposits or redeems never go through game, referral, or NFT builders.
 - Do not invent tools for unsupported games.
@@ -174,7 +178,8 @@ Referral reads:
 ## Implementation checklist
 
 - `network` is explicit wherever it matters.
-- `execute` mode or session-wallet setup or funding was explicitly requested.
+- `execute` mode, session-wallet setup or funding, or a play session was explicitly requested.
+- The user chose the stake limit and duration of a play session.
 - Partner attribution, if any, is a top-level `partner`.
 - `read_game_metadata` ran before any live game input or non-default `betCount`.
 - Each call uses only that tool's documented inputs.

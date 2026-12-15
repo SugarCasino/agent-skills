@@ -20,13 +20,13 @@ Status rules:
 
 - A request can expire before the wallet reports submission. An `unconfirmed` result includes the digest the wallet reported; poll the same request ID before considering another submission.
 - Finished and unconfirmed statuses stay available for one hour after their last update.
-- Receipt lookup stays on the originating network even if the server default changes or the status call supplies a different network.
+- `get_execution_status` accepts only `requestId`. Receipt lookup stays on the originating network even if the server default changes.
 - A matching approval callback can be retried without creating a new approval.
 
 ### Approval site
 
 - The hosted Sugar approval site supports game transactions.
-- For connected-wallet execution of SweetHouse, NFT mint, or referral claims, configure a compatible approval site locally or build unsigned bytes for a wallet to sign.
+- For connected-wallet execution of SweetHouse, NFT mint, referral claims, or opening, pausing, resuming or closing a play session, configure a compatible approval site locally or build unsigned bytes for a wallet to sign.
 - Set `SUGAR_MCP_BRIDGE_WEB_URL` to the approval site's HTTP(S) origin, for example `http://localhost:5173`. The standalone CLI also accepts `--web-url`. The login and logout tools read this local configuration.
 - The bridge derives one origin from the configured URL for pairing, approval, and logout, so paths and trailing slashes do not change it.
 - URLs with embedded credentials or schemes other than HTTP(S) are rejected.
@@ -59,6 +59,8 @@ npx -y @sugarcasino/mcp@beta clean
 - `clean` removes only the paired-wallet credentials. Session wallets keep their metadata and their signing keys in the OS keychain.
 
 ## Local session wallet
+
+A session wallet holds its own funds. To bet from the paired wallet instead, within limits it approves, use a [play session](play-sessions.md).
 
 ### Setup
 

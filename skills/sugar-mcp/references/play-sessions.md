@@ -1,0 +1,77 @@
+# MCP play sessions
+
+A play session lets the server place standard game bets for the paired wallet without a funded local wallet. The paired wallet approves one opening: a stake limit per coin, an expiry and some SUI for gas. After that, a local play session key signs each bet without browser approval. Stakes come from the paired wallet's address balance and payouts return to it.
+
+Every tool here needs a paired wallet (`sugar_login`) on the target network.
+
+## Tools
+
+| Tool | Signer | Effect |
+| --- | --- | --- |
+| `open_play_session` | Paired wallet | Opens the session |
+| `get_play_session` | None | Reads this device's session, and the wallet's others in `otherSessions` |
+| `pause_play_session` | Paired wallet | Stops the key until a resume |
+| `resume_play_session` | Paired wallet | Gives the same key its paused allowances back, with the same limits and expiry |
+| `close_play_session` | Paired wallet | Deletes the session for good. `openingDigest` closes one of `otherSessions` |
+| `end_play_session` | Play session key | Pauses without browser approval and returns the key's remaining SUI to the paired wallet |
+
+- The paired-wallet tools take `mode`: `build` (default), `dry-run` or `execute`. There is no `read-only` mode.
+- `end_play_session` accepts only `network` and submits immediately.
+
+## Availability
+
+- Play sessions have default ids on testnet only. `open_play_session` rejects `config`, so no session can be opened on mainnet for now.
+- The hosted approval site does not support these transactions, so `execute` of the paired-wallet tools fails there. Configure a compatible approval site, or use `build` and have the paired wallet sign the bytes.
+
+## Open
+
+| Input | Default | Rules |
+| --- | --- | --- |
+| `coins` | Required | `{ coinType, stakeLimit }` per coin, each coin once. `stakeLimit` is a currency amount above 0. `coinType` defaults to SUI. |
+| `durationHours` | 720 (30 days) | At most 2160 (90 days). |
+| `gasFloat` | `0.1` | SUI for the key's gas, at most 1. |
+| `partner` | None | Recorded for every bet of the session. Bets cannot add it later. |
+
+- Ask the user for the stake limit and duration, and repeat them from `summary.playSession` before approval: after it, bets need no approval.
+- `config` and `providerUrl` are rejected in every mode.
+- Sign a built opening within an hour, or build a new one. The server may drop its key after that.
+- The wallet has one session on this device. While it is open or paused, opening another fails: resume or close it.
+- The opening moves the wallet's coin objects of each session coin into its address balance, and deletes its expired sessions. Sessions of other devices stay.
+
+## Bet
+
+Standard game tools accept `executionWallet: "play-session"`:
+
+```json
+{
+	"network": "testnet",
+	"mode": "execute",
+	"executionWallet": "play-session",
+	"stake": "1",
+	"side": "heads"
+}
+```
+
+- `execute` signs and submits at once and requires `network`. `build` and `dry-run` also build the bet for the session key.
+- `owner` is optional. If supplied, it must be the paired wallet.
+- `gasBudget` is refused. `partner` and `useGasCoin` are ignored.
+- Each `metadata` value fits in 64 encoded bytes, and the on-chain registry must allow its key.
+- The stake limit counts what is drawn from the wallet. The part of a stake paid by free bets (`cashStake` below `stake`) is outside it.
+- PvP Coinflip and SweetHouse tools do not accept `"play-session"`.
+
+## Status
+
+| `playSession.status` | Next step |
+| --- | --- |
+| `open` | At least one coin can still be staked. Check each entry of `allowances` for the coin. |
+| `paused` | `resume_play_session` |
+| `limit-reached` or `expired` | `open_play_session`, which replaces it. `expired` starts one minute before the expiry. |
+| `closed` | No session with a key on this device. `open_play_session` |
+
+## Stop
+
+1. To stop for now, call `pause_play_session`, or `end_play_session` when no browser approval is possible. `end_play_session` also returns the gas, so after a resume the wallet must send SUI to `sessionAddress` before the key can bet.
+2. To stop for good, call `close_play_session`, have the wallet sign it, then call `end_play_session` to return the gas left on the key.
+
+- If the key is lost, or may be compromised, use `close_play_session`, not `end_play_session`. For a lost key, pass the `openingDigest` from `otherSessions`.
+- `resume_play_session` is refused once the session expired or used its limits, or when another key may sign for the session address. Close it and open a new one.

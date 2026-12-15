@@ -7,12 +7,12 @@
 | `read-only` | The user needs a resolved plan without transaction bytes. |
 | `build` | The user needs unsigned base64 bytes for a wallet or app to sign. |
 | `dry-run` | The user needs raw and summarized Sui simulation data for the unsigned transaction. |
-| `execute` | The user explicitly wants MCP to execute through paired browser-wallet approval or a local session wallet. |
+| `execute` | The user explicitly wants MCP to execute through paired browser-wallet approval, a local session wallet or a play session. |
 
 - The default mode is `build`. Pass `mode: "read-only"` explicitly for a plan.
 - A `read-only` plan shows the target and required inputs and may omit transaction-required fields. `build` and `dry-run` need them.
 - Only `execute` can lead to signing or submission through MCP.
-- Only game and SweetHouse tools support `executionWallet: "session"`.
+- Only game and SweetHouse tools support `executionWallet: "session"`, and only standard game tools support `"play-session"`.
 - NFT mint and referral claims require `owner` and use paired browser-wallet approval in `execute` mode.
 - App-capable clients may render the bundled Sugar Transaction Inspector UI. It only inspects results; signing and execution go through the wallet paths in [wallets.md](wallets.md).
 - All tool responses should include text `content` and `structuredContent`.
@@ -42,7 +42,7 @@
 - Game, referral, and core packages default to `@suigar/*` MVR names (independent of the npm `@sugarcasino/*` scope) and accept overrides through `packageIds`, such as `config.packageIds.keno`.
 - The `nftV1` package is configured per network.
 - Put a custom price-info object id beside its coin: `coins.sui.priceInfoObjectId` or `coins.usdc.priceInfoObjectId`.
-- Put singleton ids such as `sweetHouse` and `nftV1Factory` in `objectIds`.
+- Put singleton ids such as `sweetHouse`, `nftV1Factory` and `playSessionRegistry` in `objectIds`.
 - `config.coins.sui` and `config.coins.usdc` both accept partial `coinType`, `decimals`, and `priceInfoObjectId` overrides.
 - `decimals` is an integer from 0 through 255.
 - Programmatic inputs drop nested `undefined` fields before SDK validation and preserve concrete values such as `decimals: 0`. JSON callers should omit absent fields.
@@ -66,16 +66,18 @@ These throw `TypeError`; correct the affected override or partner before retryin
 - `amount`, `stake`, and `cashStake` are currency amounts such as `1` or `1.5`, not base units. `stake: 1` means one whole coin; the SDK takes base units (`1_000_000_000n` for one SUI).
 - Use plain decimal strings for exact values (`"1.5"`).
 - For a nine-decimal coin, numeric `1e-9` and the string `"0.000000001"` both mean one base unit.
-- `gasBudget` is in MIST.
+- `gasBudget` is in MIST. Play session bets refuse it.
 
 ### Execution and other inputs
 
-- `executionWallet`, on game and SweetHouse tools in `execute` mode: `"connected"` (browser approval) or `"session"` (local session wallet signs and submits).
+- `executionWallet`, on game and SweetHouse tools in `execute` mode: `"connected"` (browser approval) or `"session"` (local session wallet signs and submits). Standard game tools also accept `"play-session"` in `build`, `dry-run` and `execute`: see [play-sessions.md](play-sessions.md).
 - `sessionWalletId` selects a named local session wallet where supported. Defaults to the first wallet.
 - `metadata`, where accepted, takes JSON-compatible strings, numbers, or booleans. Send large integers as strings.
 - `useGasCoin` overrides Mysten's default coin intent on tools that source native SUI coins: native SUI bets, NFT V1 mint, and SweetHouse deposit. PvP Coinflip cancel and SweetHouse redeem and claim do not accept it.
 
 ## Standard game tools
+
+`owner` is not required with `executionWallet: "play-session"`, which always bets for the paired wallet.
 
 | Tool | Required | Optional |
 | --- | --- | --- |

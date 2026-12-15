@@ -97,6 +97,38 @@
 				"Passes owner, coinType, and a base-unit stake",
 				"Does not hand-write a Move target or select coin objects"
 			]
+		},
+		{
+			"id": "standard-play-session-open-and-bet",
+			"prompt": "Players complain about approving every Sugar coinflip in their wallet. On testnet, let them approve once, then play up to 10 SUI in total over the next 24 hours without prompts. Show the code.",
+			"expected_output": "Creates a session key stored before signing, opens a play session with client.sugar.tx.playSession.open signed once by the player's wallet, with stakeLimit 10_000_000_000n, an expiresAtMs 24 hours ahead and a gasFloat, finds it with getPlaySession, and places bets with createGameBet({ ..., session }) signed by the session key.",
+			"sources": [
+				"https://github.com/SugarCasino/agent-skills/tree/main/skills/create-standard-games"
+			],
+			"assertions": [
+				"Opens the session with client.sugar.tx.playSession.open signed by the owner's wallet",
+				"Sets stakeLimit to 10 SUI in base units and expiresAtMs 24 hours ahead",
+				"Sends SUI for gas to the session key with gasFloat",
+				"Reads termsId and allowances with client.sugar.getPlaySession({ owner, session })",
+				"Bets with client.sugar.tx.createGameBet and a session option holding address, termsId and allowances",
+				"Keeps owner as the player and signs the bet with the session key",
+				"Does not transfer the player's stake to a wallet held by the app"
+			]
+		},
+		{
+			"id": "standard-play-session-close",
+			"prompt": "My app uses Sugar play sessions. A player clicks Close session. How do I stop the session for good and return the SUI left on the session key?",
+			"expected_output": "Has the owner's wallet sign playSession.revoke with the session's allowances, then has the session key sign playSession.end with allowances: [] and refund: { owner }, and deletes the key only after the refund succeeded and getPlaySession returns null.",
+			"sources": [
+				"https://github.com/SugarCasino/agent-skills/tree/main/skills/create-standard-games"
+			],
+			"assertions": [
+				"Uses client.sugar.tx.playSession.revoke signed by the owner's wallet",
+				"Uses client.sugar.tx.playSession.end with refund: { owner } signed by the session key",
+				"Passes an empty allowances list to end after the revocation, or ends before revoking",
+				"States that revoke alone does not return the SUI on the session key",
+				"Keeps the session key until the refund succeeded"
+			]
 		}
 	]
 }
