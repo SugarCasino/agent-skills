@@ -75,7 +75,7 @@ jobs:
           fi
           # The SDK reads the file on each token exchange; GitHub tokens are short-lived, so keep a fresh one there.
           fetch_identity_token() {
-            curl -sSf -G -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            curl -sSf -G -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
               --data-urlencode "audience=https://api.anthropic.com" "$ACTIONS_ID_TOKEN_REQUEST_URL" |
               jq -er .value > "$ANTHROPIC_IDENTITY_TOKEN_FILE.tmp"
             mv "$ANTHROPIC_IDENTITY_TOKEN_FILE.tmp" "$ANTHROPIC_IDENTITY_TOKEN_FILE"
