@@ -104,28 +104,25 @@ Call `useDuelScript({ script, baseExpression: { left: 'happy', right: 'happy' },
 - Unmounting the component cancels a running duel, including one started with `restart()` in manual mode.
 - An inline `script` object whose steps are unchanged does not restart the duel on re-render.
 - Changing the steps, `script.name`, the base expressions, health values or `idlePreset` restarts automatic playback.
-- `state.left` and `state.right` are the source of each fighter's health, maximum health, expression and animation. Pass them to the battle sprite with the matching attributes, and use the same health state for the health bar; do not keep a second counter.
+- `state.left` and `state.right` are the source of each fighter's health, maximum health, expression and animation. Pass them to the battle sprite with the matching attributes, and use the same health state in its `healthBar`; do not keep a second counter.
 
 ### `SuiFrenBattleSprite` component
 
-Owns its embedded renderer, facing transform and optional health bar. Use it, without `health` and `maxHealth`, for any fighter that needs facing, so you never re-create its mirror transform.
+Owns its embedded renderer, facing transform and optional health bar. Use it, without `healthBar`, for any fighter that needs facing, so you never re-create its mirror transform.
 
 Props:
 
 - `attributes`
 - `animation`
-- `health`
-- `maxHealth`
-- `label`
 - `facing`
 - `size`
 - `shadow` (default `true`)
-- `healthBarProps`
+- `healthBar` (`MinecraftHealthBarProps`: `health`, `maxHealth`, `label`, `hearts`, `size`, `showNumbers`, `style`)
 - `imageStyle`
 - `hitFlashTrigger`
 - `style`
 
-- `health` and `maxHealth` go together. Omit both to render no health bar; `label` and `healthBarProps` apply only with one.
+- Omit `healthBar` to render no health bar. Pass `healthBar={{ health: state.left.health, maxHealth: state.left.maxHealth, label }}` for a fighter.
 - A `maxHealth` below 0 counts as 0, and a bar with no health left shows empty hearts.
 - It has no accessory or gesture props.
 - Change `hitFlashTrigger` for each hit to flash without remounting the animated fighter.
