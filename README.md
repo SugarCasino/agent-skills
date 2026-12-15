@@ -241,7 +241,7 @@ pnpm install
 
 GitHub Actions is restricted to the exact action revisions used by the workflows. When updating an action pin, update the repository action allowlist as well.
 
-Pull requests run validation, lint, and tests without Anthropic credentials. Anthropic evaluations run manually or on a schedule from `main` (Monday, Wednesday and Friday at 06:00 UTC). They authenticate with Anthropic identity federation: the `eval` environment holds the federation rule and organization IDs as variables, and the job exchanges its GitHub OIDC token for short-lived Anthropic credentials, so no API key is stored. Results are attached to the workflow run.
+Pull requests run validation, lint, and tests without Anthropic credentials. Anthropic evaluations run manually or on a schedule from `main` (Monday and Thursday at 06:00 UTC). They authenticate with Anthropic identity federation: the `eval` environment holds the federation rule and organization IDs as variables, and the job exchanges its GitHub OIDC token for short-lived Anthropic credentials, so no API key is stored. Results are attached to the workflow run.
 
 To run skill evals locally with an Anthropic API key or an `ant auth login` profile:
 
