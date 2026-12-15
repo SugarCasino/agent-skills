@@ -1,6 +1,6 @@
 {
 	"skill_name": "passkey-wallet",
-	"source_constraint": "Expected outputs are grounded in the public @sugarcasino/passkey-wallet surface: passkeyWalletInitializer, registerPasskeyWallet, createPasskeyWallet, isPasskeyWallet, the PasskeyWallet type and its error classes.",
+	"source_constraint": "Expected outputs are grounded in the public @sugarcasino/passkey-wallet surface: passkeyWalletInitializer, registerPasskeyWallet, createPasskeyWallet, isPasskeyWallet, the onConnect and rememberOnDisconnect options, the PasskeyWallet type and its error classes.",
 	"evals": [
 		{
 			"id": "passkey-wallet-setup",
@@ -18,13 +18,14 @@
 		{
 			"id": "passkey-wallet-prompts-and-find-address",
 			"prompt": "With @sugarcasino/passkey-wallet, my users get a passkey prompt at every transaction, and two more when they reconnect after a disconnect. How many prompts should they see, can I keep them signed in for 30 days without prompts, and how do I cut the reconnection to one?",
-			"expected_output": "Explains that every signature asks for the passkey and no session option exists, that a reload reconnects without a prompt, and that opening an existing passkey takes two prompts because one signature leaves several candidate addresses. Passes findAddress to passkeyWalletInitializer or registerPasskeyWallet to bring it to one, recognizing the address by something only its owner can do and returning null when it is unknown.",
+			"expected_output": "Explains that every signature asks for the passkey and no session option exists, that a reload reconnects without a prompt, and that opening an existing passkey takes two prompts because one signature leaves several candidate addresses. Passes onConnect to passkeyWalletInitializer or registerPasskeyWallet to bring it to one, signing with sign() and recognizing the address by something only its owner has, returning null when it is unknown, and sets rememberOnDisconnect so reconnecting after a disconnect needs no prompt.",
 			"sources": ["https://github.com/SugarCasino/agent-skills/tree/main/skills/passkey-wallet"],
 			"assertions": [
 				"States that every signature asks for the passkey and that no option removes these prompts",
 				"Does not set sessionDurationMs or invent a session option",
-				"Passes findAddress to passkeyWalletInitializer or registerPasskeyWallet",
-				"States that the wallet asks a second time when findAddress returns null",
+				"Passes onConnect to passkeyWalletInitializer or registerPasskeyWallet",
+				"States that the wallet asks a second time when onConnect returns null",
+				"Mentions rememberOnDisconnect for reconnecting without a prompt",
 				"Recognizes the address by something only its owner can do, such as a sent transaction, and not by its balance"
 			]
 		},

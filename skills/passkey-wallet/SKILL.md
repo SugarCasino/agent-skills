@@ -55,20 +55,21 @@ export const dAppKit = createDAppKit({
 | `webauthn.rpName` | Required | Name shown in the passkey prompts. |
 | `webauthn.rpId` | Current hostname | Domain the passkeys are bound to. |
 | `webauthn.promptTimeoutMs` | 60 seconds | How long a passkey prompt waits before failing with `PasskeyCancelledError`. Browsers may clamp it. |
-| `findAddress` | None | Picks the user's address after one prompt. See [Open an existing passkey with one prompt](#open-an-existing-passkey-with-one-prompt). |
+| `onConnect` | None | Signs the app's message with the first prompt and picks the user's address. See [Open an existing passkey with one prompt](#open-an-existing-passkey-with-one-prompt). |
+| `rememberOnDisconnect` | `false` | Keeps the wallet on this browser after a disconnect, so the next connect needs no prompt. |
 | `wallet.name` | `Sign in with Passkey` | Name in wallet lists. dApp Kit reconnects a wallet by its name, so keep it stable. |
 | `wallet.icon` | A person with a key | Icon in wallet lists, as a data URL. |
 
 - The initializer registers the wallet with one dApp Kit client per network. Create dApp Kit once, outside React components.
 - Without dApp Kit, call `registerPasskeyWallet({ clients, webauthn })` once. It returns the wallet and `unregister()`, which removes the wallet and stops following other tabs.
-- App-wide options such as `findAddress` are flat, WebAuthn options go in `webauthn` and wallet-list appearance goes in `wallet`.
+- App-wide options such as `onConnect` are flat, WebAuthn options go in `webauthn` and wallet-list appearance goes in `wallet`.
 
 ## Create and connect
 
 | Action | Call | Passkey prompts |
 | --- | --- | --- |
 | New wallet | `await createPasskeyWallet(wallet, { label })` | 1 |
-| Existing passkey, on a new browser or after a disconnect | `dAppKit.connectWallet({ wallet })` | 2, the first in the passkey picker. 1 when `findAddress` recognizes the address |
+| Existing passkey, on a new browser or after a disconnect | `dAppKit.connectWallet({ wallet })` | 2, the first in the passkey picker. 1 when `onConnect` returns the address. 0 after a disconnect with `rememberOnDisconnect` |
 | Reload the page | dApp Kit auto-connect | 0 |
 | Sign | Any signing feature | 1 per signature |
 
@@ -89,28 +90,34 @@ async function useExistingPasskey() {
 }
 ```
 
+- `createPasskeyWallet()` returns the accounts and the new passkey's `credentialId`. Save it with the address on your server, so `onConnect` finds the address on another device.
 - `label` names the passkey in the password manager, such as the user's email. It defaults to `webauthn.rpName`.
 - The helpers accept a dApp Kit `UiWallet` or a Wallet Standard `Wallet`, such as the one `registerPasskeyWallet()` returns.
 - `standard:connect` never creates a passkey. With no connected wallet it opens the wallet of the passkey the user picks, on a new browser too.
-- A disconnect forgets the wallet on this browser, so offer both creating a wallet and using an existing passkey to a disconnected user.
+- A disconnect forgets the wallet on this browser unless `rememberOnDisconnect` is set, so offer both creating a wallet and using an existing passkey to a disconnected user.
 - Each creation makes a new passkey and a new address. Each passkey opens its own wallet.
 - Connections and disconnections follow across tabs.
 
 ### Open an existing passkey with one prompt
 
-A passkey signature does not carry the public key. One signature leaves a few candidate addresses, and a second one with the same passkey identifies the right one. Pass `findAddress` when the app can recognize the user's address among the candidates:
+A passkey signature does not carry the public key. One signature leaves a few candidate addresses, and a second one with the same passkey identifies the right one. Pass `onConnect` to make the first prompt count. `sign(message)` asks for the passkey once and signs `message` as a Sui personal message, such as your server's sign-in challenge:
 
 ```ts
 passkeyWalletInitializer({
 	webauthn: { rpName: 'My App', rpId: 'app.example.com' },
-	// Returns the candidate known to the app, such as one that sent a transaction, else null.
-	findAddress: async (candidates) => findKnownAddress(candidates),
+	onConnect: async (sign) => {
+		const challenge = await fetchSignInChallenge(); // fetch it before the click: Safari wants the prompt right after it
+		const { credentialId, candidates } = await sign(new TextEncoder().encode(challenge.message));
+		// The candidate the server knows for this passkey, or one that sent a transaction, else null.
+		return signIn(challenge, credentialId, candidates);
+	},
 });
 ```
 
-- `findKnownAddress` is the app's own lookup, for example in its user records or an indexer.
-- Recognize the address by something only its owner can do, such as a transaction it sent. Anyone can send coins to another candidate, so a balance proves nothing.
-- When it returns `null`, the wallet asks a second time. Let it return `null` instead of throwing when the lookup fails, because an error fails the connection.
+- `sign()` returns `credentialId`, the base64 ID of the picked passkey, and `candidates`: each address with the signature serialized for it. Every candidate's signature verifies, so the signature alone does not tell which address is the user's.
+- Recognize the address by something only its owner has: the address your server saved with `credentialId`, or a transaction it sent. Anyone can send coins to another candidate, so a balance proves nothing.
+- A wrong address opens a wallet nobody holds the key to, and funds sent there are lost. Return `null` when unsure: the wallet then asks a second time, which always finds the right address.
+- `sign()` works once per connect, because each call is a passkey prompt. Let `onConnect` return `null` instead of throwing when the lookup fails, because an error fails the connection.
 - It also applies to the dApp Kit connect modal.
 
 ## Sign and execute
@@ -174,4 +181,5 @@ try {
 - `rpId` is fixed and as narrow as the app allows.
 - `passkeyWalletInitializer()` is in dApp Kit's `walletInitializers`, or `registerPasskeyWallet()` runs once with a client for every network the app uses.
 - Both creating a wallet (`createPasskeyWallet()` then `dAppKit.connectWallet()`) and using an existing passkey (`dAppKit.connectWallet()`) are offered.
+- `onConnect`, if set, returns only an address the app is sure of, else `null`.
 - `PasskeyCancelledError` shows a retry, and other errors are reported or rethrown.
