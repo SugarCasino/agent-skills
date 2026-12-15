@@ -94,7 +94,7 @@ const outfit = buildRunnerAccessories({ color: '#ec7da6', number: 3, mirrorBib: 
 // Pass outfit as the image component's accessories array.
 ```
 
-- `color` is a six-digit hex value. `number` (the bib) is an integer from 1 to 99. Invalid values fall back to library defaults.
+- `color` is a six-digit hex value with a leading `#`, such as `'#ec7da6'`. `number` (the bib) is an integer from 1 to 99. Invalid values fall back to library defaults.
 - Set `mirrorBib` when the consumer mirrors the whole character.
 - The helper supports both species and preserves separate leg layers.
 

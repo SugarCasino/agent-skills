@@ -128,8 +128,8 @@ Summary review:
 | Tool | Required | Optional |
 | --- | --- | --- |
 | `build_nft_v1_mint_transaction` | `owner`, `specId` | `maxPrice`, `gasBudget`, `useGasCoin` |
-| `build_referral_commission_claim_transaction` | `owner` | `coinType` |
-| `build_referral_level_up_usd_rewards_claim_transaction` | `owner` | none |
+| `build_referral_commission_claim_transaction` | `owner` | `coinType`, `gasBudget` |
+| `build_referral_level_up_usd_rewards_claim_transaction` | `owner` | `gasBudget` |
 | `build_sweethouse_deposit_transaction` | `owner`, `amount` | `coinType`, `gasBudget`, `useGasCoin` |
 | `build_sweethouse_redeem_request_transaction` | `owner`, `amount` | `coinType`, `gasBudget` |
 | `build_sweethouse_claim_own_redeem_request_after_delay_transaction` | `owner`, `requestId` | `coinType`, `gasBudget` |

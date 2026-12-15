@@ -1,6 +1,6 @@
 ---
 name: suifrens-animation
-description: Use when adding Suifrens animation with @sugarcasino/suifrens-display-system, such as playback configuration, iterations, play state, triggers, custom part sequences, ground shadows, timing helpers, battle sprites, health bars, or useDuelScript attack and victory steps (static portraits, accessories and gestures belong to suifrens-display). Use this whenever a Suifren should move, react, fight, or replay an action.
+description: Use when adding Suifrens animation with @sugarcasino/suifrens-display-system, such as playback configuration, iterations, play state, triggers, custom part sequences, ground shadows, timing helpers, battle sprites, health bars, or useDuelScript attack, death and victory steps (static portraits, accessories and gestures belong to suifrens-display). Use this whenever a Suifren should move, react, fight, or replay an action.
 license: MIT
 metadata:
   author: sugar

@@ -57,7 +57,7 @@ npm install @sugarcasino/sdk@beta
 To migrate an app from an older `@mysten/sui` major:
 
 1. Run `npx @sugarcasino/codemod@beta --list` to see the available migrations.
-2. Preview one with `--dry --print` before applying it.
+2. Preview one with `npx @sugarcasino/codemod@beta <migration> ./src --dry --print`, then run it without `--dry`. Applying needs a clean Git working tree unless you pass `--allow-dirty`.
 
 ## Client setup
 
@@ -158,7 +158,7 @@ import { parseCoinType, toBigInt, toU8, toU16, toU32 } from '@sugarcasino/sdk/ut
 
 ### Utils exports
 
-Use these instead of local replacements: `parseCoinType`, `toBigInt`, `toU32`, `toU16`, `toU8`, `optionalOptions`, `DEFAULT_QUERY_LIMIT`, `DEFAULT_CACHE_TTL_MS`, `DEFAULT_GAS_BUDGET_MIST`, `RANGE_POINT_LIMIT`, `DEFAULT_RANGE_SCALE`, `DEFAULT_LIMBO_MULTIPLIER_SCALE`.
+Use these instead of local replacements: `parseCoinType`, `isMoveFloat`, `fromMoveFloat`, `isMoveI64`, `fromMoveI64`, `toBigInt`, `toU32`, `toU16`, `toU8`, `optionalOptions`, `DEFAULT_QUERY_LIMIT`, `DEFAULT_CACHE_TTL_MS`, `DEFAULT_GAS_BUDGET_MIST`, `RANGE_POINT_LIMIT`, `DEFAULT_RANGE_SCALE`, `DEFAULT_LIMBO_MULTIPLIER_SCALE`. The event parsers are in `event-parsing`.
 
 `toBigInt(value)`:
 

@@ -31,12 +31,13 @@ Every tool here needs a paired wallet (`sugar_login`) on the target network.
 | `durationHours` | 720 (30 days) | At most 2160 (90 days). |
 | `gasFloat` | `0.1` | SUI for the key's gas, at most 1. |
 | `partner` | None | Recorded for every bet of the session. Bets cannot add it later. |
+| `gasBudget` | None | Gas budget in MIST for the opening. |
 
 - Ask the user for the stake limit and duration, and repeat them from `summary.playSession` before approval: after it, bets need no approval.
 - `config` and `providerUrl` are rejected in every mode.
 - Sign a built opening within an hour, or build a new one. The server may drop its key after that.
 - The wallet has one session on this device. While it is open or paused, opening another fails: resume or close it.
-- The opening moves the wallet's coin objects of each session coin into its address balance, and deletes its expired sessions. Sessions of other devices stay.
+- The opening moves the wallet's coin objects of each session coin into its address balance, and deletes the wallet's expired sessions, from any device, and this device's used-up session. Live sessions of other devices stay.
 
 ## Bet
 
