@@ -15,15 +15,17 @@
  *   pnpm run eval -- --concurrency 5
  *   pnpm run eval -- --timeout 60000
  *   pnpm run eval -- --reps 2
+ *   pnpm run eval -- --out results-sonnet.json --model claude-sonnet-5-5
+ *   pnpm run eval -- --regrade scripts/eval-results.json --out regraded.json
  *
  * Environment:
  *   Anthropic credentials: ANTHROPIC_API_KEY, an `ant auth login` profile, or the
  *   identity federation variables set by CI (ANTHROPIC_FEDERATION_RULE_ID,
  *   ANTHROPIC_ORGANIZATION_ID, ANTHROPIC_IDENTITY_TOKEN_FILE)
  *   EVAL_MODEL          model for generating responses (default: claude-opus-5-5)
- *   JUDGE_MODEL         model for grading responses    (default: claude-haiku-5-5)
+ *   JUDGE_MODEL         model for grading responses    (default: claude-sonnet-5-5)
  */
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import Anthropic from '@anthropic-ai/sdk';
 import {
@@ -46,10 +48,12 @@ const judgeModelFlag = getFlag(args, 'judge-model');
 const concurrencyFlag = getFlag(args, 'concurrency');
 const timeoutFlag = getFlag(args, 'timeout');
 const repsFlag = getFlag(args, 'reps');
+const outFlag = getFlag(args, 'out');
+const regradeFlag = getFlag(args, 'regrade');
 const changedOnly = hasFlag(args, 'changed-only');
 
 const DEFAULT_EVAL_MODEL = 'claude-opus-5-5';
-const DEFAULT_JUDGE_MODEL = 'claude-haiku-5-5';
+const DEFAULT_JUDGE_MODEL = 'claude-sonnet-5-5';
 const EVAL_MODEL = evalModelFlag ?? process.env.EVAL_MODEL ?? DEFAULT_EVAL_MODEL;
 const JUDGE_MODEL = judgeModelFlag ?? process.env.JUDGE_MODEL ?? DEFAULT_JUDGE_MODEL;
 const MAX_TOKENS_RESPONSE = 5120;
@@ -57,6 +61,15 @@ const MAX_TOKENS_JUDGE = 2048;
 const CONCURRENCY = parseInt(concurrencyFlag ?? '3', 10);
 const EVAL_TIMEOUT = parseInt(timeoutFlag ?? '120000', 10);
 const REPS = parseInt(repsFlag ?? '1', 10);
+const OUT_PATH = outFlag ? resolve(outFlag) : join(ROOT, 'scripts', 'eval-results.json');
+// --regrade reuses the responses of an earlier results file and only calls the judge again.
+const STORED_RESPONSES = regradeFlag
+	? new Map(
+			JSON.parse(readFileSync(regradeFlag, 'utf-8'))
+				.filter((row) => typeof row.response === 'string')
+				.map((row) => [`${row.skill}/${row.eval_id}/${row.rep ?? 0}`, row]),
+		)
+	: null;
 const JUDGE_SCHEMA = {
 	type: 'object',
 	properties: {
@@ -144,6 +157,14 @@ Grade every expectation: give its 1-based index, its text, whether it passes, an
 	};
 }
 
+function storedResponse(skill, evalId, rep) {
+	const row = STORED_RESPONSES.get(`${skill}/${evalId}/${rep}`);
+	if (!row) {
+		throw new Error(`No stored response for ${skill}/${evalId} rep ${rep + 1} in ${regradeFlag}`);
+	}
+	return { text: row.response, model: row.model, usage: row.usage };
+}
+
 const evalSemaphore = new Semaphore(CONCURRENCY);
 
 async function runSkillEvals(evalFile) {
@@ -165,7 +186,9 @@ async function runSkillEvals(evalFile) {
 			try {
 				const work = async () => {
 					const expectations = getExpectations(ev);
-					const response = await generateResponse(skillContext, ev.prompt);
+					const response = STORED_RESPONSES
+						? storedResponse(skillDir, evalId, rep)
+						: await generateResponse(skillContext, ev.prompt);
 					const judge = await judgeResponse(
 						ev.prompt,
 						response.text,
@@ -255,7 +278,7 @@ async function main() {
 	}
 
 	console.log('\nEval runner configuration:');
-	console.log(`  Response model : ${EVAL_MODEL}`);
+	console.log(`  Response model : ${STORED_RESPONSES ? `stored in ${regradeFlag}` : EVAL_MODEL}`);
 	console.log(`  Judge model    : ${JUDGE_MODEL}`);
 	console.log(`  Concurrency    : ${CONCURRENCY} evals in parallel`);
 	console.log(`  Eval timeout   : ${EVAL_TIMEOUT}ms`);
@@ -293,9 +316,8 @@ async function main() {
 	}
 	console.log(`${'='.repeat(60)}\n`);
 
-	const outPath = join(ROOT, 'scripts', 'eval-results.json');
-	writeFileSync(outPath, JSON.stringify(allResults, null, 2));
-	console.log(`Full results written to ${outPath}`);
+	writeFileSync(OUT_PATH, JSON.stringify(allResults, null, 2));
+	console.log(`Full results written to ${OUT_PATH}`);
 
 	if (process.env.GITHUB_STEP_SUMMARY) {
 		const summary = [

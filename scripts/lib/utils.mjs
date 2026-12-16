@@ -160,6 +160,20 @@ export function getExpectations(ev) {
 	return expectations;
 }
 
+/** Reads the one-line `description:` from a SKILL.md frontmatter, without surrounding quotes. */
+export function readSkillDescription(skillFile) {
+	const line = readFileSync(skillFile, 'utf-8')
+		.split('\n')
+		.find((l) => l.startsWith('description:'));
+	if (!line) {
+		throw new Error(`${skillFile} has no description line`);
+	}
+	return line
+		.slice('description:'.length)
+		.trim()
+		.replace(/^(['"])(.*)\1$/, '$2');
+}
+
 /** Returns `skill/eval_id` keys whose graded reps did not all get the same status. */
 export function findUnstableEvals(results) {
 	const statuses = new Map();

@@ -10,6 +10,7 @@
 		"test": "node --test scripts/*.test.mjs",
 		"eval": "node scripts/run-evals.mjs",
 		"eval:changed": "node scripts/run-evals.mjs --changed-only",
+		"eval:trigger": "node scripts/run-trigger-evals.mjs",
 		"oxlint": "oxlint",
 		"oxlint:fix": "oxlint --fix",
 		"oxfmt": "oxfmt --check",
