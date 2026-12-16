@@ -255,6 +255,24 @@ Run evals for one skill:
 ANTHROPIC_API_KEY=... pnpm run eval -- --skill installation
 ```
 
+Run each eval twice to see which results change between runs. `scripts/eval-results.json` keeps every response with its grades and token usage:
+
+```bash
+ANTHROPIC_API_KEY=... pnpm run eval -- --reps 2
+```
+
+Responses are graded by `claude-sonnet-5-5` (`--judge-model` to change it). To grade stored responses again without generating new ones, for example to see how often the judge changes its mind:
+
+```bash
+ANTHROPIC_API_KEY=... pnpm run eval -- --regrade scripts/eval-results.json --reps 2 --out regraded.json
+```
+
+Check that an agent loads the right skill from the descriptions alone. Each eval prompt should load its own skill; `scripts/trigger-cases.json` adds prompts that name no product and prompts no skill covers:
+
+```bash
+ANTHROPIC_API_KEY=... pnpm run eval:trigger
+```
+
 Check linting and formatting with Oxlint and Oxfmt:
 
 ```bash

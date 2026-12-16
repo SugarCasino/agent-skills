@@ -1,0 +1,114 @@
+{
+	"also_accept": {
+		"standard-event-decoding": ["event-parsing"],
+		"installation-guard-raw-move-numerics": ["event-parsing"],
+		"suifrens-animation-static-gesture": ["suifrens-display"]
+	},
+	"cases": [
+		{
+			"id": "none-move-token",
+			"prompt": "How do I write a Move module that mints a fungible token on Sui?",
+			"expected": "none"
+		},
+		{
+			"id": "none-react-debounce",
+			"prompt": "Write a React hook that debounces an input value.",
+			"expected": "none"
+		},
+		{
+			"id": "none-zklogin",
+			"prompt": "Explain how zkLogin addresses are derived on Sui.",
+			"expected": "none"
+		},
+		{
+			"id": "none-sui-balance",
+			"prompt": "How do I read a user's SUI balance with the @mysten/sui gRPC client?",
+			"expected": "none"
+		},
+		{
+			"id": "none-github-mcp",
+			"prompt": "Configure the GitHub MCP server in Claude Code.",
+			"expected": "none"
+		},
+		{
+			"id": "none-vercel",
+			"prompt": "Deploy my static site to Vercel with a custom domain.",
+			"expected": "none"
+		},
+		{
+			"id": "none-csv",
+			"prompt": "Write a Python script that sums the amounts in a CSV of transactions.",
+			"expected": "none"
+		},
+		{
+			"id": "none-uniswap",
+			"prompt": "How do Uniswap v3 liquidity positions work?",
+			"expected": "none"
+		},
+		{
+			"id": "none-sui-nft-kiosk",
+			"prompt": "List an NFT for sale in a Sui Kiosk with a royalty policy.",
+			"expected": "none"
+		},
+		{
+			"id": "none-dark-mode",
+			"prompt": "Add a dark mode toggle to my Tailwind app.",
+			"expected": "none"
+		},
+		{
+			"id": "unnamed-coinflip",
+			"prompt": "My casino frontend needs to let players flip a coin on-chain with SUI and show whether they won.",
+			"expected": "create-standard-games"
+		},
+		{
+			"id": "unnamed-pvp",
+			"prompt": "Players should be able to challenge each other head-to-head on a coin flip, both putting in the same stake.",
+			"expected": "create-pvp-games"
+		},
+		{
+			"id": "unnamed-affiliates",
+			"prompt": "Give my affiliates credit for the players they bring to Sugar and let them withdraw what they earned.",
+			"expected": "referrals"
+		},
+		{
+			"id": "unnamed-passkey",
+			"prompt": "Let users of my Sui dApp sign in with Face ID instead of installing a wallet extension.",
+			"expected": "passkey-wallet"
+		},
+		{
+			"id": "unnamed-character-outfits",
+			"prompt": "Show the Sugar capybara characters with their hats and outfits on my React profile page.",
+			"expected": "suifrens-display"
+		},
+		{
+			"id": "unnamed-duel-animation",
+			"prompt": "During a duel, make the Sugar character attack, take a hit and celebrate when it wins.",
+			"expected": "suifrens-animation"
+		},
+		{
+			"id": "unnamed-house-pool",
+			"prompt": "Let users put SUI into the Sugar house bankroll and take their share back later.",
+			"expected": "sweethouse"
+		},
+		{
+			"id": "unnamed-bet-event",
+			"prompt": "My indexer receives Sugar bet result events; turn them into readable outcomes for each game.",
+			"expected": "event-parsing"
+		},
+		{
+			"id": "unnamed-collectibles",
+			"prompt": "Show which Sugar collectibles a wallet owns and add a button to mint a new one.",
+			"expected": "sugar-nft"
+		},
+		{
+			"id": "unnamed-agent-tools",
+			"prompt": "I want my coding agent to check Sugar game limits and prepare bets for me from the chat.",
+			"expected": "sugar-mcp"
+		},
+		{
+			"id": "unnamed-setup",
+			"prompt": "Start a new TypeScript app that talks to Sugar on Sui testnet; set up the client.",
+			"expected": "installation"
+		}
+	]
+}
