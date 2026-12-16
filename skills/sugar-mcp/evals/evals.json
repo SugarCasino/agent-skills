@@ -141,7 +141,7 @@
 			"assertions": [
 				"Uses or names get_referral_commission",
 				"Uses or names build_referral_commission_claim_transaction",
-				"Uses the configured SUI coin type for both tools, by default or by passing it",
+				"Passes no coin type other than SUI to either tool; omitting coinType counts, because both tools default to the configured SUI coin",
 				"Passes owner: 'wallet.sui' or explains a SuiNS owner is accepted",
 				"Explains build returns unsigned transaction bytes",
 				"States build mode does not sign or submit the transaction"
