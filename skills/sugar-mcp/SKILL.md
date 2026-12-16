@@ -161,10 +161,10 @@ Referral reads:
 
 - Keep MCP read-only with respect to user assets unless the user explicitly asks for `execute` mode, session-wallet setup or funding, or a play session.
 - Paired-wallet `execute` opens browser approval.
-- Session-wallet `execute` signs and submits directly with the local session wallet key stored in the OS keychain, without a browser approval. Use it only for a dedicated low-funded wallet the user intentionally set up.
+- Session-wallet `execute` signs and submits directly with the local session wallet key stored in the OS keychain, without a browser approval. Use it only for a dedicated low-funded wallet the user intentionally set up. Before signing, MCP checks the final transaction's sender, gas owner and action against the request, so tell the user what is verified when they rely on a session wallet.
 - Play-session `execute` also signs and submits without a browser approval, within the stake limit and expiry the paired wallet approved. It works for standard games only. Confirm the stake with the user as for any bet.
 - Pass `network` explicitly whenever the target network matters. Session-wallet and play-session execution require it.
-- `execute` mode, with any wallet, rejects `config` and `providerUrl` and uses the trusted Sugar configuration and provider. Use `build` or `dry-run` to inspect a custom configuration.
+- `execute` mode, with any wallet, rejects `config` and `providerUrl` and uses the trusted Sugar configuration and provider. Use `build` or `dry-run` to inspect a custom configuration. When the user asks to execute with their own provider or configuration, explain this and ask whether to execute on the trusted provider or stay in `build` or `dry-run`: they chose that endpoint, so replacing it is their decision.
 - Pass partner attribution as top-level `partner` (forwarded through `sugar({ partner })`) on standard game tools, PvP Coinflip create or join, and `open_play_session`, never as `metadata.partner` or `metadata.referrer`. Other tools reject `partner`.
 - Pass only a tool's documented inputs. An extra key, such as `partner` on a read or `config` on `sugar_login`, fails validation as an unrecognized key; remove it and retry.
 - Route each flow to its own builders. PvP Coinflip never goes through `build_coinflip_transaction`. SweetHouse deposits or redeems never go through game, referral, or NFT builders.
@@ -181,3 +181,4 @@ Referral reads:
 - Partner attribution, if any, is a top-level `partner`.
 - `read_game_metadata` ran before any live game input or non-default `betCount`.
 - Each call uses only that tool's documented inputs.
+- Every example of tool inputs names the tool it goes to, such as `build_coinflip_transaction`, because the inputs alone do not say which tool to call.

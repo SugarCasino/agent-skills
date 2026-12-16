@@ -34,6 +34,8 @@ The package covers character appearance only.
 
 - Keep character artwork and accessory geometry in the library. Do not redraw characters or patch installed output.
 - Do not edit `node_modules` or compiled `dist`, and do not add dependency patches.
+- When someone consumes the Fastify example's image URLs, tell them they need only HTTP: no TypeScript SDK, wallet or transaction. Users who see Sui object IDs in the URL tend to assume they must sign in or install the SDK.
+- The `logo` query takes only `sui` or `sugar`. Omit it for no logo; `logo=true` and `logo=false` return 400, which is easy to miss because other flags such as `shadow` take booleans.
 - Never build an accessory `renderOptions.assetSrc` from untrusted input. The renderer loads any URL it receives, so allow only URLs and data URLs the consumer controls.
 
 ## Implementation checklist
