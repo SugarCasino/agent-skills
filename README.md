@@ -255,6 +255,12 @@ Run evals for one skill:
 ANTHROPIC_API_KEY=... pnpm run eval -- --skill installation
 ```
 
+Run each eval twice to see which results change between runs. `scripts/eval-results.json` keeps every response with its grades and token usage:
+
+```bash
+ANTHROPIC_API_KEY=... pnpm run eval -- --reps 2
+```
+
 Check linting and formatting with Oxlint and Oxfmt:
 
 ```bash

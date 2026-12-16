@@ -14,6 +14,7 @@
  *   pnpm run eval -- --judge-model claude-haiku-5-5
  *   pnpm run eval -- --concurrency 5
  *   pnpm run eval -- --timeout 60000
+ *   pnpm run eval -- --reps 2
  *
  * Environment:
  *   Anthropic credentials: ANTHROPIC_API_KEY, an `ant auth login` profile, or the
@@ -27,6 +28,7 @@ import { basename, dirname, join, resolve } from 'node:path';
 import Anthropic from '@anthropic-ai/sdk';
 import {
 	discoverEvalFiles,
+	findUnstableEvals,
 	getExpectations,
 	getFlag,
 	hasFlag,
@@ -43,6 +45,7 @@ const evalModelFlag = getFlag(args, 'model');
 const judgeModelFlag = getFlag(args, 'judge-model');
 const concurrencyFlag = getFlag(args, 'concurrency');
 const timeoutFlag = getFlag(args, 'timeout');
+const repsFlag = getFlag(args, 'reps');
 const changedOnly = hasFlag(args, 'changed-only');
 
 const DEFAULT_EVAL_MODEL = 'claude-opus-5-5';
@@ -53,6 +56,7 @@ const MAX_TOKENS_RESPONSE = 5120;
 const MAX_TOKENS_JUDGE = 2048;
 const CONCURRENCY = parseInt(concurrencyFlag ?? '3', 10);
 const EVAL_TIMEOUT = parseInt(timeoutFlag ?? '120000', 10);
+const REPS = parseInt(repsFlag ?? '1', 10);
 const JUDGE_SCHEMA = {
 	type: 'object',
 	properties: {
@@ -98,7 +102,7 @@ ${skillContext}`,
 		messages: [{ role: 'user', content: prompt }],
 	});
 
-	return contentText(response);
+	return { text: contentText(response), model: response.model, usage: response.usage };
 }
 
 async function judgeResponse(prompt, response, expectations, expectedOutput) {
@@ -106,7 +110,7 @@ async function judgeResponse(prompt, response, expectations, expectedOutput) {
 
 Given a user prompt, a model response, an expected output description, and a list of specific expectations, determine whether the response satisfies each expectation.
 
-Be strict: the expectation must be clearly and explicitly satisfied in the response, not merely implied or partially addressed.
+Grade the substance, not the wording: an expectation passes when the response clearly meets it, in any phrasing, including through the code it shows. It fails when the response contradicts it, leaves it out, or meets it only partly. Do not reward length.
 
 <user_prompt>
 ${prompt}
@@ -133,7 +137,11 @@ Grade every expectation: give its 1-based index, its text, whether it passes, an
 		messages: [{ role: 'user', content: judgePrompt }],
 	});
 
-	return JSON.parse(contentText(result)).grades;
+	return {
+		grades: JSON.parse(contentText(result)).grades,
+		model: result.model,
+		usage: result.usage,
+	};
 }
 
 const evalSemaphore = new Semaphore(CONCURRENCY);
@@ -143,25 +151,32 @@ async function runSkillEvals(evalFile) {
 	const evals = parseEvals(evalFile);
 	const skillContext = loadSkillContext(evalFile);
 
-	const results = await Promise.all(
-		evals.map(async (ev, i) => {
-			const evalId = ev.id ?? `${skillDir}-${i + 1}`;
+	const runs = evals.flatMap((ev, i) =>
+		Array.from({ length: REPS }, (_, rep) => ({
+			ev,
+			evalId: ev.id ?? `${skillDir}-${i + 1}`,
+			rep,
+		})),
+	);
 
+	const results = await Promise.all(
+		runs.map(async ({ ev, evalId, rep }) => {
 			await evalSemaphore.acquire();
 			try {
 				const work = async () => {
 					const expectations = getExpectations(ev);
 					const response = await generateResponse(skillContext, ev.prompt);
-					const grades = await judgeResponse(
+					const judge = await judgeResponse(
 						ev.prompt,
-						response,
+						response.text,
 						expectations,
 						ev.expected_output ?? '',
 					);
-					return { response, grades };
+					return { response, judge };
 				};
 
-				const { response, grades } = await withTimeout(work(), EVAL_TIMEOUT, evalId);
+				const { response, judge } = await withTimeout(work(), EVAL_TIMEOUT, evalId);
+				const { grades } = judge;
 				const passed = grades.filter((g) => g.pass).length;
 				const failed = grades.filter((g) => !g.pass).length;
 				const status = failed === 0 ? 'PASS' : 'FAIL';
@@ -170,11 +185,16 @@ async function runSkillEvals(evalFile) {
 					result: {
 						skill: skillDir,
 						eval_id: evalId,
+						rep,
 						status,
 						passed,
 						total: grades.length,
 						grades,
-						response_excerpt: response.slice(0, 200),
+						response: response.text,
+						model: response.model,
+						usage: response.usage,
+						judge_model: judge.model,
+						judge_usage: judge.usage,
 					},
 					passed,
 					failed,
@@ -184,6 +204,7 @@ async function runSkillEvals(evalFile) {
 					result: {
 						skill: skillDir,
 						eval_id: evalId,
+						rep,
 						status: 'ERROR',
 						error: err.message.slice(0, 200),
 					},
@@ -198,11 +219,12 @@ async function runSkillEvals(evalFile) {
 
 	console.log(`\n-- ${skillDir} (${evals.length} evals) --`);
 	for (const { result } of results) {
+		const label = REPS > 1 ? `${result.eval_id} [rep ${result.rep + 1}]` : result.eval_id;
 		if (result.status === 'ERROR') {
-			console.log(`  ${result.eval_id} ... ERROR: ${result.error}`);
+			console.log(`  ${label} ... ERROR: ${result.error}`);
 		} else {
 			console.log(
-				`  ${result.eval_id} ... ${result.status} (${result.passed}/${result.total} expectations)`,
+				`  ${label} ... ${result.status} (${result.passed}/${result.total} expectations)`,
 			);
 			if (result.status === 'FAIL') {
 				for (const g of result.grades.filter((grade) => !grade.pass)) {
@@ -217,6 +239,11 @@ async function runSkillEvals(evalFile) {
 }
 
 async function main() {
+	if (!(REPS >= 1)) {
+		console.error(`--reps must be a positive integer, got ${repsFlag}`);
+		process.exit(1);
+	}
+
 	const evalFiles = discoverEvalFiles('evals.json', {
 		skillFilter: skillFlag,
 		changedOnly,
@@ -232,6 +259,7 @@ async function main() {
 	console.log(`  Judge model    : ${JUDGE_MODEL}`);
 	console.log(`  Concurrency    : ${CONCURRENCY} evals in parallel`);
 	console.log(`  Eval timeout   : ${EVAL_TIMEOUT}ms`);
+	console.log(`  Reps per eval  : ${REPS}`);
 	console.log(`  Eval files     : ${evalFiles.length}\n`);
 
 	const allSkillResults = await Promise.all(evalFiles.map(runSkillEvals));
@@ -257,8 +285,12 @@ async function main() {
 
 	console.log(`\n${'='.repeat(60)}`);
 	console.log(
-		`RESULTS: ${totalEvals} evals, ${totalPass} expectations passed, ${totalFail} failed, ${totalError} errors`,
+		`RESULTS: ${totalEvals} eval runs, ${totalPass} expectations passed, ${totalFail} failed, ${totalError} errors`,
 	);
+	const unstable = findUnstableEvals(allResults);
+	if (unstable.length > 0) {
+		console.log(`Unstable across reps (${unstable.length}): ${unstable.join(', ')}`);
+	}
 	console.log(`${'='.repeat(60)}\n`);
 
 	const outPath = join(ROOT, 'scripts', 'eval-results.json');
@@ -268,14 +300,15 @@ async function main() {
 	if (process.env.GITHUB_STEP_SUMMARY) {
 		const summary = [
 			'## Skill Eval Results\n',
-			'| Skill | Eval | Status | Passed | Total |',
-			'|-------|------|--------|--------|-------|',
+			'| Skill | Eval | Rep | Status | Passed | Total |',
+			'|-------|------|-----|--------|--------|-------|',
 			...allResults.map(
 				(r) =>
-					`| ${r.skill} | ${r.eval_id} | ${r.status} | ${r.passed ?? '-'} | ${r.total ?? '-'} |`,
+					`| ${r.skill} | ${r.eval_id} | ${r.rep + 1} | ${r.status} | ${r.passed ?? '-'} | ${r.total ?? '-'} |`,
 			),
 			'',
-			`**Total: ${totalPass} passed, ${totalFail} failed, ${totalError} errors across ${totalEvals} evals**`,
+			`**Total: ${totalPass} passed, ${totalFail} failed, ${totalError} errors across ${totalEvals} eval runs**`,
+			...(unstable.length > 0 ? ['', `Unstable across reps: ${unstable.join(', ')}`] : []),
 		].join('\n');
 
 		writeFileSync(process.env.GITHUB_STEP_SUMMARY, summary, { flag: 'a' });

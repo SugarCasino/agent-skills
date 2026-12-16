@@ -160,6 +160,25 @@ export function getExpectations(ev) {
 	return expectations;
 }
 
+/** Returns `skill/eval_id` keys whose graded reps did not all get the same status. */
+export function findUnstableEvals(results) {
+	const statuses = new Map();
+	for (const result of results) {
+		if (result.status === 'ERROR') {
+			continue;
+		}
+		const key = `${result.skill}/${result.eval_id}`;
+		if (!statuses.has(key)) {
+			statuses.set(key, new Set());
+		}
+		statuses.get(key).add(result.status);
+	}
+	return [...statuses]
+		.filter(([, seen]) => seen.size > 1)
+		.map(([key]) => key)
+		.sort();
+}
+
 export function writeGitHubSummary(content) {
 	if (process.env.GITHUB_STEP_SUMMARY) {
 		writeFileSync(process.env.GITHUB_STEP_SUMMARY, content, { flag: 'a' });

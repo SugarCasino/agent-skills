@@ -10,6 +10,11 @@ on:
         description: 'Evaluate one skill (leave empty for all)'
         required: false
         type: string
+      reps:
+        description: 'Runs per eval, to measure how stable the results are'
+        required: false
+        default: '1'
+        type: string
   schedule:
     # Monday, Wednesday and Friday at 06:00 UTC.
     - cron: '0 6 * * 1,3,5'
@@ -69,6 +74,7 @@ jobs:
           ANTHROPIC_WORKSPACE_ID: ${{ vars.ANTHROPIC_WORKSPACE_ID }}
           ANTHROPIC_IDENTITY_TOKEN_FILE: ${{ runner.temp }}/anthropic-identity-token
           EVAL_SKILL: ${{ inputs.skill }}
+          EVAL_REPS: ${{ inputs.reps || '1' }}
         run: |
           if [ -z "$ANTHROPIC_FEDERATION_RULE_ID" ] || [ -z "$ANTHROPIC_ORGANIZATION_ID" ]; then
             echo "Evaluations skipped: Anthropic identity federation is not configured."
@@ -85,9 +91,9 @@ jobs:
           (while sleep 240; do fetch_identity_token || echo "Identity token refresh failed." >&2; done) &
           trap 'kill $!' EXIT
           if [ -n "$EVAL_SKILL" ]; then
-            pnpm run eval -- --skill "$EVAL_SKILL"
+            pnpm run eval -- --skill "$EVAL_SKILL" --reps "$EVAL_REPS"
           else
-            pnpm run eval
+            pnpm run eval -- --reps "$EVAL_REPS"
           fi
       - name: Upload evaluation results
         if: always()
