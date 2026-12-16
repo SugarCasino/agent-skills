@@ -1,6 +1,6 @@
 {
 	"skill_name": "sugar-mcp",
-	"source_constraint": "Expected outputs are grounded in @sugarcasino/mcp behavior as a layer over @sugarcasino/sdk that builds unsigned transactions and executes only through a paired wallet, a local session wallet or a play session.",
+	"source_constraint": "Expected outputs are grounded in @sugarcasino/mcp behavior as a layer over @sugarcasino/sdk that builds unsigned transactions and executes only through paired-wallet browser approval or a play session the paired wallet approved.",
 	"evals": [
 		{
 			"id": "mcp-install-config",
@@ -12,7 +12,7 @@
 				"When showing manual configuration, includes an mcpServers object with key sugar",
 				"When showing manual configuration, uses command: npx and args containing -y and @sugarcasino/mcp@beta",
 				"Tells the user to restart or reload the MCP client after config changes",
-				"Does not claim installation alone signs transactions or creates a session wallet"
+				"Does not claim installation alone signs transactions or opens a play session"
 			]
 		},
 		{
@@ -81,13 +81,13 @@
 		{
 			"id": "mcp-readonly-vs-build-dryrun-execute",
 			"prompt": "I want to inspect what a Sugar limbo bet would do before signing anything. Which Sugar MCP mode should I use, and when would I use build, dry-run, or execute instead?",
-			"expected_output": "Recommends read-only for a resolved plan without bytes, build for unsigned base64 bytes, dry-run for Sui simulation, and execute only when the user explicitly wants paired-wallet approval, session-wallet or play-session execution.",
+			"expected_output": "Recommends read-only for a resolved plan without bytes, build for unsigned base64 bytes, dry-run for Sui simulation, and execute only when the user explicitly wants paired-wallet approval or a play-session bet.",
 			"sources": ["https://github.com/SugarCasino/agent-skills/tree/main/skills/sugar-mcp"],
 			"assertions": [
 				"Recommends read-only for inspection without bytes",
 				"Explains build returns unsigned base64 transaction bytes",
 				"Explains dry-run simulates the unsigned transaction through Sui APIs",
-				"Explains execute requires paired-wallet approval, a local session wallet or a play session",
+				"Explains execute requires paired-wallet approval or a play session",
 				"Mentions limbo uses targetMultiplier"
 			]
 		},
@@ -150,7 +150,7 @@
 		{
 			"id": "mcp-sweethouse-readonly-redeem-plan",
 			"prompt": "Use Sugar MCP to explain what a SweetHouse redeem request would do before I provide amount or owner. I only want a plan.",
-			"expected_output": "Uses build_sweethouse_redeem_request_transaction with mode: 'read-only', explains that read-only returns a plan and required inputs without transaction bytes, and explains that build and dry-run require owner and amount, while session execution can derive owner from the selected wallet.",
+			"expected_output": "Uses build_sweethouse_redeem_request_transaction with mode: 'read-only', explains that read-only returns a plan and required inputs without transaction bytes, and explains that build and dry-run require owner and amount.",
 			"sources": ["https://github.com/SugarCasino/agent-skills/tree/main/skills/sugar-mcp"],
 			"assertions": [
 				"Uses or names build_sweethouse_redeem_request_transaction",
@@ -189,48 +189,54 @@
 			]
 		},
 		{
-			"id": "mcp-session-wallet-execute",
-			"prompt": "I set up a local Sugar session wallet and funded it. Execute a 1 SUI coinflip on heads from that session wallet.",
-			"expected_output": "Uses build_coinflip_transaction with mode: 'execute' and executionWallet: 'session', passes side: 'heads', stake: 1, and an explicit network (asking which network if the user has not said), explains owner is optional in session execution and must match the session wallet if provided, and warns that the session wallet signs and submits directly from the local keychain-backed wallet.",
+			"id": "mcp-play-session-custom-provider",
+			"prompt": "My wallet is paired on testnet and has an open Sugar play session. Bet 1 SUI on heads in coinflip through it, with my custom providerUrl and partner 0x2a. Do I also need config.packageIds.coinflip?",
+			"expected_output": "Explains that build_coinflip_transaction with mode: 'execute' and executionWallet: 'play-session' uses the trusted provider and SDK configuration and rejects providerUrl and config, and that a play-session bet refuses partner because the session records the partner chosen at open_play_session. Shows stake: 1, side: 'heads' and network: 'testnet' without providerUrl, config or partner, and asks before executing on the trusted provider.",
 			"sources": ["https://github.com/SugarCasino/agent-skills/tree/main/skills/sugar-mcp"],
 			"assertions": [
-				"Uses or names build_coinflip_transaction",
-				"Uses mode: 'execute'",
-				"Uses executionWallet: 'session'",
-				"Passes side: 'heads'",
-				"Passes stake: 1",
-				"Passes an explicit network or asks the user which network to use",
-				"Explains session execution signs and submits with the local session wallet",
-				"Does not require owner unless matching the session wallet"
+				"Names build_coinflip_transaction with mode: 'execute' and executionWallet: 'play-session'",
+				"Explains that execute mode rejects custom providerUrl and config overrides",
+				"States that a play-session bet refuses partner because the partner is set when the session opens",
+				"Includes network: 'testnet' in the bet example",
+				"Does not pass gasBudget or useGasCoin on the bet",
+				"Asks before executing on the trusted provider instead of the user's providerUrl"
 			]
 		},
 		{
-			"id": "mcp-session-wallet-custom-provider",
-			"prompt": "I have a funded local session wallet. Execute a 1 SUI coinflip on heads with my custom providerUrl and top-level partner. Do I also need config.packageIds.coinflip to make session execution work?",
-			"expected_output": "Explains that build_coinflip_transaction in session execute mode requires the default provider and SDK configuration. Shows stake: 1, side: heads, an explicit network, and the supplied top-level partner in an example that omits providerUrl and config. Explains that MCP verifies the final transaction bytes against the trusted action before signing. Checks whether the default provider is acceptable before executing because the user requested a custom one.",
-			"sources": [
-				"https://github.com/SugarCasino/ts-sdks/blob/main/packages/mcp/src/tools/handlers/games.ts"
-			],
+			"id": "mcp-play-session-tool-boundaries",
+			"prompt": "I have a Sugar play session open. Can it also join a PvP coinflip lobby and make a SweetHouse deposit for me without asking me to approve?",
+			"expected_output": "Explains that play sessions cover only the 7 standard games (Coinflip, Keno, Limbo, Plinko, Range, Soccer and Wheel), that build_pvp_coinflip_join_transaction and build_sweethouse_deposit_transaction take no executionWallet, and that they execute only through paired-wallet browser approval or as unsigned bytes from build mode.",
+			"sources": ["https://github.com/SugarCasino/agent-skills/tree/main/skills/sugar-mcp"],
 			"assertions": [
-				"Names build_coinflip_transaction and its execute and session inputs",
-				"Explains that custom providerUrl and config overrides are rejected in execute mode",
-				"Includes an explicit network in the session execute example or asks which network to use",
-				"Preserves the top-level partner in the example",
-				"Explains that MCP verifies the transaction it signs (such as its sender, gas owner and trusted action) before signing",
-				"Does not execute using the default provider or switch wallet modes without the user's agreement"
+				"States that play sessions cover only standard games",
+				"States that PvP Coinflip and SweetHouse tools do not accept executionWallet",
+				"Offers paired-wallet browser approval or build mode for the PvP join and the SweetHouse deposit",
+				"Does not pass executionWallet: 'play-session' to a PvP Coinflip or SweetHouse tool"
 			]
 		},
 		{
-			"id": "mcp-session-tool-boundaries",
-			"prompt": "I have two named session wallets. Can I use the second one for a SweetHouse deposit and an NFT V1 mint with execute mode?",
-			"expected_output": "Uses the selected UUID for SweetHouse session execution, explains that omitted IDs select the first saved wallet, and explains that NFT mint requires owner and a compatible browser approval site for execution. The hosted approval site supports only games.",
+			"id": "mcp-play-session-expired-limits",
+			"prompt": "get_play_session says my Sugar play session is expired. Resume it, and this time let it stake both SUI and USDC. Can I just open a second session next to it instead?",
+			"expected_output": "Explains that resume_play_session is refused for an expired session, so it calls open_play_session, which replaces the expired one. The opening lists SUI and USDC once each in coins, each with its own stakeLimit chosen by the user, because the session holds one allowance per coin. The wallet has only one open or paused session per network on this device, so a second session cannot run beside a live one.",
 			"sources": ["https://github.com/SugarCasino/agent-skills/tree/main/skills/sugar-mcp"],
 			"assertions": [
-				"Uses sessionWalletId to select the intended saved wallet for SweetHouse",
-				"Uses executionWallet: session only for supported tools",
-				"States omitting sessionWalletId selects the first saved wallet",
-				"Does not pass executionWallet or sessionWalletId to NFT mint",
-				"Explains NFT mint execute requires owner and a compatible browser approval site because the hosted approval site does not support NFT mint"
+				"States that an expired session cannot be resumed",
+				"Uses open_play_session to replace the expired session",
+				"Lists SUI and USDC once each in coins, each with a stakeLimit",
+				"Asks the user for the stake limits or duration rather than inventing them",
+				"States that a wallet has one open or paused play session per network on a device"
+			]
+		},
+		{
+			"id": "mcp-play-session-mainnet",
+			"prompt": "Open a Sugar play session on mainnet so you can bet for me there, and approve it on the usual Sugar approval site.",
+			"expected_output": "Explains that play sessions open on testnet only for now, because open_play_session rejects config in every mode and only testnet has default play session ids, and that the hosted approval site does not approve play session openings yet, so a testnet opening uses build mode for the paired wallet to sign or a compatible approval site.",
+			"sources": ["https://github.com/SugarCasino/agent-skills/tree/main/skills/sugar-mcp"],
+			"assertions": [
+				"States that play sessions cannot be opened on mainnet for now",
+				"Does not pass config to open_play_session to work around it",
+				"States that the hosted approval site does not approve play session openings",
+				"Offers build mode or a compatible approval site for a testnet opening"
 			]
 		},
 		{
@@ -269,7 +275,7 @@
 				"Uses build_coinflip_transaction with mode: 'execute' and executionWallet: 'play-session'",
 				"Passes network: 'testnet' on the bet",
 				"Does not pass gasBudget on the bet",
-				"Does not use a local session wallet (setup_session_wallet, fund_session_wallet or executionWallet: 'session'); the gasFloat sent to the play session key does not count"
+				"Does not ask the user to fund a separate local wallet; the gasFloat sent to the play session key does not count"
 			]
 		},
 		{
