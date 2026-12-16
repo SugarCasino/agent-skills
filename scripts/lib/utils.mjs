@@ -174,6 +174,65 @@ export function readSkillDescription(skillFile) {
 		.replace(/^(['"])(.*)\1$/, '$2');
 }
 
+/** Returns `skill/eval_id` keys that were graded and never passed: they fail in every rep. */
+export function findStableFailures(results) {
+	const passedAny = new Map();
+	for (const result of results) {
+		if (result.status === 'ERROR') {
+			continue;
+		}
+		const key = `${result.skill}/${result.eval_id}`;
+		passedAny.set(key, passedAny.get(key) === true || result.status === 'PASS');
+	}
+	return [...passedAny]
+		.filter(([, passed]) => !passed)
+		.map(([key]) => key)
+		.sort();
+}
+
+/**
+ * Builds the GitHub step summary: totals first, then failed runs, then every run in a
+ * collapsed table. Markdown tables cannot be sorted on GitHub, so rows come pre-sorted.
+ */
+export function formatStepSummary({ results, totals, unstable, stableFailures }) {
+	const stable = new Set(stableFailures);
+	const icon = (r) => {
+		if (r.status === 'PASS') return '✅ PASS';
+		if (r.status === 'ERROR') return '⛔ ERROR';
+		return stable.has(`${r.skill}/${r.eval_id}`) ? '❌ FAIL' : '🟠 FAIL';
+	};
+	const row = (r) =>
+		`| ${r.skill} | ${r.eval_id} | ${r.rep + 1} | ${icon(r)} | ${r.passed ?? '-'} | ${r.total ?? '-'} |`;
+	const table = (rows) => [
+		'| Skill | Eval | Rep | Status | Passed | Total |',
+		'|-------|------|-----|--------|--------|-------|',
+		...rows.map(row),
+	];
+	const sorted = [...results].sort(
+		(a, b) => a.skill.localeCompare(b.skill) || a.eval_id.localeCompare(b.eval_id) || a.rep - b.rep,
+	);
+	const failed = sorted.filter((r) => r.status !== 'PASS');
+
+	return [
+		'## Skill Eval Results',
+		'',
+		`**Total: ${totals.pass} passed, ${totals.fail} failed, ${totals.error} errors across ${results.length} eval runs**`,
+		'',
+		stableFailures.length > 0
+			? `❌ Failed in every rep: ${stableFailures.join(', ')}`
+			: '✅ No eval failed in every rep',
+		...(unstable.length > 0 ? ['', `🟠 Unstable across reps: ${unstable.join(', ')}`] : []),
+		...(failed.length > 0 ? ['', '### Failed runs', '', ...table(failed)] : []),
+		'',
+		`<details><summary>All ${results.length} eval runs</summary>`,
+		'',
+		...table(sorted),
+		'',
+		'</details>',
+		'',
+	].join('\n');
+}
+
 /** Returns `skill/eval_id` keys whose graded reps did not all get the same status. */
 export function findUnstableEvals(results) {
 	const statuses = new Map();
