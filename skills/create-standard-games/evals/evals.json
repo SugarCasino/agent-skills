@@ -83,7 +83,7 @@
 		},
 		{
 			"id": "standard-soccer-transaction",
-			"prompt": "Build a Sugar Soccer bet for the connected wallet. I have a selected Soccer option from current on-chain metadata, and the player stakes 1 SUI.",
+			"prompt": "Build a Sugar Soccer bet for the connected wallet. The player picked a Soccer configuration and shot zone from current on-chain metadata, typed their country as Brazil, and stakes 1 SUI.",
 			"expected_output": "Builds the transaction with client.sugar.tx.createGameBet({ game: 'soccer', ... }), passes owner, coinType, a base-unit stake, configId from parameters.configs, countryId as the key matching the user's country name in parameters.countries.contents, and shotZoneId from the selected config's shot_zone_ids without inventing numeric ids or manually building a Move call.",
 			"sources": [
 				"https://github.com/SugarCasino/agent-skills/tree/main/skills/create-standard-games"
