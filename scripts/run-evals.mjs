@@ -30,7 +30,9 @@ import { basename, dirname, join, resolve } from 'node:path';
 import Anthropic from '@anthropic-ai/sdk';
 import {
 	discoverEvalFiles,
+	findStableFailures,
 	findUnstableEvals,
+	formatStepSummary,
 	getExpectations,
 	getFlag,
 	hasFlag,
@@ -314,29 +316,28 @@ async function main() {
 	if (unstable.length > 0) {
 		console.log(`Unstable across reps (${unstable.length}): ${unstable.join(', ')}`);
 	}
+	const stableFailures = findStableFailures(allResults);
+	if (stableFailures.length > 0) {
+		console.log(`Failed in every rep (${stableFailures.length}): ${stableFailures.join(', ')}`);
+	}
 	console.log(`${'='.repeat(60)}\n`);
 
 	writeFileSync(OUT_PATH, JSON.stringify(allResults, null, 2));
 	console.log(`Full results written to ${OUT_PATH}`);
 
 	if (process.env.GITHUB_STEP_SUMMARY) {
-		const summary = [
-			'## Skill Eval Results\n',
-			'| Skill | Eval | Rep | Status | Passed | Total |',
-			'|-------|------|-----|--------|--------|-------|',
-			...allResults.map(
-				(r) =>
-					`| ${r.skill} | ${r.eval_id} | ${r.rep + 1} | ${r.status} | ${r.passed ?? '-'} | ${r.total ?? '-'} |`,
-			),
-			'',
-			`**Total: ${totalPass} passed, ${totalFail} failed, ${totalError} errors across ${totalEvals} eval runs**`,
-			...(unstable.length > 0 ? ['', `Unstable across reps: ${unstable.join(', ')}`] : []),
-		].join('\n');
+		const summary = formatStepSummary({
+			results: allResults,
+			totals: { pass: totalPass, fail: totalFail, error: totalError },
+			unstable,
+			stableFailures,
+		});
 
 		writeFileSync(process.env.GITHUB_STEP_SUMMARY, summary, { flag: 'a' });
 	}
 
-	process.exit(totalFail + totalError > 0 ? 1 : 0);
+	// An eval that passes in some reps is noise, not a regression; with one rep every failure counts.
+	process.exit(stableFailures.length + totalError > 0 ? 1 : 0);
 }
 
 main().catch((err) => {

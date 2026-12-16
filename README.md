@@ -255,7 +255,7 @@ Run evals for one skill:
 ANTHROPIC_API_KEY=... pnpm run eval -- --skill installation
 ```
 
-Run each eval twice to see which results change between runs. `scripts/eval-results.json` keeps every response with its grades and token usage:
+Run each eval twice to see which results change between runs. The run fails only when an eval fails in every rep or a call errors, so an eval that passes in one rep and fails in another is reported as unstable without failing the workflow; with one rep, every failure fails it. `scripts/eval-results.json` keeps every response with its grades and token usage:
 
 ```bash
 ANTHROPIC_API_KEY=... pnpm run eval -- --reps 2
