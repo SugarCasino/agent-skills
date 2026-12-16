@@ -21,6 +21,7 @@ skills/
 - `skills/{skill-name}/` uses kebab-case and must match the `name` in frontmatter.
 - `SKILL.md` is required and must use that exact uppercase filename.
 - `evals/evals.json` is required: `pnpm run validate` fails without it. See [Evals](#evals).
+- Add a new skill to the `skill` options of `.github/workflows/eval.yaml`, which the manual eval run shows as a dropdown. `pnpm run validate` fails until the options match `skills/`.
 - `scripts/`, `references/`, and `lib/` are optional. Add them only when they directly support the skill.
 
 ### SKILL.md format

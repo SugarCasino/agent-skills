@@ -7,9 +7,24 @@ on:
   workflow_dispatch:
     inputs:
       skill:
-        description: 'Evaluate one skill (leave empty for all)'
+        # Keep the options in step with skills/: `pnpm run validate` fails when they differ.
+        description: 'Skill to evaluate'
         required: false
-        type: string
+        default: all
+        type: choice
+        options:
+          - all
+          - create-pvp-games
+          - create-standard-games
+          - event-parsing
+          - installation
+          - passkey-wallet
+          - referrals
+          - sugar-mcp
+          - sugar-nft
+          - suifrens-animation
+          - suifrens-display
+          - sweethouse
       reps:
         description: 'Runs per eval, to measure how stable the results are'
         required: false
@@ -90,7 +105,7 @@ jobs:
           fetch_identity_token
           (while sleep 240; do fetch_identity_token || echo "Identity token refresh failed." >&2; done) &
           trap 'kill $!' EXIT
-          if [ -n "$EVAL_SKILL" ]; then
+          if [ -n "$EVAL_SKILL" ] && [ "$EVAL_SKILL" != all ]; then
             pnpm run eval -- --skill "$EVAL_SKILL" --reps "$EVAL_REPS"
           else
             pnpm run eval -- --reps "$EVAL_REPS"

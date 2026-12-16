@@ -105,6 +105,21 @@ for (const skillFile of skillFiles) {
 	}
 }
 
+// The manual eval run offers skills as a dropdown, which GitHub cannot build from the folder.
+const workflowFile = join(ROOT, '.github', 'workflows', 'eval.yaml');
+const skillInput = readFileSync(workflowFile, 'utf8').match(/^ {6}skill:\n((?: {8}.*\n)+)/m);
+const offered = new Set(
+	[...(skillInput?.[1] ?? '').matchAll(/^ {10}- (\S+)$/gm)]
+		.map((m) => m[1])
+		.filter((n) => n !== 'all'),
+);
+for (const name of skillNames) {
+	if (!offered.has(name)) fail(workflowFile, `skill input options are missing ${name}`);
+}
+for (const name of offered) {
+	if (!skillNames.has(name)) fail(workflowFile, `skill input offers ${name}, which is not a skill`);
+}
+
 if (skillFiles.length === 0) {
 	fail(SKILLS_ROOT, 'no skills found');
 }
