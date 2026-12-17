@@ -7,12 +7,12 @@
 | `read-only` | The user needs a resolved plan without transaction bytes. |
 | `build` | The user needs unsigned base64 bytes for a wallet or app to sign. |
 | `dry-run` | The user needs raw and summarized Sui simulation data for the unsigned transaction. |
-| `execute` | The user explicitly wants MCP to execute through paired browser-wallet approval, a local session wallet or a play session. |
+| `execute` | The user explicitly wants MCP to execute through paired browser-wallet approval, or bet through a play session. |
 
 - The default mode is `build`. Pass `mode: "read-only"` explicitly for a plan.
 - A `read-only` plan shows the target and required inputs and may omit them. `build` and `dry-run` both need every required field listed below, such as `owner` and `amount` for a SweetHouse redeem request.
 - Only `execute` can lead to signing or submission through MCP.
-- Only game and SweetHouse tools support `executionWallet: "session"`, and only standard game tools support `"play-session"`.
+- Only the 7 standard game tools accept `executionWallet`. Every other builder executes through paired browser-wallet approval.
 - NFT mint and referral claims require `owner` and use paired browser-wallet approval in `execute` mode.
 - App-capable clients may render the bundled Sugar Transaction Inspector UI. It only inspects results; signing and execution go through the wallet paths in [wallets.md](wallets.md).
 
@@ -69,8 +69,7 @@ These throw `TypeError`; correct the affected override or partner before retryin
 
 ### Execution and other inputs
 
-- `executionWallet`, on game and SweetHouse tools in `execute` mode: `"connected"` (browser approval) or `"session"` (local session wallet signs and submits). Standard game tools also accept `"play-session"` in `build`, `dry-run` and `execute`: see [play-sessions.md](play-sessions.md).
-- `sessionWalletId` selects a named local session wallet where supported. Defaults to the first wallet.
+- `executionWallet`, on standard game tools only: `"connected"` (default, browser approval in `execute` mode) or `"play-session"` (the local play session key signs, in `build`, `dry-run` and `execute`): see [play-sessions.md](play-sessions.md).
 - `metadata`, where accepted, takes JSON-compatible strings, numbers, or booleans. Send large integers as strings.
 - `useGasCoin` overrides Mysten's default coin intent on tools that source native SUI coins: native SUI bets, NFT V1 mint, and SweetHouse deposit. PvP Coinflip cancel and SweetHouse redeem and claim do not accept it.
 
@@ -108,7 +107,7 @@ Summary review:
 | Tool | Required | Optional |
 | --- | --- | --- |
 | `build_pvp_coinflip_create_transaction` | `owner`, `stake`, `creatorSide` | `isPrivate` |
-| `build_pvp_coinflip_join_transaction` | `owner`, `gameId` | `coinType`, `maxStake` (required for session execution) |
+| `build_pvp_coinflip_join_transaction` | `owner`, `gameId` | `coinType`, `maxStake` |
 | `build_pvp_coinflip_cancel_transaction` | `owner`, `gameId` | `coinType` (no `partner`, `metadata`, or `useGasCoin`) |
 
 - Create uses the MCP field `creatorSide`. The SDK builder receives it as `side`.
@@ -117,7 +116,6 @@ Summary review:
 - Joining requires configured price information.
 - When building or dry-running a join, the SDK reads the game object to resolve the live stake.
 - Set `maxStake` to the player's authorized maximum in lobby currency units, as a decimal string such as `"1.5"` for 1.5 USDC. The cap excludes gas. MCP rejects the join if the live stake exceeds it.
-- A session-wallet join without `maxStake` returns a tool error with structured `errors`.
 
 ## NFT, referral, and SweetHouse tools
 
