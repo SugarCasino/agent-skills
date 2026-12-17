@@ -19,7 +19,8 @@ pnpm --filter @sugarcasino/suifrens-fastify dev --network testnet
 - The server listens on port 3000. Reuse a running instance if it already has the required configuration.
 - `--network` accepts only `mainnet` and `testnet`. Omitting it selects mainnet.
 - Watch restarts preserve the network choice.
-- HTTP consumers need no TypeScript SDK, wallet, transaction, private key, database or `.env`.
+- When you give an image URL, add that fetching it needs only HTTP: no TypeScript SDK, wallet or transaction. Running the server from the ts-sdks clone does not make its consumers need the SDK, and Sui object IDs in the URL make them assume they must sign in.
+- The server needs no private key, database or `.env`.
 - Suifren reads require access to the public Sui fullnode over gRPC.
 
 ## Routes and identifiers
