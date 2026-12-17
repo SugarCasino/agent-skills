@@ -57,6 +57,7 @@ Do not use `client.sugar.getConfig().packageIds` as the allowlist. It holds only
 `parseSugarEvent` resolves the supported Sugar `game`, decodes the event payload, and adds decoded `gameDetails` for `BetResultEvent`.
 
 ```ts
+// event: a core API event with eventType, module and bcs: Uint8Array
 const decoded = parseSugarEvent(event);
 if (decoded && 'gameDetails' in decoded) {
 	const result = {

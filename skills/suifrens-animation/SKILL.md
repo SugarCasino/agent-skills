@@ -38,7 +38,7 @@ The `SuiFrenImage` from both entry points accepts a single `animation` object wi
 
 `playState` values:
 
-- `'idle'`: do not start.
+- `'idle'`: do not start. Changing `trigger` does not start it either, so switch to `'running'` (or omit `playState`) when the action happens.
 - `'running'`
 - `'paused'`
 - `'stopped'`

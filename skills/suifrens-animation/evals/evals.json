@@ -6,7 +6,7 @@
 			"prompt": "Configure a walk animation: start idle, play two alternating passes, and restart when an action counter changes.",
 			"assertions": [
 				"Uses one animation object with preset walk",
-				"Uses playState idle and playback iterations 2 with alternate true",
+				"Uses playState idle before the first action and running (or omitted) once the counter changes, with playback iterations 2 and alternate true",
 				"Uses trigger for the changing counter",
 				"Does not use autoPlay or playback.loop"
 			]

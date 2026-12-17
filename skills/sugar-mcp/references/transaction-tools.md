@@ -10,7 +10,7 @@
 | `execute` | The user explicitly wants MCP to execute through paired browser-wallet approval, a local session wallet or a play session. |
 
 - The default mode is `build`. Pass `mode: "read-only"` explicitly for a plan.
-- A `read-only` plan shows the target and required inputs and may omit transaction-required fields. `build` and `dry-run` need them.
+- A `read-only` plan shows the target and required inputs and may omit them. `build` and `dry-run` both need every required field listed below, such as `owner` and `amount` for a SweetHouse redeem request.
 - Only `execute` can lead to signing or submission through MCP.
 - Only game and SweetHouse tools support `executionWallet: "session"`, and only standard game tools support `"play-session"`.
 - NFT mint and referral claims require `owner` and use paired browser-wallet approval in `execute` mode.
