@@ -38,7 +38,7 @@ The `SuiFrenImage` from both entry points accepts a single `animation` object wi
 
 `playState` values:
 
-- `'idle'`: do not start. Changing `trigger` does not start it either, so switch to `'running'` (or omit `playState`) when the action happens.
+- `'idle'`: do not start.
 - `'running'`
 - `'paused'`
 - `'stopped'`
@@ -58,6 +58,7 @@ Other controls, all inside `animation`:
 ## Gotchas
 
 - Head-only portraits ignore gestures.
+- Changing `trigger` does not start an `'idle'` animation. Switch `playState` to `'running'` (or omit it) when the action happens.
 - Read preset timing with `getPresetDurationMs(preset, playback)` instead of copying duration constants, so timing stays in sync with the library.
 - Validate preset names, because `getPresetSequence` can return `undefined` and the duration helper returns `null` for unknown presets or infinite playback. Do not promise a preset based only on a natural-language action name.
 - Storybook labels the three death previews `(Loop)` and sets `playback.iterations` to `'infinite'` for them. For a single defeat in a game, use `animation={{ preset: 'death', holdOnComplete: true }}` to play once and keep the landing pose. The other variants are `death2` and `death3`.
