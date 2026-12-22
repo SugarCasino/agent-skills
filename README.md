@@ -117,7 +117,6 @@ Use when:
 - Installing the Sugar plugin from a supported marketplace
 - Reading Sugar config or game metadata through MCP tools
 - Pairing browser wallets, checking balances, or listing coin objects
-- Setting up, inspecting, or funding a local session wallet
 - Opening a play session so the agent bets from the paired wallet within a stake limit and an expiry
 - Browsing the NFT V1 catalog and a wallet's matching NFTs through `list_nfts`
 - Building NFT V1 mint transactions through `build_nft_v1_mint_transaction`
@@ -208,7 +207,7 @@ Use Sugar MCP to build an unsigned PvP Coinflip create transaction for 1 SUI on 
 ```
 
 ```text
-Use Sugar MCP to set up a local session wallet and show its balances
+Use Sugar MCP to open a testnet play session with a 5 SUI stake limit for 12 hours
 ```
 
 ```text

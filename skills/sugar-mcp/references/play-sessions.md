@@ -1,6 +1,8 @@
 # MCP play sessions
 
-A play session lets the server place standard game bets for the paired wallet without a funded local wallet. The paired wallet approves one opening: a stake limit per coin, an expiry and some SUI for gas. After that, a local play session key signs each bet without browser approval. Stakes come from the paired wallet's address balance and payouts return to it.
+A play session lets the server place standard game bets (Coinflip, Keno, Limbo, Plinko, Range, Soccer and Wheel) for the paired wallet without an approval per bet. The paired wallet approves one opening: a stake limit per coin, an expiry and some SUI for gas. After that, a local play session key signs each bet without browser approval. Stakes come from the paired wallet's address balance through native Sui allowances, and payouts return to it.
+
+The key lives in `~/.sugar-mcp/play-session-keys.json`, readable only by the user. It holds only gas, so there is nothing to back up: a lost key is replaced by closing its session and opening a new one.
 
 Every tool here needs a paired wallet (`sugar_login`) on the target network.
 
@@ -21,13 +23,13 @@ Every tool here needs a paired wallet (`sugar_login`) on the target network.
 ## Availability
 
 - Play sessions have default ids on testnet only. `open_play_session` rejects `config`, so no session can be opened on mainnet for now.
-- The hosted approval site does not support these transactions, so `execute` of the paired-wallet tools fails there. Configure a compatible approval site, or use `build` and have the paired wallet sign the bytes.
+- `execute` of the paired-wallet tools opens the hosted approval site, where the paired wallet reviews and signs. Follow the request with `get_execution_status`.
 
 ## Open
 
 | Input | Default | Rules |
 | --- | --- | --- |
-| `coins` | Required | `{ coinType, stakeLimit }` per coin, each coin once. `stakeLimit` is a currency amount above 0. `coinType` defaults to SUI. |
+| `coins` | Required | `{ coinType, stakeLimit }` per coin. Each coin appears once, because the session holds one allowance per coin. `stakeLimit` is a currency amount above 0 and covers the session's whole life. `coinType` defaults to SUI. |
 | `durationHours` | 720 (30 days) | At most 2160 (90 days). |
 | `gasFloat` | `0.1` | SUI for the key's gas, at most 1. |
 | `partner` | None | Recorded for every bet of the session. Bets cannot add it later. |
@@ -36,7 +38,8 @@ Every tool here needs a paired wallet (`sugar_login`) on the target network.
 - Ask the user for the stake limit and duration, and repeat them from `summary.playSession` before approval: after it, bets need no approval.
 - `config` and `providerUrl` are rejected in every mode.
 - Sign a built opening within an hour, or build a new one. The server may drop its key after that.
-- The wallet has one session on this device. While it is open or paused, opening another fails: resume or close it.
+- The wallet has one open or paused session per network on this device. While it exists, opening another fails: resume or close it.
+- This device keeps at most 8 play session keys per wallet and network. When full, an opening fails until an old key's session is closed and its gas returned, or an hour has passed.
 - The opening moves the wallet's coin objects of each session coin into its address balance, and deletes the wallet's expired sessions, from any device, and this device's used-up session. Live sessions of other devices stay.
 
 ## Bet
@@ -55,10 +58,10 @@ Standard game tools accept `executionWallet: "play-session"`:
 
 - `execute` signs and submits at once and requires `network`. `build` and `dry-run` also build the bet for the session key.
 - `owner` is optional. If supplied, it must be the paired wallet.
-- `gasBudget` is refused. `partner` and `useGasCoin` are ignored.
+- `gasBudget`, `partner` and `useGasCoin` are refused. A low gas budget would let losses land while wins run out of gas, the session already records the partner chosen at opening, and the stake comes from the paired wallet.
 - Each `metadata` value fits in 64 encoded bytes, and the on-chain registry must allow its key.
 - The stake limit counts what is drawn from the wallet. The part of a stake paid by free bets (`cashStake` below `stake`) is outside it.
-- PvP Coinflip and SweetHouse tools do not accept `"play-session"`.
+- PvP Coinflip and SweetHouse tools do not accept `executionWallet`. Execute them through paired-wallet browser approval.
 
 ## Status
 

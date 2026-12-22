@@ -25,8 +25,8 @@ Status rules:
 
 ### Approval site
 
-- The hosted Sugar approval site supports game transactions.
-- For connected-wallet execution of SweetHouse, NFT mint, referral claims, or opening, pausing, resuming or closing a play session, configure a compatible approval site locally or build unsigned bytes for a wallet to sign.
+- The hosted Sugar approval site supports game transactions and opening, pausing, resuming or closing a play session.
+- For connected-wallet execution of SweetHouse, NFT mint or referral claims, configure a compatible approval site locally or build unsigned bytes for a wallet to sign.
 - Set `SUGAR_MCP_BRIDGE_WEB_URL` to the approval site's HTTP(S) origin, for example `http://localhost:5173`. The standalone CLI also accepts `--web-url`. The login and logout tools read this local configuration.
 - The bridge derives one origin from the configured URL for pairing, approval, and logout, so paths and trailing slashes do not change it.
 - URLs with embedded credentials or schemes other than HTTP(S) are rejected.
@@ -42,7 +42,7 @@ Login and logout tool inputs, matching the CLI bridge options:
 
 Limits:
 
-- One MCP process keeps at most 8 approval, login, logout, and session wallet setup pages open at once. An extra request fails; finish or close an open page, or wait for it to expire, then retry.
+- One MCP process keeps at most 8 approval, login, and logout pages open at once. An extra request fails; finish or close an open page, or wait for it to expire, then retry.
 
 ### CLI
 
@@ -56,57 +56,17 @@ npx -y @sugarcasino/mcp@beta clean
 ```
 
 - CLI `login` and `logout` accept `--no-open`, `--timeout-ms` (`SUGAR_MCP_BRIDGE_TIMEOUT_MS`, default 300000) and `--max-body-bytes` (`SUGAR_MCP_BRIDGE_MAX_BODY_BYTES`, default 16384, at most 1048576).
-- `clean` removes only the paired-wallet credentials. Session wallets keep their metadata and their signing keys in the OS keychain.
+- `clean` removes only the paired-wallet credentials. Play session keys stay.
 
-## Local session wallet
+## Play session key
 
-A session wallet holds its own funds. To bet from the paired wallet instead, within limits it approves, use a [play session](play-sessions.md).
+To bet without an approval per bet, open a [play session](play-sessions.md). Its key signs standard game bets that stake from the paired wallet, within the limits that wallet approved.
 
-### Setup
+## Errors
 
-- `setup_session_wallet` opens a one-time setup page in the default local browser and returns `setup-pending`.
-- The user continues in that browser to create or recover a wallet or import a `suiprivkey...` export. The setup link and wallet secrets stay in the browser flow.
-- The page shows input errors, such as a missing confirmation or a name over 80 characters, and lets the user correct them there.
-- `SUGAR_MCP_SESSION_SETUP_TIMEOUT_MS` sets how long setup pages stay available (default 600000).
-- If setup was interrupted after the keychain write, check `get_session_wallet` before starting setup again. MCP completes the pending save on the next wallet read.
-- For unreadable or unrecognized wallet metadata, restore the metadata file before retrying.
-- Malformed profile entries are skipped when listing wallets.
-
-### Selection, reads, and funding
-
-- Named session wallets survive restarts and are shared between networks.
-- Pass the returned wallet's UUID as `sessionWalletId` on supported wallet reads and game or SweetHouse tools. Omitting it selects the first saved wallet, not the most recently created one.
-- `get_session_wallet` also returns a funding QR code. If it responds `setup-required`, call `setup_session_wallet` when the user asks to start setup.
-- `fund_session_wallet` requires a paired browser wallet and opens a prefilled funding form for the selected session wallet. The user chooses the coin and amount and signs the transfer in the browser.
-
-### Session execution
-
-- On game and SweetHouse tools, `mode: "execute"` with `executionWallet: "session"` can omit `owner`. A supplied `owner` must match the selected session wallet.
-- `build` and `dry-run` require an explicit `owner`.
-- NFT mint and referral claims do not accept session execution inputs.
-- The required explicit `network` keeps the session wallet from signing on a network the request did not name.
-- Standard games and PvP Coinflip create and join still accept top-level `partner`.
-- Apart from the PvP join `maxStake`, session execution has no per-transaction spending cap: the session-wallet balance is the only limit. Fund it for both the wager and gas.
-
-Before signing the final bytes, MCP verifies:
-
-- the sender and gas owner
-- the expected action on the trusted package and SweetHouse object
-- the coin type
-- the target game for PvP join and cancel
-- any required transfer of the result to the signer
-
-If verification fails, report the error.
-
-### Errors
-
-| Condition                                                      | Error             |
-| -------------------------------------------------------------- | ----------------- |
-| Malformed recovery phrase                                      | `TypeError`       |
-| Unsupported private-key scheme or oversized bridge request     | `RangeError`      |
-| Expiration, missing wallet state, unavailable keychain storage | operational error |
-
-Local setup pages display the validation message.
+- If `~/.sugar-mcp/credentials.json` or `~/.sugar-mcp/play-session-keys.json` cannot be read, ask the user to restore the file before retrying.
+- An oversized bridge request raises `RangeError`.
+- Operational failures, such as an expired request, are generic errors.
 
 ## Wallet reads
 
