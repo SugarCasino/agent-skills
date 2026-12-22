@@ -13,7 +13,7 @@
  *
  * Usage:
  *   pnpm run eval:trigger
- *   pnpm run eval:trigger -- --reps 2 --model claude-sonnet-5-5 --out trigger-results.json
+ *   pnpm run eval:trigger -- --reps 2 --model claude-sonnet-5-6 --out trigger-results.json
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -31,7 +31,7 @@ import {
 } from './lib/utils.mjs';
 
 const args = process.argv.slice(2);
-const MODEL = getFlag(args, 'model') ?? process.env.EVAL_MODEL ?? 'claude-opus-5-5';
+const MODEL = getFlag(args, 'model') ?? process.env.EVAL_MODEL ?? 'claude-opus-5-6';
 const REPS = parseInt(getFlag(args, 'reps') ?? '1', 10);
 const CONCURRENCY = parseInt(getFlag(args, 'concurrency') ?? '6', 10);
 const TIMEOUT = parseInt(getFlag(args, 'timeout') ?? '120000', 10);
@@ -93,7 +93,7 @@ async function chooseSkill(tool, prompt) {
 		tools: [tool],
 		messages: [{ role: 'user', content: prompt }],
 	});
-	if (response.stop_reason === 'refusal' || response.stop_reason === 'max_tokens') {
+	if (['refusal', 'max_tokens', 'schema_enforcement_failed'].includes(response.stop_reason)) {
 		throw new Error(`Model stopped with stop_reason ${response.stop_reason}`);
 	}
 	const call = response.content.find((b) => b.type === 'tool_use' && b.name === 'load_skill');

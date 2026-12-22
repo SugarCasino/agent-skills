@@ -15,15 +15,15 @@
  *   pnpm run eval -- --concurrency 5
  *   pnpm run eval -- --timeout 60000
  *   pnpm run eval -- --reps 2
- *   pnpm run eval -- --out results-sonnet.json --model claude-sonnet-5-5
+ *   pnpm run eval -- --out results-sonnet.json --model claude-sonnet-5-6
  *   pnpm run eval -- --regrade scripts/eval-results.json --out regraded.json
  *
  * Environment:
  *   Anthropic credentials: ANTHROPIC_API_KEY, an `ant auth login` profile, or the
  *   identity federation variables set by CI (ANTHROPIC_FEDERATION_RULE_ID,
  *   ANTHROPIC_ORGANIZATION_ID, ANTHROPIC_IDENTITY_TOKEN_FILE)
- *   EVAL_MODEL          model for generating responses (default: claude-opus-5-5)
- *   JUDGE_MODEL         model for grading responses    (default: claude-sonnet-5-5)
+ *   EVAL_MODEL          model for generating responses (default: claude-opus-5-6)
+ *   JUDGE_MODEL         model for grading responses    (default: claude-sonnet-5-6)
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
@@ -54,8 +54,8 @@ const outFlag = getFlag(args, 'out');
 const regradeFlag = getFlag(args, 'regrade');
 const changedOnly = hasFlag(args, 'changed-only');
 
-const DEFAULT_EVAL_MODEL = 'claude-opus-5-5';
-const DEFAULT_JUDGE_MODEL = 'claude-sonnet-5-5';
+const DEFAULT_EVAL_MODEL = 'claude-opus-5-6';
+const DEFAULT_JUDGE_MODEL = 'claude-sonnet-5-6';
 const EVAL_MODEL = evalModelFlag ?? process.env.EVAL_MODEL ?? DEFAULT_EVAL_MODEL;
 const JUDGE_MODEL = judgeModelFlag ?? process.env.JUDGE_MODEL ?? DEFAULT_JUDGE_MODEL;
 const MAX_TOKENS_RESPONSE = 5120;
@@ -97,7 +97,7 @@ const JUDGE_SCHEMA = {
 const client = new Anthropic();
 
 function contentText(message) {
-	if (message.stop_reason === 'refusal' || message.stop_reason === 'max_tokens') {
+	if (['refusal', 'max_tokens', 'schema_enforcement_failed'].includes(message.stop_reason)) {
 		throw new Error(`Model stopped with stop_reason ${message.stop_reason}`);
 	}
 	return message.content

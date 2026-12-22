@@ -261,7 +261,7 @@ Run each eval twice to see which results change between runs. The run fails only
 ANTHROPIC_API_KEY=... pnpm run eval -- --reps 2
 ```
 
-Responses are graded by `claude-sonnet-5-5` (`--judge-model` to change it). To grade stored responses again without generating new ones, for example to see how often the judge changes its mind:
+Responses are graded by `claude-sonnet-5-6` (`--judge-model` to change it). To grade stored responses again without generating new ones, for example to see how often the judge changes its mind:
 
 ```bash
 ANTHROPIC_API_KEY=... pnpm run eval -- --regrade scripts/eval-results.json --reps 2 --out regraded.json

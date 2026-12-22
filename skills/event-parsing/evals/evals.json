@@ -35,7 +35,7 @@
 			"expected_output": "Describes event.data versus gameDetails, vector picks and bigint payout, and distinguishes null results from decoding exceptions.",
 			"sources": ["https://github.com/SugarCasino/agent-skills/tree/main/skills/event-parsing"],
 			"assertions": [
-				"Uses the core API event's eventType and Uint8Array bcs",
+				"Uses the core API event's Uint8Array bcs",
 				"Reads raw payload from event.data and decoded fields from gameDetails",
 				"Explains picks are an array and payout_amount is bigint",
 				"Explains missing BCS returns null while malformed supported payloads may throw",

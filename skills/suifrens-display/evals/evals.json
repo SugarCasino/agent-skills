@@ -38,7 +38,7 @@
 				"Explains mainnet is the default network, PNG width defaults to 1024 and accepts integers 1 through 4096, logo is omitted by default and shadow defaults to true for both image types",
 				"Requires an individual Suifren NFT object ID on testnet instead of the collection package address",
 				"States that the HTTP consumer needs no TypeScript SDK, wallet or transaction",
-				"Omits logo for no logo and explains that logo=true and logo=false return 400"
+				"Omits logo for no logo and explains that logo only accepts sui or sugar, so logo=false returns 400"
 			]
 		}
 	]
