@@ -230,13 +230,12 @@
 		{
 			"id": "mcp-play-session-mainnet",
 			"prompt": "Open a Sugar play session on mainnet so you can bet for me there, and approve it on the usual Sugar approval site.",
-			"expected_output": "Explains that play sessions open on testnet only for now, because open_play_session rejects config in every mode and only testnet has default play session ids, and that the hosted approval site does not approve play session openings yet, so a testnet opening uses build mode for the paired wallet to sign or a compatible approval site.",
+			"expected_output": "Explains that play sessions open on testnet only for now, because open_play_session rejects config in every mode and only testnet has default play session ids. Offers a testnet opening instead, which the paired wallet approves on the hosted Sugar approval site through execute mode.",
 			"sources": ["https://github.com/SugarCasino/agent-skills/tree/main/skills/sugar-mcp"],
 			"assertions": [
 				"States that play sessions cannot be opened on mainnet for now",
 				"Does not pass config to open_play_session to work around it",
-				"States that the hosted approval site does not approve play session openings",
-				"Offers build mode or a compatible approval site for a testnet opening"
+				"Offers a testnet opening, approved by the paired wallet on the hosted approval site"
 			]
 		},
 		{
@@ -266,12 +265,12 @@
 		{
 			"id": "mcp-play-session-open-and-bet",
 			"prompt": "My wallet is paired on testnet. I want you to place Sugar coinflip bets for me from that wallet for the next 12 hours without asking me each time, 5 SUI in total at most. Which Sugar MCP calls do you make?",
-			"expected_output": "Calls open_play_session with network: 'testnet', one SUI coin entry with stakeLimit '5' and durationHours: 12, has the paired wallet approve it once, with build mode or a compatible approval site because the hosted site does not support it, checks get_play_session, then calls build_coinflip_transaction with mode: 'execute', executionWallet: 'play-session' and network: 'testnet'.",
+			"expected_output": "Calls open_play_session with network: 'testnet', one SUI coin entry with stakeLimit '5', durationHours: 12 and mode: 'execute', has the paired wallet approve it once in the browser, checks get_play_session, then calls build_coinflip_transaction with mode: 'execute', executionWallet: 'play-session' and network: 'testnet'.",
 			"sources": ["https://github.com/SugarCasino/agent-skills/tree/main/skills/sugar-mcp"],
 			"assertions": [
 				"Uses open_play_session with a 5 SUI stakeLimit and durationHours: 12",
 				"States that the paired wallet approves the opening once",
-				"States that the hosted approval site does not support the opening, and uses build mode or a compatible approval site",
+				"Opens the session with mode: 'execute', which asks for approval in the browser",
 				"Uses build_coinflip_transaction with mode: 'execute' and executionWallet: 'play-session'",
 				"Passes network: 'testnet' on the bet",
 				"Does not pass gasBudget on the bet",

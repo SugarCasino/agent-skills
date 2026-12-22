@@ -33,7 +33,7 @@
 ### `providerUrl`
 
 - Overrides the Sui gRPC endpoint for reads, `read-only`, `build`, and `dry-run`. Omit it to use the default provider.
-- Must be a public HTTPS endpoint. MCP rejects localhost and loopback, private, link-local, unspecified, or other reserved addresses, and host names that resolve to a private address.
+- Must be a public HTTPS endpoint. MCP rejects localhost and loopback, private, link-local, unspecified, or other reserved addresses, and host names that resolve to a private address. Requests to it do not follow redirects, so pass the final URL.
 
 ### `config`
 

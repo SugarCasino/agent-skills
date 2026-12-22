@@ -23,7 +23,7 @@ Every tool here needs a paired wallet (`sugar_login`) on the target network.
 ## Availability
 
 - Play sessions have default ids on testnet only. `open_play_session` rejects `config`, so no session can be opened on mainnet for now.
-- The hosted approval site does not support these transactions, so `execute` of the paired-wallet tools fails there. Configure a compatible approval site, or use `build` and have the paired wallet sign the bytes.
+- `execute` of the paired-wallet tools opens the hosted approval site, where the paired wallet reviews and signs. Follow the request with `get_execution_status`.
 
 ## Open
 

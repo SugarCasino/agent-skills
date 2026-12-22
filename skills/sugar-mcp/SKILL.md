@@ -160,7 +160,7 @@ Referral reads:
 - Keep MCP read-only with respect to user assets unless the user explicitly asks for `execute` mode or a play session.
 - Paired-wallet `execute` opens browser approval.
 - Play-session `execute` signs and submits without a browser approval, within the stake limit and expiry the paired wallet approved. It works for the 7 standard games only; PvP Coinflip and SweetHouse tools take no `executionWallet`. Confirm the stake with the user as for any bet.
-- Play sessions open on testnet only for now, and the hosted approval site does not approve an opening yet: use `build` and have the paired wallet sign the bytes, or configure a compatible approval site.
+- Play sessions open on testnet only for now. The paired wallet approves the opening on the hosted approval site with `execute`.
 - Pass `network` explicitly whenever the target network matters. Play-session execution requires it.
 - `execute` mode, with any wallet, rejects `config` and `providerUrl` and uses the trusted Sugar configuration and provider. Use `build` or `dry-run` to inspect a custom configuration. When the user asks to execute with their own provider or configuration, explain this and ask whether to execute on the trusted provider or stay in `build` or `dry-run`: they chose that endpoint, so replacing it is their decision.
 - Pass partner attribution as top-level `partner` (forwarded through `sugar({ partner })`) on standard game tools (except play-session bets, which use the partner recorded at opening), PvP Coinflip create or join, and `open_play_session`, never as `metadata.partner` or `metadata.referrer`. Other tools reject `partner`.
