@@ -96,7 +96,7 @@ const outfit = buildRunnerAccessories({ color: '#ec7da6', number: 3, mirrorBib: 
 
 - `color` is a six-digit hex value with a leading `#`, such as `'#ec7da6'`. `number` (the bib) is an integer from 1 to 99. Invalid values fall back to library defaults.
 - Set `mirrorBib` when the consumer mirrors the whole character.
-- The helper supports both species and preserves separate leg layers.
+- Both species use the same runner kit options. The shirt sleeves follow their own arms, and each shoe follows its leg.
 
 ### Kits in `renderOptions.kit`
 
@@ -117,7 +117,7 @@ A custom `SoccerTeamKit` from `/kits` contains:
 ### Gestures
 
 - The shared static `gesture` prop accepts `'thumbs_up'`, `'thumbs_down'`, and `'point'`, listed in `SUIFREN_GESTURES`. Build gesture selectors from that list.
-- Gestures work on both full-body species and both image renderers.
+- Gestures work on both full-body species and both image renderers. Shirts and runner kits follow the raised arm automatically.
 - A held object takes precedence over a gesture.
 - Head portraits ignore gestures.
 - Static gestures do not require an animation timeline.

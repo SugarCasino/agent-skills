@@ -22,11 +22,12 @@
 		},
 		{
 			"id": "suifrens-display-runner-and-gesture",
-			"prompt": "Show how to add a mirrored pink runner kit and a thumbs-down bullshark.",
+			"prompt": "Show how to add a mirrored pink runner kit and a thumbs-down bullshark. Do I need to attach the sleeves separately for animation?",
 			"assertions": [
 				"Imports buildRunnerAccessories from /kits",
 				"Uses a six-digit hex color and mirrorBib: true",
-				"Uses the shared gesture prop with thumbs_down"
+				"Uses the shared gesture prop with thumbs_down",
+				"Explains that the returned kit includes sleeves that follow their respective arms during animation and in the static thumbs-down pose"
 			]
 		},
 		{

@@ -2,10 +2,44 @@
 
 ## Preset names and loading
 
-- Validate built-in core and battle preset names with `satisfies AnimationPresetName`, imported from `/animation`. The union follows every registered preset catalogue.
+- Validate built-in preset names with `satisfies AnimationPresetName`, imported from `/animation`. The union follows every registered preset catalogue.
 - Lookup APIs still accept dynamic strings and return no sequence for unknown names.
 - Renderers play core presets immediately and load each deferred catalogue on first use. Requests share that catalogue load, and a failed load can be retried independently.
 - Synchronous `/animation` helpers use the full catalogue.
+
+| Motion | Presets |
+| --- | --- |
+| Greeting | `wave`, `waveRight`, `doubleWave` |
+| Greeting with raised arms at the end | `waveRightHeld`, `doubleWaveHeld` |
+| Social gestures | `fistPump`, `shimmy`, `salute`, `bow` |
+| Brief movement from rest | `idleCurious`, `idleNod`, `idleFidget`, `idleGreeting`, `idlePeek` |
+| Sit, pause and rise | `sitRelaxed` |
+| Walking head and legs | `walkLite` |
+| Full stride with adjustable `playback.speed` | `walk`, `run`, `sprint` |
+| Paired motions with matching end and start poses | `sit` → `stand`, `slide` → `crouch`, `knockdown` → `revive` |
+
+For a single greeting that keeps its raised arm, use `animation={{ preset: 'waveRightHeld', holdOnComplete: true }}`. Keep the scene's choice of expressions, prop timing and world movement in the consumer.
+
+## Still poses from motion
+
+Call `sampleAnimationSequence(sequence, timeMs)` with the authored time in milliseconds. It returns a `Map` from animated part to its interpolated pose. Adjusting a sampled pose leaves the source sequence unchanged, even at exact keyframes.
+
+```ts
+import {
+	getPresetSequence,
+	sampleAnimationSequence,
+} from '@sugarcasino/suifrens-display-system/animation';
+
+const wave = getPresetSequence('waveRightHeld');
+const still = wave && {
+	duration: 0,
+	tracks: Array.from(sampleAnimationSequence(wave, wave.duration / 2), ([part, pose]) => ({
+		part,
+		keyframes: [{ at: 0, pose }],
+	})),
+};
+// Render with animation={still ? { sequence: still, holdOnComplete: true } : null}.
+```
 
 ## Accessories during playback
 
@@ -17,27 +51,28 @@
 ```ts
 import type { AnimationSequence } from '@sugarcasino/suifrens-display-system/animation';
 
-const nod = {
-	name: 'nod',
+const inspectProp = {
+	name: 'inspectProp',
 	duration: 600,
 	tracks: [
 		{
 			part: 'head',
 			keyframes: [
 				{ at: 0, pose: { rotate: 0 } },
-				{ at: 300, pose: { rotate: 8 }, ease: 'easeInOut' },
+				{ at: 300, pose: { rotate: 8, translate: { x: 4, y: 1 } }, ease: 'easeInOut' },
 				{ at: 600, pose: { rotate: 0 } },
 			],
 		},
 	],
 } satisfies AnimationSequence;
-// Use animation={{ sequence: nod, playback: { iterations: 1 } }}.
+// Use animation={{ sequence: inspectProp, playback: { iterations: 1 } }}.
 ```
 
 - Sequence `duration` and keyframe `at` values use milliseconds.
 - Parts: `body`, `head`, `leftArm`, `rightArm`, `leftLeg`, `rightLeg`, `tail`, `fin`.
 - Check the species' registered parts before relying on a `tail` or `fin`.
 - Poses support rotation, translation and scale.
+- On an arm track, set `armRoll: true` to turn the native hand and arm artwork at that keyframe while keeping the shoulder and grip in place. The other parts ignore this field.
 - Keep animation in the library's part system so attached accessories follow their body parts.
 
 Part detection:
@@ -57,9 +92,11 @@ Part detection:
 | --- | --- | --- |
 | `'static'` (default) | Keeps the standing footprint at its usual size and position. | Custom sequences that omit the field |
 | `'projected'` | Projects the body's transformations onto the ground, following horizontal movement and rotation. | `death`, `death2`, `death3` |
-| `'airborne'` | Shrinks and fades the footprint as the body rises. Animate negative `translate.y` on the `body` track and return to zero on landing. | `jump`, `walkJumpSit` |
+| `'airborne'` | Shrinks and fades the footprint as the body rises. Animate negative `translate.y` on the `body` track and return to zero on landing. | `jump`, `walkJumpSit`, `celebrate`, `jackpot` |
 
 ## Duels
+
+Built-in strikes (`punch`, `kick`, `melee`) trigger the reaction halfway through the attack. Set `target.delayMs` to override the contact time. Other attacks use a 140 ms default.
 
 Import from `/battle`:
 

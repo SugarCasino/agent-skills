@@ -19,8 +19,8 @@ metadata:
 
 1. Confirm the task needs motion. Character attributes, renderers, accessories and static gestures need no animation timeline; use [suifrens-display](../suifrens-display/SKILL.md) for them.
 2. Configure `SuiFrenImage` playback as described in [Image playback](#image-playback).
-3. Import animation types, `getPresetSequence` and `getPresetDurationMs` from `/animation`. It also exports `normalizePlayback`, `clamp` and `nowMs`. Do not copy them.
-4. Read [references/sequences-and-duels.md](references/sequences-and-duels.md) before writing a custom sequence, a ground shadow or a duel.
+3. Use a built-in preset for reusable motion. Import animation types, `getPresetSequence`, `getPresetDurationMs` and `sampleAnimationSequence` from `/animation`. It also exports `normalizePlayback`, `clamp` and `nowMs`.
+4. Read [references/sequences-and-duels.md](references/sequences-and-duels.md) for shared presets, sampled still poses, custom sequences, ground shadows and duels.
 
 ## Image playback
 
@@ -48,12 +48,13 @@ The `SuiFrenImage` from both entry points accepts a single `animation` object wi
 
 - `iterations`: counts directional passes. Defaults to one. Accepts `'infinite'`.
 - `alternate: true`: reverses every other pass.
-- `speed`: keep it in `playback`.
+- Change `playback.speed` on a running `sprint` to adjust the pace while preserving the stride. Keep `trigger` stable. Leave `alternate` off for forward gaits.
 
 Other controls, all inside `animation`:
 
 - `trigger`: changing it restarts the timeline, which replays an action without remounting the character.
-- `direction`, `startAt`, `holdOnComplete`, `transitionMs`.
+- Set `playState` to `'paused'` and `startAt` to `'end'` for a static final pose. Set `direction` to `'reverse'` for backwards playback.
+- Use `transitionMs` to adjust the blend between running sequences. The default is 140 ms. Zero gives an immediate cut.
 
 ## Gotchas
 
@@ -61,7 +62,7 @@ Other controls, all inside `animation`:
 - Changing `trigger` does not start an `'idle'` animation. Switch `playState` to `'running'` (or omit it) when the action happens.
 - Read preset timing with `getPresetDurationMs(preset, playback)` instead of copying duration constants, so timing stays in sync with the library.
 - Validate preset names, because `getPresetSequence` can return `undefined` and the duration helper returns `null` for unknown presets or infinite playback. Do not promise a preset based only on a natural-language action name.
-- Storybook labels the three death previews `(Loop)` and sets `playback.iterations` to `'infinite'` for them. For a single defeat in a game, use `animation={{ preset: 'death', holdOnComplete: true }}` to play once and keep the landing pose. The other variants are `death2` and `death3`.
+- For a single defeat, use `animation={{ preset: 'death', holdOnComplete: true }}` to play once and keep the landing pose. The other variants are `death2` and `death3`.
 
 ## Implementation checklist
 
