@@ -2,8 +2,9 @@
 
 ## Preset names and loading
 
-- Validate built-in preset names with `satisfies AnimationPresetName`, imported from `/animation`. The union follows every registered preset catalogue.
-- Lookup APIs still accept dynamic strings and return no sequence for unknown names.
+- Animation configs, duel steps, `getPresetSequence` and `getPresetDurationMs` accept only `AnimationPresetName`, exported from `/animation`. The union follows every registered preset catalogue, so TypeScript reports a misspelled name.
+- `getPresetSequence` returns the sequence directly, with no `undefined` to handle.
+- Map outside input, such as a query parameter, to known names before passing it on. A cast hides an unknown name, which has no sequence at runtime.
 - Renderers play core presets immediately and load each deferred catalogue on first use. Requests share that catalogue load, and a failed load can be retried independently.
 - Synchronous `/animation` helpers use the full catalogue.
 
@@ -22,7 +23,7 @@ For a single greeting that keeps its raised arm, use `animation={{ preset: 'wave
 
 ## Still poses from motion
 
-Call `sampleAnimationSequence(sequence, timeMs)` with the authored time in milliseconds. It returns a `Map` from animated part to its interpolated pose. Adjusting a sampled pose leaves the source sequence unchanged, even at exact keyframes.
+Call `sampleAnimationSequence({ sequence, time })` with the authored time in milliseconds. It returns a `Map` from animated part to its interpolated pose. Adjusting a sampled pose leaves the source sequence unchanged, even at exact keyframes.
 
 ```ts
 import {
@@ -31,14 +32,17 @@ import {
 } from '@sugarcasino/suifrens-display-system/animation';
 
 const wave = getPresetSequence('waveRightHeld');
-const still = wave && {
+const still = {
 	duration: 0,
-	tracks: Array.from(sampleAnimationSequence(wave, wave.duration / 2), ([part, pose]) => ({
-		part,
-		keyframes: [{ at: 0, pose }],
-	})),
+	tracks: Array.from(
+		sampleAnimationSequence({ sequence: wave, time: wave.duration / 2 }),
+		([part, pose]) => ({
+			part,
+			keyframes: [{ at: 0, pose }],
+		}),
+	),
 };
-// Render with animation={still ? { sequence: still, holdOnComplete: true } : null}.
+// Render with animation={{ sequence: still, holdOnComplete: true }}.
 ```
 
 ## Accessories during playback
@@ -74,6 +78,17 @@ const inspectProp = {
 - Poses support rotation, translation and scale.
 - On an arm track, set `armRoll: true` to turn the native hand and arm artwork at that keyframe while keeping the shoulder and grip in place. The other parts ignore this field.
 - Keep animation in the library's part system so attached accessories follow their body parts.
+
+Part pivots:
+
+- `ANIMATION_PART_PIVOTS` gives the point each part rotates around, as `{ x, y }` in SVG units of the full-detail canvas. Read it to line up a prop or an overlay with a joint instead of copying coordinates.
+- The values describe the resting character. Pose rotations already use them, so leave the pivot out of keyframes.
+
+```ts
+import { ANIMATION_PART_PIVOTS } from '@sugarcasino/suifrens-display-system/animation';
+
+const { x, y } = ANIMATION_PART_PIVOTS.leftArm; // shoulder joint
+```
 
 Part detection:
 

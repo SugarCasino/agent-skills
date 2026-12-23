@@ -19,8 +19,8 @@ metadata:
 
 1. Confirm the task needs motion. Character attributes, renderers, accessories and static gestures need no animation timeline; use [suifrens-display](../suifrens-display/SKILL.md) for them.
 2. Configure `SuiFrenImage` playback as described in [Image playback](#image-playback).
-3. Use a built-in preset for reusable motion. Import animation types, `getPresetSequence`, `getPresetDurationMs` and `sampleAnimationSequence` from `/animation`. It also exports `normalizePlayback`, `clamp` and `nowMs`.
-4. Read [references/sequences-and-duels.md](references/sequences-and-duels.md) for shared presets, sampled still poses, custom sequences, ground shadows and duels.
+3. Use a built-in preset for reusable motion. Import animation types, `getPresetSequence`, `getPresetDurationMs` and `sampleAnimationSequence` from `/animation`. It also exports `ANIMATION_PART_PIVOTS`, `normalizePlayback`, `clamp` and `nowMs`.
+4. Read [references/sequences-and-duels.md](references/sequences-and-duels.md) for shared presets, sampled still poses, custom sequences, part pivots, ground shadows and duels.
 
 ## Image playback
 
@@ -61,7 +61,8 @@ Other controls, all inside `animation`:
 - Head-only portraits ignore gestures.
 - Changing `trigger` does not start an `'idle'` animation. Switch `playState` to `'running'` (or omit it) when the action happens.
 - Read preset timing with `getPresetDurationMs(preset, playback)` instead of copying duration constants, so timing stays in sync with the library.
-- Validate preset names, because `getPresetSequence` can return `undefined` and the duration helper returns `null` for unknown presets or infinite playback. Do not promise a preset based only on a natural-language action name.
+- Type preset names held in your own variables as `AnimationPresetName`, because configs, duel steps and lookups reject a plain `string`. Do not promise a preset based only on a natural-language action name.
+- `getPresetDurationMs` returns `null` for infinite playback, so handle that case before scheduling a timer.
 - For a single defeat, use `animation={{ preset: 'death', holdOnComplete: true }}` to play once and keep the landing pose. The other variants are `death2` and `death3`.
 
 ## Implementation checklist

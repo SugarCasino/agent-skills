@@ -16,10 +16,19 @@
 			"prompt": "I have a Suifren greeting that should wave its right arm once and then hold it up. For reduced motion, show a still from halfway through that same greeting. What should I pass to SuiFrenImage? Can I tweak that sampled pose without changing the original wave?",
 			"assertions": [
 				"Uses preset waveRightHeld with one iteration by default or explicitly and holdOnComplete true",
-				"Reads the same preset through getPresetSequence and handles an undefined lookup result",
-				"Imports sampleAnimationSequence from /animation and samples at half the preset's authored duration",
+				"Reads the same preset through getPresetSequence",
+				"Imports sampleAnimationSequence from /animation and calls it with { sequence, time } at half the preset's authored duration",
 				"Uses the sampled part poses as zero-duration keyframes with holdOnComplete true for the still",
 				"Explains that editing the sampled pose leaves the original sequence unchanged"
+			]
+		},
+		{
+			"id": "suifrens-animation-part-pivot",
+			"prompt": "I'm drawing a glow on my Suifren's left shoulder, inside the same full-detail SVG canvas. Where do I get the coordinates of the joint the arm turns around, without measuring them by hand?",
+			"assertions": [
+				"Imports ANIMATION_PART_PIVOTS from /animation",
+				"Reads the leftArm entry's x and y instead of hardcoding coordinates",
+				"States that the values are SVG units of the full-detail canvas"
 			]
 		},
 		{
