@@ -41,7 +41,6 @@ The `SuiFrenImage` from both entry points accepts a single `animation` object wi
 - `'idle'`: do not start.
 - `'running'`
 - `'paused'`
-- `'stopped'`
 - Omitted: playback starts.
 
 `playback` fields:
@@ -60,7 +59,7 @@ Other controls, all inside `animation`:
 
 - Head-only portraits ignore gestures.
 - Changing `trigger` does not start an `'idle'` animation. Switch `playState` to `'running'` (or omit it) when the action happens.
-- Read preset timing with `getPresetDurationMs(preset, playback)` instead of copying duration constants, so timing stays in sync with the library.
+- Read preset timing with `getPresetDurationMs({ preset, playback })` instead of copying duration constants, so timing stays in sync with the library.
 - Type preset names held in your own variables as `AnimationPresetName`, because configs, duel steps and lookups reject a plain `string`. Do not promise a preset based only on a natural-language action name.
 - `getPresetDurationMs` returns `null` for infinite playback, so handle that case before scheduling a timer.
 - For a single defeat, use `animation={{ preset: 'death', holdOnComplete: true }}` to play once and keep the landing pose. The other variants are `death2` and `death3`.
