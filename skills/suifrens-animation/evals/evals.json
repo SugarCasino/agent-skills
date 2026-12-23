@@ -12,6 +12,17 @@
 			]
 		},
 		{
+			"id": "suifrens-animation-shared-greeting",
+			"prompt": "I have a Suifren greeting that should wave its right arm once and then hold it up. For reduced motion, show a still from halfway through that same greeting. What should I pass to SuiFrenImage? Can I tweak that sampled pose without changing the original wave?",
+			"assertions": [
+				"Uses preset waveRightHeld with one iteration by default or explicitly and holdOnComplete true",
+				"Reads the same preset through getPresetSequence and handles an undefined lookup result",
+				"Imports sampleAnimationSequence from /animation and samples at half the preset's authored duration",
+				"Uses the sampled part poses as zero-duration keyframes with holdOnComplete true for the still",
+				"Explains that editing the sampled pose leaves the original sequence unchanged"
+			]
+		},
+		{
 			"id": "suifrens-animation-duel",
 			"prompt": "Script a left-side punch with 2 damage after 140ms then three victory passes. How do I connect it to the health bars?",
 			"assertions": [
@@ -41,12 +52,21 @@
 			]
 		},
 		{
+			"id": "suifrens-animation-sprint",
+			"prompt": "The runner is already sprinting and needs to slow to 0.7× without restarting or reversing. Then the character should fall, stay down, and get back up on a second cue. Which props and presets should I use?",
+			"assertions": [
+				"Uses sprint with infinite forward iterations and sets playback.speed to 0.7",
+				"Preserves trigger and the mounted character when changing speed",
+				"Plays knockdown once with holdOnComplete true, then switches to revive"
+			]
+		},
+		{
 			"id": "suifrens-animation-death-preview",
-			"prompt": "Storybook repeats Death (Alt 3). In my game I want that fall to play once and stay down with its ground shadow. What props do I need?",
+			"prompt": "I want the third death animation to play once and stay down with its ground shadow. What props do I need?",
 			"assertions": [
 				"Uses preset death3 and enables the image shadow",
 				"Uses one iteration explicitly or by default and sets holdOnComplete to true",
-				"Explains that looping belongs to the preview and the preset supplies projected shadow behavior"
+				"Explains that the preset supplies projected shadow behavior and the final pose stays in place until the next cue"
 			]
 		}
 	]
