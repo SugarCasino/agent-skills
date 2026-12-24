@@ -103,10 +103,10 @@ Read parameters before presenting or validating live stake limits, RTP, or game 
 const parameters = await client.sugar.getGameParameters({ game, coinType });
 ```
 
-- Generated Move float fields come back as JavaScript numbers.
+- Move float fields (multipliers, Keno `paytable`, `min_rtp` and `max_rtp`) come back as JavaScript numbers: use them without `fromMoveFloat`. `u64` fields, such as `min_stake`, come back as decimal strings: convert them with `BigInt`.
 - Pass `ignoreCache: true` when a fresh on-chain read is needed.
 - Every game publishes `min_stake` and `max_stake`. The game reference lists its other useful fields.
-- For games with a `configId` (keno, plinko, soccer, wheel), take it from live `parameters.configs`. Do not duplicate configuration constants in app code.
+- For games with a `configId` (keno, plinko, soccer, wheel), take it from live `parameters.configs`. Each `configs.contents` entry is `{ key, value }`: `key` is the `configId`, and `value` holds the config's own `min_stake`, `max_stake` and `is_playable`. Offer only playable configs. Do not duplicate configuration constants in app code.
 - Take supported coin types and decimals from `client.sugar.getConfig().coins`, not from game parameters.
 
 ## Bet results

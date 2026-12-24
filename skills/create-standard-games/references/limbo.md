@@ -23,6 +23,7 @@ Rules:
 
 - `min_target_multiplier`
 - `max_target_multiplier`
+- `min_rtp` and `max_rtp`
 - `max_number_of_games`: maximum `betCount`
 
 ## Transaction

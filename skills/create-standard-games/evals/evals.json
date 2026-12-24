@@ -82,6 +82,98 @@
 			]
 		},
 		{
+			"id": "standard-coinflip-live-parameters",
+			"prompt": "Write a function that checks a Sugar Coinflip stake in SUI against the current limits before we build the bet. We also let players choose how many flips to play at once: which maximum do I read for that?",
+			"expected_output": "Reads min_stake and max_stake with client.sugar.getGameParameters({ game: 'coinflip', coinType }), converts these decimal strings with BigInt before comparing them with the base-unit stake, and says that Coinflip publishes no maximum betCount.",
+			"sources": [
+				"https://github.com/SugarCasino/agent-skills/tree/main/skills/create-standard-games"
+			],
+			"assertions": [
+				"Uses client.sugar.getGameParameters with game 'coinflip' and a coinType",
+				"Compares the stake with min_stake and max_stake",
+				"Converts min_stake and max_stake with BigInt before comparing them",
+				"States that Coinflip publishes no maximum betCount and does not invent a field for it"
+			]
+		},
+		{
+			"id": "standard-keno-live-parameters",
+			"prompt": "Build the data for our Sugar Keno setup screen in SUI: a config picker, how many numbers the player can pick, the board size, the maximum number of games and the RTP range of each config.",
+			"expected_output": "Reads client.sugar.getGameParameters({ game: 'keno', coinType }), maps the playable configs.contents entries with key as configId, and takes board_size, min_picks, max_picks, max_number_of_games, min_rtp and max_rtp from each entry's value, using the RTP floats as JavaScript numbers.",
+			"sources": [
+				"https://github.com/SugarCasino/agent-skills/tree/main/skills/create-standard-games"
+			],
+			"assertions": [
+				"Uses client.sugar.getGameParameters with game 'keno' and a coinType",
+				"Reads configs.contents entries as { key, value } and uses key as the configId",
+				"Offers only configs whose is_playable is true",
+				"Takes board_size, min_picks and max_picks from the config's value",
+				"Takes max_number_of_games from the config's value, not from the top-level parameters",
+				"Uses min_rtp and max_rtp as JavaScript numbers, without fromMoveFloat"
+			]
+		},
+		{
+			"id": "standard-limbo-live-parameters",
+			"prompt": "Our Sugar Limbo form for SUI needs the allowed target multiplier range, the RTP range and the maximum number of games. Write the function that loads them.",
+			"expected_output": "Reads client.sugar.getGameParameters({ game: 'limbo', coinType }) and returns min_target_multiplier, max_target_multiplier, min_rtp and max_rtp as the JavaScript numbers they already are, plus max_number_of_games converted from its decimal string.",
+			"sources": [
+				"https://github.com/SugarCasino/agent-skills/tree/main/skills/create-standard-games"
+			],
+			"assertions": [
+				"Uses client.sugar.getGameParameters with game 'limbo' and a coinType",
+				"Reads min_target_multiplier and max_target_multiplier",
+				"Reads min_rtp and max_rtp",
+				"Uses the multiplier and RTP values as JavaScript numbers, without fromMoveFloat or manual scaling",
+				"Reads max_number_of_games as the maximum betCount and converts it from a string with BigInt or Number"
+			]
+		},
+		{
+			"id": "standard-plinko-live-parameters",
+			"prompt": "Build the Sugar Plinko board picker for SUI: for each board, show the number of rows, the slot multipliers and the stake limits, and give me the maximum number of balls.",
+			"expected_output": "Reads client.sugar.getGameParameters({ game: 'plinko', coinType }), maps the playable configs.contents entries with key as configId, shows num_rows, multipliers and the config's own min_stake and max_stake, and reads max_number_of_balls from the top-level parameters.",
+			"sources": [
+				"https://github.com/SugarCasino/agent-skills/tree/main/skills/create-standard-games"
+			],
+			"assertions": [
+				"Uses client.sugar.getGameParameters with game 'plinko' and a coinType",
+				"Reads configs.contents entries as { key, value } and uses key as the configId",
+				"Offers only configs whose is_playable is true",
+				"Reads num_rows and multipliers from the config's value",
+				"Uses multipliers as JavaScript numbers, without fromMoveFloat",
+				"Takes the stake limits from the config's own min_stake and max_stake",
+				"Reads max_number_of_balls from the top-level parameters as the maximum betCount"
+			]
+		},
+		{
+			"id": "standard-range-live-parameters",
+			"prompt": "Our Sugar Range slider for SUI needs the smallest and largest zone it can select, the RTP range and the maximum number of games. Write the function that loads them.",
+			"expected_output": "Reads client.sugar.getGameParameters({ game: 'range', coinType }) and returns min_zone_size and max_zone_size converted from decimal strings, min_rtp and max_rtp as the JavaScript numbers they already are, and max_number_of_games converted from its decimal string.",
+			"sources": [
+				"https://github.com/SugarCasino/agent-skills/tree/main/skills/create-standard-games"
+			],
+			"assertions": [
+				"Uses client.sugar.getGameParameters with game 'range' and a coinType",
+				"Reads min_zone_size and max_zone_size and converts them from strings with BigInt or Number",
+				"Reads min_rtp and max_rtp as JavaScript numbers, without fromMoveFloat",
+				"Reads max_number_of_games as the maximum betCount"
+			]
+		},
+		{
+			"id": "standard-soccer-live-parameters",
+			"prompt": "Build the data for our Sugar Soccer screen in SUI: a config picker, a country list, and the multiplier to show on each shot zone of the selected config.",
+			"expected_output": "Reads client.sugar.getGameParameters({ game: 'soccer', coinType }), maps the playable configs.contents entries with key as configId, pairs shot_zone_ids with shot_zone_multipliers by index, and lists countries.contents with key as countryId and value as the country name.",
+			"sources": [
+				"https://github.com/SugarCasino/agent-skills/tree/main/skills/create-standard-games"
+			],
+			"assertions": [
+				"Uses client.sugar.getGameParameters with game 'soccer' and a coinType",
+				"Reads configs.contents entries as { key, value } and uses key as the configId",
+				"Offers only configs whose is_playable is true",
+				"Pairs shot_zone_ids with shot_zone_multipliers by index",
+				"Uses shot_zone_multipliers as JavaScript numbers, without fromMoveFloat",
+				"Lists countries from countries.contents with key as the countryId and value as the name"
+			]
+		},
+		{
 			"id": "standard-soccer-transaction",
 			"prompt": "Build a Sugar Soccer bet for the connected wallet. The player picked a Soccer configuration and shot zone from current on-chain metadata, typed their country as Brazil, and stakes 1 SUI.",
 			"expected_output": "Builds the transaction with client.sugar.tx.createGameBet({ game: 'soccer', ... }), passes owner, coinType, a base-unit stake, configId from parameters.configs, countryId as the key matching the user's country name in parameters.countries.contents, and shotZoneId from the selected config's shot_zone_ids without inventing numeric ids or manually building a Move call.",
