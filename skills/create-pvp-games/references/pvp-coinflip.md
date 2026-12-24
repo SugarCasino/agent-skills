@@ -56,6 +56,7 @@ const tx = client.sugar.tx.pvpCoinflip.createGame({
 });
 ```
 
+- Set `useGasCoin: false` when a sponsor pays the gas and the transaction spends native SUI: the gas coin belongs to the sponsor. The same applies to join.
 - Pass the creator's `side` and `isPrivate` unchanged.
 - Pass the base-unit `stake` as a safe integer `number` or a `bigint` from `0` through `2^64 - 1`.
 - A `stake` of another type throws `TypeError`. A fractional, unsafe, negative, or larger `stake` throws `RangeError`.

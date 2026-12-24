@@ -34,6 +34,7 @@ metadata:
 - Take supported coin metadata from `client.sugar.getConfig().coins`.
 - Pass the connected wallet address as `owner`.
 - Decode Move payloads with generated BCS helpers and game-specific SDK parsers.
+- A transaction can execute and still fail on-chain without throwing. Check `result.$kind === 'FailedTransaction'` before showing success. The reason is in `result.FailedTransaction.status.error?.message`.
 
 ## Implementation checklist
 

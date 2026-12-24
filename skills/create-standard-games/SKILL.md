@@ -72,7 +72,7 @@ Rules:
 - `stake`, `cashStake`, and `betCount` accept only a safe integer `number` or a `bigint` from `0` through `2^64 - 1`.
 - `cashStake` defaults to the game stake. Pass `0` or `0n` explicitly to request a zero wallet contribution, excluding gas.
 - `betCount` defaults to `1`. Before accepting a larger value, validate it against the maximum the game reference lists. Coinflip publishes none.
-- The SDK sources bet coins through Mysten coin intents, from both coin objects and the address balance. Set `useGasCoin` only to override Mysten's default native SUI coin intent behavior.
+- The SDK sources bet coins through Mysten coin intents, from both coin objects and the address balance. Set `useGasCoin: false` when a sponsor pays the gas and the transaction spends native SUI: the gas coin belongs to the sponsor. Otherwise omit it.
 - Do not pass coin object ids, split coins manually, or add custom bet coin callbacks.
 
 Errors:
@@ -141,6 +141,7 @@ if (parsed?.event === 'BetResultEvent' && event.bcs instanceof Uint8Array) {
 - Use the SDK public API. Do not invent transaction builders or copy Move call internals into app code.
 - A session bet is a normal `createGameBet` call with `session`. Do not move the player's funds to an app-held wallet to avoid prompts.
 - Do not model standard games with PvP builders, SweetHouse builders, or MCP transaction tool names.
+- A transaction can execute and still fail on-chain without throwing. Check `result.$kind === 'FailedTransaction'` before showing success. The reason is in `result.FailedTransaction.status.error?.message`.
 
 ## Implementation checklist
 

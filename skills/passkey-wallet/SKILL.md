@@ -128,6 +128,10 @@ const { signature } = await dAppKit.signPersonalMessage({
 	message: new TextEncoder().encode('Hi'),
 });
 const result = await dAppKit.signAndExecuteTransaction({ transaction });
+// A transaction can execute and still fail on-chain without throwing.
+if (result.$kind === 'FailedTransaction') {
+	throw new Error(result.FailedTransaction.status.error?.message ?? 'Transaction failed.');
+}
 ```
 
 - Signatures are Sui passkey signatures. Verify them with `verifyPersonalMessageSignature()` or `verifyTransactionSignature()` from `@mysten/sui/verify`.

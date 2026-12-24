@@ -243,7 +243,7 @@ const base64 = await client.sugar.serializeTransactionToBase64({
 ## Gotchas
 
 - Use only the public SDK entrypoints. Keep private exports and internal helpers out of app code.
-- Check the installed package documentation or source before choosing an unfamiliar API.
+- Check the installed package documentation or source before choosing an unfamiliar API. `@mysten/sui`, `@mysten/bcs` and dApp Kit ship docs for their installed version: start from `node_modules/@mysten/<package>/docs/llms-index.md`.
 - Do not import individual game builders from `@sugarcasino/sdk`, move builders out of `client.sugar.tx`, or rely on private package paths.
 - Each `client.sugar.getConfig()` call returns an independent snapshot, so changing its nested fields affects only that snapshot. Configure overrides through `sugar({ config })` when creating the extension.
 - The resolved `coins` dictionary has a null prototype. Check keys with `Object.hasOwn(coins, key)`. `Object.keys()`, `Object.values()`, and JSON serialization work as usual.

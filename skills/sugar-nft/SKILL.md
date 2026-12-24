@@ -32,6 +32,7 @@ metadata:
 - Derive the package and factory ids from the configured client in each environment. Do not copy them into application constants, because they differ per network.
 - The SDK has no higher-level catalog method.
 - Do not hand-write the mint Move target or price lookup.
+- A transaction can execute and still fail on-chain without throwing. Check `result.$kind === 'FailedTransaction'` before showing success. The reason is in `result.FailedTransaction.status.error?.message`.
 
 ## Implementation checklist
 

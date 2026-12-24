@@ -39,6 +39,7 @@ metadata:
 - Convert decimal UI amounts to base units before calling a builder, and use `bigint` once values leave the UI layer.
 - `amount` accepts a `bigint` or a safe integer `number` from `0` through `2^64 - 1`. Strings and other types throw `TypeError`. Fractional, unsafe, negative, or larger values throw `RangeError`.
 - Do not hard-code network-specific SweetHouse ids or duplicate supported coin metadata unless the runtime config requires it.
+- A transaction can execute and still fail on-chain without throwing. Check `result.$kind === 'FailedTransaction'` before showing success. The reason is in `result.FailedTransaction.status.error?.message`.
 
 ## Implementation checklist
 

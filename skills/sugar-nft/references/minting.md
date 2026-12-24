@@ -19,7 +19,7 @@ Optional:
 
 - `maxPrice`: the maximum mint price the user accepted, as a non-negative `bigint` in MIST. The cap excludes gas.
 - `gasBudget`
-- `useGasCoin`: pass it only when the app deliberately overrides Mysten's default native SUI coin intent behavior.
+- `useGasCoin`: set it to `false` when a sponsor pays the gas, because the gas coin belongs to the sponsor. Otherwise omit it.
 
 ## Builder behavior
 

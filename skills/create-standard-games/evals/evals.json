@@ -112,6 +112,7 @@
 				"Reads termsId and allowances with client.sugar.getPlaySession({ owner, session })",
 				"Bets with client.sugar.tx.createGameBet and a session option holding address, termsId and allowances",
 				"Keeps owner as the player and signs the bet with the session key",
+				"Checks the bet result for FailedTransaction before treating it as placed",
 				"Does not transfer the player's stake to a wallet held by the app"
 			]
 		},
