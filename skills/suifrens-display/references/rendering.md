@@ -103,7 +103,7 @@ const outfit = buildRunnerAccessories({ color: '#ec7da6', number: 3, mirrorBib: 
 - Put outfit options in `renderOptions.kit`, such as `{ type: 'runner', color: '#ec7da6', number: 3 }` or `{ type: 'soccer', country: 'FR', side: 'away' }`.
 - For soccer, choose either `country` for a catalogue preset or `team` for a custom soccer kit.
 - Keep football game country IDs separate from visual kit country codes.
-- `GLOBAL` is a built-in preset. Select it with `{ type: 'soccer', country: 'GLOBAL' }`, or reuse the resolved kit as `{ type: 'soccer', team: resolveSoccerTeamKit('GLOBAL') }`.
+- `GLOBAL` is a built-in preset. Select it with `{ type: 'soccer', country: 'GLOBAL' }`, or reuse the resolved kit as `{ type: 'soccer', team: resolveSoccerTeamKit({ team: 'GLOBAL' }) }`.
 
 A custom `SoccerTeamKit` from `/kits` contains:
 
