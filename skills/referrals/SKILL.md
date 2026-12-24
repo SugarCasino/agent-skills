@@ -93,6 +93,7 @@ Handle rejections as errors, separately from a `0n` amount.
 - Keep the same partner for the lifetime of a client. If attribution changes by campaign or session, select or create a client with the new partner before building transactions.
 - A referrer or partner existing does not mean anything is claimable.
 - Set `owner` to the wallet that will submit the claim and receive it.
+- A transaction can execute and still fail on-chain without throwing. Check `result.$kind === 'FailedTransaction'` before showing success. The reason is in `result.FailedTransaction.status.error?.message`.
 
 ## Implementation checklist
 

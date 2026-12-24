@@ -62,11 +62,11 @@ Other controls, all inside `animation`:
 - Read preset timing with `getPresetDurationMs({ preset, playback })` instead of copying duration constants, so timing stays in sync with the library.
 - Type preset names held in your own variables as `AnimationPresetName`, because configs, duel steps and lookups reject a plain `string`. Do not promise a preset based only on a natural-language action name.
 - `getPresetDurationMs` returns `null` for infinite playback, so handle that case before scheduling a timer.
+- Playback pauses on its own while the page is hidden, the image is off-screen or the user prefers reduced motion. Do not add your own visibility handling.
 - For a single defeat, use `animation={{ preset: 'death', holdOnComplete: true }}` to play once and keep the landing pose. The other variants are `death2` and `death3`.
 
 ## Implementation checklist
 
 - The consumer's typecheck and build pass.
 - In the browser, both species (when relevant) pause and resume, replay on trigger, complete finite playback, and mirror limbs at turn endpoints.
-- Playback integration changes handle visibility changes and unmount cleanup.
 - Duels have correct impact timing, damage, restart and reset, and victory iterations.

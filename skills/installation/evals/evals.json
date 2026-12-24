@@ -80,6 +80,17 @@
 				"States that a blank string throws TypeError",
 				"States that 1.5 throws RangeError"
 			]
+		},
+		{
+			"id": "installation-bundled-mysten-docs",
+			"prompt": "My Sugar app pins an exact @mysten/sui version and the online docs may describe a newer one. Where can my coding agent read the docs that match the installed version?",
+			"expected_output": "Points to node_modules/@mysten/sui/docs/llms-index.md, which ships with the installed package, and from there to the page for the task.",
+			"sources": ["https://github.com/SugarCasino/agent-skills/tree/main/skills/installation"],
+			"assertions": [
+				"Points to node_modules/@mysten/sui/docs/llms-index.md",
+				"States that these docs match the installed version",
+				"Does not tell the user to upgrade @mysten/sui to match the online docs"
+			]
 		}
 	]
 }

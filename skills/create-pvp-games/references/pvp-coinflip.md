@@ -16,6 +16,7 @@ Read parameters before presenting or validating current PvP stake limits or game
 const parameters = await client.sugar.getGameParameters({ game: 'pvp-coinflip', coinType });
 ```
 
+- Returns `min_stake` and `house_edge_bps`. PvP Coinflip publishes no maximum stake.
 - Pass `ignoreCache: true` when the lobby needs a fresh on-chain read.
 
 ## Actions
@@ -55,6 +56,7 @@ const tx = client.sugar.tx.pvpCoinflip.createGame({
 });
 ```
 
+- Set `useGasCoin: false` when a sponsor pays the gas and the transaction spends native SUI: the gas coin belongs to the sponsor. The same applies to join.
 - Pass the creator's `side` and `isPrivate` unchanged.
 - Pass the base-unit `stake` as a safe integer `number` or a `bigint` from `0` through `2^64 - 1`.
 - A `stake` of another type throws `TypeError`. A fractional, unsafe, negative, or larger `stake` throws `RangeError`.
@@ -123,8 +125,6 @@ const tx = client.sugar.tx.pvpCoinflip.cancelGame({
 
 - `client.sugar.getPvPCoinflipGames(options?)`: a single-page array of unresolved matches from the PvP registry on the active network.
 - `client.sugar.getPvPCoinflipGamesPage(options?)`: `{ games, cursor, hasNextPage }`, for continuation.
-
-Both read paths carry the provider's metadata.
 
 - Treat registry membership as the live pending-state signal. Joined and resolved games are removed from the registry and their `Game` objects are deleted; read the outcome from emitted events.
 - Pass each entry's `coin_type`, derived from the Move object type, as `coinType` when joining or canceling that match.

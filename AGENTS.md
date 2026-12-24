@@ -115,26 +115,8 @@ If a skill needs scripts:
 
 ## End-user installation
 
-Skills target the current published Sugar packages. Use the `beta` dist-tag while it is the supported channel and switch to `latest` when stable releases become the supported channel. Describe current behavior directly and keep version pins out of skill guidance.
+Skills follow the public APIs on the `main` branch of `SugarCasino/ts-sdks`. Use the `beta` dist-tag while it is the supported channel and switch to `latest` when stable releases become the supported channel. Describe current behavior directly and keep version pins out of skill guidance.
 
-Document installation through skills.sh-compatible commands:
-
-Browse available skills:
-
-```bash
-npx skills list SugarCasino/agent-skills --list
-```
-
-Install a specific skill:
-
-```bash
-npx skills add SugarCasino/agent-skills --skill sugar-mcp
-```
-
-Install all skills:
-
-```bash
-npx skills add SugarCasino/agent-skills
-```
+Document installation through skills.sh-compatible commands, as in the [README](README.md#installation).
 
 For manual installs, copy a skill folder into the target agent's native skills directory.

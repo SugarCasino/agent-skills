@@ -71,6 +71,19 @@
 				"Forwards the page cursor when hasNextPage is true and a cursor is available",
 				"Explains that skipped object failures can reduce the returned page length"
 			]
+		},
+		{
+			"id": "pvp-sponsored-join-result",
+			"prompt": "Our backend sponsors gas when a player joins a PvP coinflip match with a native SUI stake. What do I change in the join transaction, and how do I know the join really succeeded once the wallet returns a result?",
+			"expected_output": "Passes useGasCoin: false to client.sugar.tx.pvpCoinflip.joinGame because the gas coin belongs to the sponsor, and checks result.$kind === 'FailedTransaction' before showing the match as joined.",
+			"sources": ["https://github.com/SugarCasino/agent-skills/tree/main/skills/create-pvp-games"],
+			"assertions": [
+				"Passes useGasCoin: false to client.sugar.tx.pvpCoinflip.joinGame",
+				"Explains that the gas coin belongs to the sponsor",
+				"States that a transaction can execute and still fail on-chain without throwing",
+				"Checks result.$kind === 'FailedTransaction' (or result.FailedTransaction) before showing success",
+				"Does not pass stake to join"
+			]
 		}
 	]
 }

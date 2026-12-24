@@ -84,7 +84,11 @@ const betTx = client.sugar.tx.createGameBet({
 	side: 'tails',
 	session: { address: session, termsId: found.termsId, allowances: found.allowances },
 });
-await sessionKey.signAndExecuteTransaction({ transaction: betTx, client });
+const result = await sessionKey.signAndExecuteTransaction({ transaction: betTx, client });
+// A bet can execute and still fail on-chain without throwing.
+if (result.$kind === 'FailedTransaction') {
+	throw new Error(result.FailedTransaction.status.error?.message ?? 'Transaction failed.');
+}
 ```
 
 - `owner` stays the player. The SDK sets the session key as the sender.

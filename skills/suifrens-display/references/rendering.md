@@ -40,13 +40,12 @@ Attribute values:
 | --- | --- |
 | `mainColor`, `secondaryColor` | palette keys from `COLORS` in `/colors`, without a leading `#` |
 | skins | `SUIFREN_SKINS` from `/attributes` |
-| ear shapes | `EAR_GENE_TO_EAR_SHAPE` from `/attributes` |
+| ear shapes | `CAPY_EAR_SHAPES` from `/attributes`; `EAR_GENE_TO_EAR_SHAPE` maps an ear gene to its shape |
 | bullshark fin styles | `BULLSHARK_FIN_STYLES` from `/attributes` |
 | gestures | `SUIFREN_GESTURES` and `SuiFrenGesture` from `/attributes` |
 | expressions | `ALL_EXPRESSIONS`, `POSITIVE_EXPRESSIONS`, or `NEGATIVE_EXPRESSIONS` from `/expressions` |
 | shared color, skin and expression fields | `SuiFrenAppearance` from `/attributes` |
 
-- Each color has one key. Chino is `d5cbb1`, and there is no underscore-prefixed variant.
 - Write hexadecimal color literals in lowercase, including values without `#`.
 - Both species share the `SuiFrenSkin` and `SuiFrenExpression` types.
 - Preserve the original spelling of catalogue values.
@@ -82,7 +81,7 @@ Accessory `renderOptions`, supported in both renderers:
 
 Exports:
 
-- `/accessories`: `ACCESSORIES`, `VIP_CROWN_ACCESSORIES`, `VIP_CROWN_ACCESSORY_NAMES`, `getAccessoriesByType`.
+- `/accessories`: `ACCESSORIES`, `ACCESSORY_TYPES` (the accepted `type` values), `VIP_CROWN_ACCESSORIES`, `VIP_CROWN_ACCESSORY_NAMES`, `getAccessoriesByType`.
 - `/kits`: `buildRunnerAccessories`, `resolveRunnerKit`, `SOCCER_TEAM_KITS`, `resolveSoccerCountryCode`, `resolveSoccerTeamKit`, and the types `RunnerKitOptions`, `SoccerTeamKit`, `SoccerTeamPattern`, `SoccerTeamSide`, `SoccerTeamCountryCode`.
 
 ### Runner kit
@@ -128,7 +127,6 @@ Select rendered elements only through these `data-suifren-*` attributes:
 
 - `data-suifren-gesture`: uses the React prop values verbatim, for example `[data-suifren-gesture="thumbs_up"]`.
 - `data-suifren-animation-part`: on animated body, head, limb, tail and fin groups.
-- `data-suifren-boot-side="left"` or `"right"`: on goth boots.
+- `data-suifren-boot-side="left"` or `"right"`: on goth boots rendered by `/embed`.
 
-- Runner kit artwork carries no marker attribute.
-- Do not query internal ids or transform matrices, because unreferenced artwork ids are removed.
+Internal ids and transform matrices are not a public API, so do not query them.

@@ -101,7 +101,7 @@
 		{
 			"id": "standard-play-session-open-and-bet",
 			"prompt": "Players complain about approving every Sugar coinflip in their wallet. On testnet, let them approve once, then play up to 10 SUI in total over the next 24 hours without prompts. Show only the code that opens the session and places a bet.",
-			"expected_output": "Creates a session key stored before signing, opens a play session with client.sugar.tx.playSession.open signed once by the player's wallet, with stakeLimit 10_000_000_000n, an expiresAtMs 24 hours ahead and a gasFloat, finds it with getPlaySession, and places bets with createGameBet({ ..., session }) signed by the session key.",
+			"expected_output": "Creates a session key stored before signing, opens a play session with client.sugar.tx.playSession.open signed once by the player's wallet, with stakeLimit 10_000_000_000n, an expiresAtMs 24 hours ahead and a gasFloat, finds it with getPlaySession, and places bets with createGameBet({ ..., session }) signed by the session key, checking each bet result for FailedTransaction.",
 			"sources": [
 				"https://github.com/SugarCasino/agent-skills/tree/main/skills/create-standard-games"
 			],
@@ -112,6 +112,7 @@
 				"Reads termsId and allowances with client.sugar.getPlaySession({ owner, session })",
 				"Bets with client.sugar.tx.createGameBet and a session option holding address, termsId and allowances",
 				"Keeps owner as the player and signs the bet with the session key",
+				"Checks the bet result for FailedTransaction before treating it as placed",
 				"Does not transfer the player's stake to a wallet held by the app"
 			]
 		},
@@ -128,6 +129,21 @@
 				"Passes an empty allowances list to end after the revocation, or ends before revoking",
 				"States that revoke alone does not return the SUI on the session key",
 				"Keeps the session key until the refund succeeded"
+			]
+		},
+		{
+			"id": "standard-sponsored-bet-result",
+			"prompt": "Our backend sponsors the gas of Sugar coinflip bets staked in native SUI. Show the options I pass to the bet builder. A player also saw \"Bet placed\" for a transaction the explorer marks as failed, and nothing was thrown. What did we miss?",
+			"expected_output": "Passes useGasCoin: false to client.sugar.tx.createGameBet so the stake does not come from the sponsor's gas coin, and checks result.$kind === 'FailedTransaction' after execution, because a transaction can fail on-chain without throwing.",
+			"sources": [
+				"https://github.com/SugarCasino/agent-skills/tree/main/skills/create-standard-games"
+			],
+			"assertions": [
+				"Passes useGasCoin: false to client.sugar.tx.createGameBet",
+				"Explains that the gas coin belongs to the sponsor",
+				"States that a transaction can execute and still fail on-chain without throwing",
+				"Checks result.$kind === 'FailedTransaction' (or result.FailedTransaction) before showing success",
+				"Does not split tx.gas or pass explicit coin object ids"
 			]
 		}
 	]

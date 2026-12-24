@@ -13,7 +13,7 @@ Required:
 Optional:
 
 - `gasBudget`
-- `useGasCoin`: omit it to keep Mysten's default native SUI coin intent behavior; set it only when the app needs to override that.
+- `useGasCoin`: set it to `false` when a sponsor pays the gas of a native SUI deposit, because the gas coin belongs to the sponsor. Otherwise omit it.
 
 ```ts
 const tx = client.sugar.tx.sweetHouse.deposit({

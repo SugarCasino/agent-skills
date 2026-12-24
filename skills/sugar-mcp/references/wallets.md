@@ -38,7 +38,7 @@ Login and logout tool inputs, matching the CLI bridge options:
 - `network`
 - `timeoutMs`: at most 30 minutes.
 - `maxBodyBytes`: at most 1048576.
-- `open: false` is rejected because the bridge page always opens in the browser. To get the URL instead, have the user run `sugar login --no-open` in a terminal.
+- `open: false` is rejected because the bridge page always opens in the browser. To get the URL instead, have the user run `npx -y @sugarcasino/mcp@beta login --no-open` in a terminal.
 
 Limits:
 
@@ -65,7 +65,7 @@ To bet without an approval per bet, open a [play session](play-sessions.md). Its
 ## Errors
 
 - If `~/.sugar-mcp/credentials.json` or `~/.sugar-mcp/play-session-keys.json` cannot be read, ask the user to restore the file before retrying.
-- An oversized bridge request raises `RangeError`.
+- The bridge rejects a callback body over `maxBodyBytes`, and the request stays pending until it expires.
 - Operational failures, such as an expired request, are generic errors.
 
 ## Wallet reads

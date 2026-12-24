@@ -20,7 +20,8 @@ Rules:
 ## Parameters
 
 - `configs.contents`
-- `max_number_of_games`: maximum `betCount`
+- `max_number_of_games` of the selected config: maximum `betCount`
+- `board_size`, `min_picks` and `max_picks` of the selected config: bounds for `picks`
 
 ## Transaction
 

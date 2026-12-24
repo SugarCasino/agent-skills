@@ -29,6 +29,17 @@
 				"Explains that 0n can also result from a claim that aborts during simulation, such as a failed pool or oracle check",
 				"States that build, provider, or network failures reject instead of returning 0n"
 			]
+		},
+		{
+			"id": "referrals-failed-claim-result",
+			"prompt": "My app showed \"Commission claimed\" after signAndExecuteTransaction resolved, but the explorer marks the Sugar referral claim as failed. Why was nothing thrown, and how do I show the reason?",
+			"expected_output": "Explains that a claim can execute and fail on-chain without throwing, checks result.$kind === 'FailedTransaction' before showing success, and reads result.FailedTransaction.status.error?.message.",
+			"sources": ["https://github.com/SugarCasino/agent-skills/tree/main/skills/referrals"],
+			"assertions": [
+				"States that a transaction can execute and still fail on-chain without throwing",
+				"Checks result.$kind === 'FailedTransaction' (or result.FailedTransaction) before showing success",
+				"Reads the reason from result.FailedTransaction.status.error"
+			]
 		}
 	]
 }
