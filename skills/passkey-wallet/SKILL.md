@@ -105,7 +105,7 @@ A passkey signature does not carry the public key. One signature leaves a few ca
 passkeyWalletInitializer({
 	webauthn: { rpName: 'My App', rpId: 'app.example.com' },
 	onConnect: async (sign) => {
-		const challenge = await fetchSignInChallenge(); // fetch it before the click: Safari wants the prompt right after it
+		const challenge = await challengePromise; // requested before the click, such as when the dialog opened: Safari wants the prompt right after the click
 		const { credentialId, candidates } = await sign(new TextEncoder().encode(challenge.message));
 		// The candidate the server knows for this passkey, or one that sent a transaction, else null.
 		return signIn(challenge, credentialId, candidates);

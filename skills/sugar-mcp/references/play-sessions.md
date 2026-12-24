@@ -33,7 +33,7 @@ Every tool here needs a paired wallet (`sugar_login`) on the target network.
 | `durationHours` | 720 (30 days) | At most 2160 (90 days). |
 | `gasFloat` | `0.1` | SUI for the key's gas, at most 1. |
 | `partner` | None | Recorded for every bet of the session. Bets cannot add it later. |
-| `gasBudget` | None | Gas budget in MIST for the opening. |
+| `gasBudget` | `50000000` (0.05 SUI) | Gas budget in MIST for the opening. |
 
 - Ask the user for the stake limit and duration, and repeat them from `summary.playSession` before approval: after it, bets need no approval.
 - `config` and `providerUrl` are rejected in every mode.
@@ -61,7 +61,6 @@ Standard game tools accept `executionWallet: "play-session"`:
 - `gasBudget`, `partner` and `useGasCoin` are refused. A low gas budget would let losses land while wins run out of gas, the session already records the partner chosen at opening, and the stake comes from the paired wallet.
 - Each `metadata` value fits in 64 encoded bytes, and the on-chain registry must allow its key.
 - The stake limit counts what is drawn from the wallet. The part of a stake paid by free bets (`cashStake` below `stake`) is outside it.
-- PvP Coinflip and SweetHouse tools do not accept `executionWallet`. Execute them through paired-wallet browser approval.
 
 ## Status
 

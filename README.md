@@ -9,7 +9,7 @@ These skills help coding agents build Sugar apps on Sui and render Suifrens char
 Browse available skills:
 
 ```bash
-npx skills list SugarCasino/agent-skills --list
+npx skills add SugarCasino/agent-skills --list
 ```
 
 Install a specific skill:
@@ -109,7 +109,7 @@ Use when:
 
 ### sugar-mcp
 
-Set up and use the `@sugarcasino/mcp` server and bundled MCP App, with plugin installation for Codex, Claude Code, and Cursor.
+Set up and use the `@sugarcasino/mcp` server and bundled MCP App, with plugin installation for Codex, Claude Code, Cursor, and Antigravity.
 
 Use when:
 
@@ -284,17 +284,16 @@ Check skill structure and links locally:
 pnpm run validate
 ```
 
-The validator checks frontmatter, matching folder and skill names, line limits, eval structure, and relative Markdown links. It does not call an LLM.
+The validator checks frontmatter, matching folder and skill names, line limits, eval structure, the skill options of the eval workflow, and relative Markdown links in each `SKILL.md`. It does not call an LLM.
 
-Run `pnpm test` to check the publication identity rules. The [contribution policy](docs/git-publication-privacy.md) explains how these apply to SugarCasino members and external contributors.
-
-Keep any SDK or MCP version your app already requires. Package names and install commands follow [Sugar TypeScript SDKs](https://github.com/SugarCasino/ts-sdks).
+Run `pnpm test` to check the eval helpers and the publication identity rules. The [contribution policy](docs/git-publication-privacy.md) explains how these apply to SugarCasino members and external contributors.
 
 ## Skill structure
 
 Each skill contains:
 
 - `SKILL.md` - Instructions for the agent
+- `evals/evals.json` - Prompts and checks for the skill
 - `scripts/` - Helper scripts for automation (optional)
 - `references/` - Supporting documentation (optional)
 

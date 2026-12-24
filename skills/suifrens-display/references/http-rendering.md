@@ -37,7 +37,7 @@ pnpm --filter @sugarcasino/suifrens-fastify dev --network testnet
 
 - Use the individual NFT's full object ID from the selected network. A wallet address, package ID or collection type does not work.
 - If the user gives only a collection URL, find a verified individual object ID; do not reuse the package address.
-- Accepts 1 to 64 hexadecimal digits with an optional `0x` prefix and is normalized before the read. Other IDs return HTTP 400 before any Sui read.
+- Accepts 1 to 64 hexadecimal digits with an optional `0x` prefix and is normalized before the read.
 
 `:name`:
 
@@ -46,7 +46,7 @@ pnpm --filter @sugarcasino/suifrens-fastify dev --network testnet
 Limits:
 
 - A server instance runs up to four renders concurrently across routes and formats. On HTTP 503, honor the `Retry-After` header (one second) before retrying.
-- Each Suifren render reads up to eight pages of 32 dynamic fields and looks up at most 32 equipped accessories. A scan that exceeds these limits returns HTTP 500.
+- Each Suifren render reads up to eight pages of 32 dynamic fields and looks up at most 32 equipped accessories.
 - An accessory that disappears after it is listed is skipped.
 
 ## Query parameters
@@ -77,4 +77,4 @@ Replace `OBJECT_ID` with a verified NFT object ID.
 | Invalid `:suifrenId` (returned before any Sui read) | `400` |
 | Missing or deleted objects, unknown accessory names | `404` |
 | Read or rendering failures, dynamic-field scan over the limits | `500` |
-| All four render slots are busy; honor `Retry-After: 1` before retrying | `503` |
+| All four render slots are busy | `503` |

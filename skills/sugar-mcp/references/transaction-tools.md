@@ -11,9 +11,8 @@
 
 - The default mode is `build`. Pass `mode: "read-only"` explicitly for a plan.
 - A `read-only` plan shows the target and required inputs and may omit them. `build` and `dry-run` both need every required field listed below, such as `owner` and `amount` for a SweetHouse redeem request.
-- Only `execute` can lead to signing or submission through MCP.
+- Among these modes, only `execute` leads to signing or submission. `end_play_session` has no mode and submits immediately.
 - Only the 7 standard game tools accept `executionWallet`. Every other builder executes through paired browser-wallet approval.
-- NFT mint and referral claims require `owner` and use paired browser-wallet approval in `execute` mode.
 - App-capable clients may render the bundled Sugar Transaction Inspector UI. It only inspects results; signing and execution go through the wallet paths in [wallets.md](wallets.md).
 
 ### Dry-run results
@@ -39,7 +38,7 @@
 
 - Accepts SDK-style `packageIds`, `objectIds`, and coin-metadata overrides.
 - Game, referral, and core packages default to `@suigar/*` MVR names and accept overrides through `packageIds`, such as `config.packageIds.keno`.
-- The `nftV1` package is configured per network.
+- The `nftV1` and `playSession` packages are configured per network.
 - Put a custom price-info object id beside its coin: `coins.sui.priceInfoObjectId` or `coins.usdc.priceInfoObjectId`.
 - Put singleton ids such as `sweetHouse`, `nftV1Factory` and `playSessionRegistry` in `objectIds`.
 - `config.coins.sui` and `config.coins.usdc` both accept partial `coinType`, `decimals`, and `priceInfoObjectId` overrides.
@@ -75,6 +74,8 @@ These throw `TypeError`; correct the affected override or partner before retryin
 
 ## Standard game tools
 
+Every tool also accepts `coinType`, `cashStake`, `betCount`, `metadata`, `gasBudget`, `useGasCoin`, `partner` and `executionWallet`. The table lists the game-specific options.
+
 | Tool | Required | Optional |
 | --- | --- | --- |
 | `build_coinflip_transaction` | `owner`, `stake`, `side` | none |
@@ -106,7 +107,7 @@ Summary review:
 
 | Tool | Required | Optional |
 | --- | --- | --- |
-| `build_pvp_coinflip_create_transaction` | `owner`, `stake`, `creatorSide` | `isPrivate` |
+| `build_pvp_coinflip_create_transaction` | `owner`, `stake`, `creatorSide` | `coinType`, `isPrivate` |
 | `build_pvp_coinflip_join_transaction` | `owner`, `gameId` | `coinType`, `maxStake` |
 | `build_pvp_coinflip_cancel_transaction` | `owner`, `gameId` | `coinType` (no `partner`, `metadata`, or `useGasCoin`) |
 

@@ -18,7 +18,7 @@ Rules:
 
 ## Parameters
 
-- Only `min_stake` and `max_stake`. Coinflip publishes no maximum `betCount`.
+- `house_edge`, `min_stake` and `max_stake`. Coinflip publishes no maximum `betCount`.
 
 ## Transaction
 

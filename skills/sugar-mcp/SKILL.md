@@ -106,7 +106,7 @@ Start with these when network, coin, NFT V1 package id, or game support is uncle
 `read_game_metadata`:
 
 - Required: `game`.
-- Optional: `coinType` (defaults to SUI) and `ignoreCache: true`, which refreshes SDK-cached parameters.
+- Optional: `coinType` (defaults to SUI) and `ignoreCache` (defaults to `true`, a fresh on-chain read; `false` allows the SDK cache).
 - Call it before showing stake limits, RTP, or game configs, and before supplying any live game input or a non-default `betCount`. Use `read_config` only for broad discovery.
 
 `list_nfts`:
@@ -122,7 +122,7 @@ Referral reads:
 - They simulate the SDK claim transaction without submitting it.
 - Commission reads and claims default to configured SUI. For USDC commissions, pass `config.sdk.coins.usdc.coinType` from `read_config` to both tools.
 - Level-up USD rewards use configured USDC.
-- A failed or unavailable simulation returns `referral.amount` as the base-unit string `"0"`.
+- A claim that aborts, such as with nothing to claim, returns `referral.amount` as the base-unit string `"0"`. A provider error is a tool error, not a zero amount.
 
 ## Transaction and wallet tools
 
@@ -158,7 +158,6 @@ Referral reads:
 ## Gotchas
 
 - Keep MCP read-only with respect to user assets unless the user explicitly asks for `execute` mode or a play session.
-- Paired-wallet `execute` opens browser approval.
 - Play-session `execute` signs and submits without a browser approval, within the stake limit and expiry the paired wallet approved. It works for the 7 standard games only; PvP Coinflip and SweetHouse tools take no `executionWallet`. Confirm the stake with the user as for any bet.
 - Play sessions open on testnet only for now. The paired wallet approves the opening on the hosted approval site with `execute`.
 - Pass `network` explicitly whenever the target network matters. Play-session execution requires it.

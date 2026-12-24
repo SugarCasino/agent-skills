@@ -24,7 +24,7 @@ Pass events from the Sui core API (`SuiClientTypes.Event`) or minimal event enve
 | `parseGameEvent({ event, packageIds? })`  | `eventType`, `module`   | none                    |
 | `parseSugarEvent({ event, packageIds? })` | `eventType`, `module`   | `bcs: Uint8Array`       |
 
-- `parseSugarEvent` returns `null` when the BCS bytes are absent.
+- `parseSugarEvent` returns `null` when the BCS bytes are absent or not a `Uint8Array`.
 - For a core bet result, keep the qualified game witness type argument in `eventType`, for example `core::BetResultEvent<0x…::coinflip::CoinFlip>`, so the SDK can identify the game.
 - Unsupported game identifiers return `null` before decoding.
 
@@ -75,8 +75,6 @@ function readSugarEvent(event: SuiClientTypes.Event) {
 Return shape: `{ game, event: { type, data } }`, plus `gameDetails` only for `BetResultEvent`.
 
 - Raw decoded fields are in `decoded.event.data`. The game details parser does not normalize Move float structs inside that data.
-- Unsupported events return `null`.
-- Missing or non-`Uint8Array` BCS returns `null`.
 - Malformed supported payloads can throw.
 
 ## Staged decoding
