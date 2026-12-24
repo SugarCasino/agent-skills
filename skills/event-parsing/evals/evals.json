@@ -5,7 +5,7 @@
 		{
 			"id": "event-parsing-bet-result",
 			"prompt": "I receive Sugar transaction events from Sui. How do I decode a BetResultEvent and get game-specific details without manually parsing bytes?",
-			"expected_output": "Uses parseSugarEvent(event) for full decoded game events, or parseGameEvent(event), client.sugar.bcs.BetResultEvent.parse(event.bcs), parseGameDetails({ game, gameDetails: decoded.game_details }), and fromMoveFloat for manual staged decoding.",
+			"expected_output": "Uses parseSugarEvent({ event }) for full decoded game events, or parseGameEvent({ event }), client.sugar.bcs.BetResultEvent.parse(event.bcs), parseGameDetails({ game, gameDetails: decoded.game_details }), and fromMoveFloat for manual staged decoding.",
 			"sources": ["https://github.com/SugarCasino/agent-skills/tree/main/skills/event-parsing"],
 			"assertions": [
 				"Uses parseSugarEvent or parseGameEvent from @sugarcasino/sdk/utils",
