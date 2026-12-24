@@ -67,7 +67,7 @@ export const dAppKit = createDAppKit({
 
 | Action | Call | Passkey prompts |
 | --- | --- | --- |
-| New wallet | `await createPasskeyWallet(wallet, { label })` | 1 |
+| New wallet | `await createPasskeyWallet({ wallet, label })` | 1 |
 | Existing passkey, on a new browser or after a disconnect | `dAppKit.connectWallet({ wallet })` | 2, the first in the passkey picker. 1 when `onConnect` returns the address. 0 after a disconnect with `rememberOnDisconnect` |
 | Reload the page | dApp Kit auto-connect | 0 |
 | Sign | Any signing feature | 1 per signature |
@@ -80,7 +80,7 @@ const dAppKit = useDAppKit();
 const wallet = useWallets().find((uiWallet) => isPasskeyWallet(uiWallet));
 
 async function createWallet(email: string) {
-	await createPasskeyWallet(wallet!, { label: email });
+	await createPasskeyWallet({ wallet: wallet!, label: email });
 	await dAppKit.connectWallet({ wallet: wallet! });
 }
 

@@ -122,10 +122,10 @@ import {
 } from '@sugarcasino/sdk/utils';
 
 // One call: game, raw fields in decoded.event.data, and decoded gameDetails.
-const decoded = parseSugarEvent(event);
+const decoded = parseSugarEvent({ event });
 
 // Staged, when the app needs BetResultEvent fields such as the oracle price.
-const parsed = parseGameEvent(event);
+const parsed = parseGameEvent({ event });
 if (parsed?.event === 'BetResultEvent' && event.bcs instanceof Uint8Array) {
 	const result = client.sugar.bcs.BetResultEvent.parse(event.bcs);
 	const details = parseGameDetails({ game: parsed.game, gameDetails: result.game_details });

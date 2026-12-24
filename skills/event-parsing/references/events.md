@@ -19,10 +19,10 @@ import {
 
 Pass events from the Sui core API (`SuiClientTypes.Event`) or minimal event envelopes.
 
-| Function                           | Required fields       | Optional fields   |
-| ---------------------------------- | --------------------- | ----------------- |
-| `parseGameEvent(event, options?)`  | `eventType`, `module` | none              |
-| `parseSugarEvent(event, options?)` | `eventType`, `module` | `bcs: Uint8Array` |
+| Function                                  | Required `event` fields | Optional `event` fields |
+| ----------------------------------------- | ----------------------- | ----------------------- |
+| `parseGameEvent({ event, packageIds? })`  | `eventType`, `module`   | none                    |
+| `parseSugarEvent({ event, packageIds? })` | `eventType`, `module`   | `bcs: Uint8Array`       |
 
 - `parseSugarEvent` returns `null` when the BCS bytes are absent.
 - For a core bet result, keep the qualified game witness type argument in `eventType`, for example `core::BetResultEvent<0x…::coinflip::CoinFlip>`, so the SDK can identify the game.
@@ -32,10 +32,10 @@ Pass events from the Sui core API (`SuiClientTypes.Event`) or minimal event enve
 
 Both parsers match Sugar events by module and event name, and any Move package can reuse those names.
 
-- When events come from transactions your application did not build, such as an event or transaction query, pass `{ packageIds }` with the Sugar package addresses that may define them: the core package and each game package you accept.
+- When events come from transactions your application did not build, such as an event or transaction query, pass `packageIds` with the Sugar package addresses that may define them: the core package and each game package you accept.
 
 ```ts
-const decoded = parseSugarEvent(event, { packageIds: sugarPackageIds });
+const decoded = parseSugarEvent({ event, packageIds: sugarPackageIds });
 ```
 
 With `packageIds`:
@@ -60,7 +60,7 @@ Do not use `client.sugar.getConfig().packageIds` as the allowlist. It holds only
 import type { SuiClientTypes } from '@mysten/sui/client';
 
 function readSugarEvent(event: SuiClientTypes.Event) {
-	const decoded = parseSugarEvent(event);
+	const decoded = parseSugarEvent({ event });
 	if (decoded && 'gameDetails' in decoded) {
 		return {
 			game: decoded.game,
@@ -84,7 +84,7 @@ Return shape: `{ game, event: { type, data } }`, plus `gameDetails` only for `Be
 Use this when the app needs direct access to `BetResultEvent` data:
 
 ```ts
-const parsed = parseGameEvent(event);
+const parsed = parseGameEvent({ event });
 if (parsed?.event === 'BetResultEvent' && event.bcs instanceof Uint8Array) {
 	const decoded = client.sugar.bcs.BetResultEvent.parse(event.bcs);
 	const details = parseGameDetails({
@@ -95,7 +95,7 @@ if (parsed?.event === 'BetResultEvent' && event.bcs instanceof Uint8Array) {
 }
 ```
 
-- `parseGameEvent(event)` returns `{ game, event }`.
+- `parseGameEvent({ event })` returns `{ game, event }`.
 - `parseGameDetails({ game, gameDetails })` decodes known detail keys and keeps the on-chain key names.
 
 ## Game details
@@ -121,7 +121,7 @@ Type narrowing:
 Example, reading the payout of a Keno bet:
 
 ```ts
-const decoded = parseSugarEvent(event);
+const decoded = parseSugarEvent({ event });
 if (decoded && 'gameDetails' in decoded && decoded.game === 'keno') {
 	const details = decoded.gameDetails;
 	if ('payout_amount' in details) {
