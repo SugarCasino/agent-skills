@@ -39,6 +39,18 @@
 				"States that the wallet stays connected and the next action asks for the passkey again",
 				"Rethrows or reports errors that are not PasskeyWalletError"
 			]
+		},
+		{
+			"id": "passkey-wallet-failed-transaction",
+			"prompt": "With @sugarcasino/passkey-wallet and dApp Kit, signAndExecuteTransaction resolved without an error, but the explorer shows the transaction failed. Is that a PasskeyCancelledError? How do I handle it?",
+			"expected_output": "Explains that the passkey signed and the transaction executed but failed on-chain, which does not throw, so it is not a PasskeyCancelledError. Checks result.$kind === 'FailedTransaction' and reads result.FailedTransaction.status.error?.message.",
+			"sources": ["https://github.com/SugarCasino/agent-skills/tree/main/skills/passkey-wallet"],
+			"assertions": [
+				"States that this is not a PasskeyCancelledError",
+				"States that a transaction can execute and still fail on-chain without throwing",
+				"Checks result.$kind === 'FailedTransaction' (or result.FailedTransaction) before showing success",
+				"Reads the reason from result.FailedTransaction.status.error"
+			]
 		}
 	]
 }

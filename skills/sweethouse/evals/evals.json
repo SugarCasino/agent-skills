@@ -41,6 +41,18 @@
 				"States that the signer or owner must be the request creator",
 				"Does not route the claim through referral or NFT builders"
 			]
+		},
+		{
+			"id": "sweethouse-sponsored-deposit-result",
+			"prompt": "Our backend sponsors gas for native SUI deposits into the Sugar SweetHouse pool. Which deposit option do I need, and how do I detect a deposit that failed on-chain after the wallet returned a result?",
+			"expected_output": "Passes useGasCoin: false to client.sugar.tx.sweetHouse.deposit so the deposit does not come from the sponsor's gas coin, and checks result.$kind === 'FailedTransaction' before showing success.",
+			"sources": ["https://github.com/SugarCasino/agent-skills/tree/main/skills/sweethouse"],
+			"assertions": [
+				"Passes useGasCoin: false to client.sugar.tx.sweetHouse.deposit",
+				"Explains that the gas coin belongs to the sponsor",
+				"States that a transaction can execute and still fail on-chain without throwing",
+				"Checks result.$kind === 'FailedTransaction' (or result.FailedTransaction) before showing success"
+			]
 		}
 	]
 }

@@ -59,6 +59,18 @@
 				"Does not stop solely on an empty objects array",
 				"Checks missing content before NftV1.parse"
 			]
+		},
+		{
+			"id": "nft-v1-sponsored-mint-result",
+			"prompt": "We sponsor the gas of Sugar NFT V1 mints, but the collector pays the mint price. Which mint option do I need, and how do I check that the mint succeeded after the wallet executes it?",
+			"expected_output": "Passes useGasCoin: false to client.sugar.tx.nftV1.mint so the price does not come from the sponsor's gas coin, and checks result.$kind === 'FailedTransaction' before showing the NFT as minted.",
+			"sources": ["https://github.com/SugarCasino/agent-skills/tree/main/skills/sugar-nft"],
+			"assertions": [
+				"Passes useGasCoin: false to client.sugar.tx.nftV1.mint",
+				"Explains that the gas coin belongs to the sponsor",
+				"States that a transaction can execute and still fail on-chain without throwing",
+				"Checks result.$kind === 'FailedTransaction' (or result.FailedTransaction) before showing success"
+			]
 		}
 	]
 }
