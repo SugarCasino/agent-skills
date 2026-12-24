@@ -152,73 +152,18 @@ After installation, ask your agent to work on a task covered by a skill. For exa
 
 ```text
 Set up Sugar in this app
-```
-
-```text
+Decode the bet results of this transaction
 Build a coinflip transaction
-```
-
-```text
 Let players bet on coinflip without approving every bet in their wallet
-```
-
-```text
-Deposit into the SweetHouse public pool
-```
-
-```text
-Configure the Sugar MCP server
-```
-
-```text
-Install the local Sugar plugin in Codex
-```
-
-```text
 Add a PvP Coinflip lobby flow
-```
-
-```text
 List this wallet's Sugar NFT V1 objects
-```
-
-```text
-Mint a Sugar NFT V1 from this catalog specId
-```
-
-```text
-Use the Sugar MCP to read the testnet config and list supported games
-```
-
-```text
-Build a read-only Sugar MCP transaction plan for a 1 SUI coinflip on heads
-```
-
-```text
+Deposit into the SweetHouse public pool
+Claim this wallet's Sugar referral rewards
+Configure the Sugar MCP server
 Dry-run a Sugar MCP limbo transaction for this wallet with a 2.5x target multiplier
-```
-
-```text
-Use Sugar MCP to build a read-only SweetHouse redeem request plan
-```
-
-```text
-Use Sugar MCP to build an unsigned PvP Coinflip create transaction for 1 SUI on tails
-```
-
-```text
 Use Sugar MCP to open a testnet play session with a 5 SUI stake limit for 12 hours
-```
-
-```text
 Add a passkey wallet to this Sui dApp
-```
-
-```text
 Render a Suifren with a runner kit and a thumbs-up gesture
-```
-
-```text
 Add Suifrens animation playback and a scripted duel
 ```
 
