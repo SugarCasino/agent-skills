@@ -14,7 +14,7 @@ Optional:
 
 ## Parameters
 
-- `configs.contents`
+- `configs.contents`, each with its own `num_rows` and `multipliers`
 - `max_number_of_balls`: maximum `betCount`
 
 ## Transaction

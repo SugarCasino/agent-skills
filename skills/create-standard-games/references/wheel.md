@@ -14,7 +14,7 @@ Optional:
 
 ## Parameters
 
-- `configs.contents`
+- `configs.contents`, each with its own `num_cases` and `multipliers`
 - `max_number_of_spins`: maximum `betCount`
 
 ## Transaction

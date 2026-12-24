@@ -19,7 +19,7 @@ Rules:
 
 ## Parameters
 
-- `configs.contents`
+- `configs.contents`, each with its own `draw_count`, `paytable`, `min_rtp` and `max_rtp`
 - `max_number_of_games` of the selected config: maximum `betCount`
 - `board_size`, `min_picks` and `max_picks` of the selected config: bounds for `picks`
 

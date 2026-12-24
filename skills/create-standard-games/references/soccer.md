@@ -22,7 +22,7 @@ Rules:
 
 ## Parameters
 
-- `configs.contents`, each with its own `shot_zone_ids`
+- `configs.contents`, each with its own `shot_zone_ids` and `shot_zone_multipliers`, in the same order
 - `countries.contents`
 - `max_number_of_shots`: maximum `betCount`
 

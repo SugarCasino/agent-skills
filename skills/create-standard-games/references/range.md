@@ -26,6 +26,7 @@ Rules:
 
 - `min_zone_size`
 - `max_zone_size`
+- `min_rtp` and `max_rtp`
 - `max_number_of_games`: maximum `betCount`
 
 ## Transaction
