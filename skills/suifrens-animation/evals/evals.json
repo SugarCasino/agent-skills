@@ -43,6 +43,15 @@
 			]
 		},
 		{
+			"id": "suifrens-animation-duel-end",
+			"prompt": "I play a duel with useDuelScript. Show the text of the current step under the fighters, and a Replay button only once the fight is over.",
+			"assertions": [
+				"Shows the button when state.phase is 'complete', in lowercase",
+				"Shows state.label, with a fallback such as state.phase when it is undefined",
+				"Calls restart() from the button"
+			]
+		},
+		{
 			"id": "suifrens-animation-static-gesture",
 			"prompt": "I only want a static thumbs-up character. Should I wrap it in AnimationProvider and add a custom sequence?",
 			"assertions": [

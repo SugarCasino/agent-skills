@@ -158,6 +158,8 @@ Call `useDuelScript({ script, baseExpression: { left: 'happy', right: 'happy' },
 - An inline `script` object whose steps are unchanged does not restart the duel on re-render.
 - Changing the steps, `script.name`, the base expressions, health values or `idlePreset` restarts automatic playback.
 - `state.left` and `state.right` are the source of each fighter's health, maximum health, expression and animation. Pass them to the battle sprite with the matching attributes, and use the same health state in its `healthBar`; do not keep a second counter.
+- `state.phase` is a `DuelPhase`: `'ready'`, the type of the current step, `'complete'` or `'error'`. Use it for logic.
+- `state.label` is the `label` of the current step, or the script name before the duel starts. To always show a text, use `state.label ?? state.phase`.
 
 ### `SuiFrenBattleSprite` component
 

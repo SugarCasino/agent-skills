@@ -66,7 +66,7 @@ Standard game tools accept `executionWallet: "play-session"`:
 
 | `playSession.status` | Next step |
 | --- | --- |
-| `open` | At least one coin can still be staked. Check each entry of `allowances` for the coin. |
+| `active` | At least one coin can still be staked. Check each entry of `allowances` for the coin. |
 | `paused` | `resume_play_session` |
 | `limit-reached` or `expired` | `open_play_session`, which replaces it. `expired` starts one minute before the expiry. |
 | `closed` | No session with a key on this device. `open_play_session` |

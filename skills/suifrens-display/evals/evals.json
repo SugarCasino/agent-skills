@@ -7,8 +7,8 @@
 			"assertions": [
 				"Imports SuiFrenImage from the package root and CapyAttributes from /attributes",
 				"Uses valid palette keys without a leading #, a skin, an expression and earShape",
-				"Uses gesture=\"thumbs_up\" on a full-body character without requiring animation",
-				"Explains wave is not a supported static gesture; the shared type accepts thumbs_up, thumbs_down and point"
+				"Uses gesture=\"thumbsUp\" on a full-body character without requiring animation",
+				"Explains wave is not a supported static gesture; the shared type accepts thumbsUp, thumbsDown and point"
 			]
 		},
 		{
@@ -26,7 +26,7 @@
 			"assertions": [
 				"Imports buildRunnerAccessories from /kits",
 				"Uses a six-digit hex color and mirrorBib: true",
-				"Uses the shared gesture prop with thumbs_down",
+				"Uses the shared gesture prop with thumbsDown",
 				"Explains that the returned kit includes sleeves that follow their respective arms during animation and in the static thumbs-down pose"
 			]
 		},
