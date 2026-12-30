@@ -161,7 +161,7 @@ Call `useDuelScript({ script, baseExpression: { left: 'happy', right: 'happy' },
 
 ### `SuiFrenBattleSprite` component
 
-Owns its embedded renderer, facing transform and optional health bar. Use it, without `healthBar`, for any fighter that needs facing, so you never re-create its mirror transform.
+Owns its renderer, facing transform and optional health bar. Use it, without `healthBar`, for any fighter that needs facing, so you never re-create its mirror transform.
 
 Props:
 
