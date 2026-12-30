@@ -115,7 +115,7 @@ A custom `SoccerTeamKit` from `/kits` contains:
 
 ### Gestures
 
-- The shared static `gesture` prop accepts `'thumbs_up'`, `'thumbs_down'`, and `'point'`, listed in `SUIFREN_GESTURES`. Build gesture selectors from that list.
+- The shared static `gesture` prop accepts `'thumbsUp'`, `'thumbsDown'`, and `'point'`, listed in `SUIFREN_GESTURES`. Build gesture selectors from that list.
 - Gestures work on both full-body species and both image renderers. Shirts and runner kits follow the raised arm automatically.
 - A held object takes precedence over a gesture.
 - Head portraits ignore gestures.
@@ -125,7 +125,7 @@ A custom `SoccerTeamKit` from `/kits` contains:
 
 Select rendered elements only through these `data-suifren-*` attributes:
 
-- `data-suifren-gesture`: uses the React prop values verbatim, for example `[data-suifren-gesture="thumbs_up"]`.
+- `data-suifren-gesture`: uses the React prop values verbatim, for example `[data-suifren-gesture="thumbsUp"]`.
 - `data-suifren-animation-part`: on animated body, head, limb, tail and fin groups.
 - `data-suifren-boot-side="left"` or `"right"`: on goth boots rendered by `/embed`.
 
