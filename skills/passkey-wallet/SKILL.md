@@ -162,7 +162,7 @@ try {
 
 - It extends `PasskeyWalletError`, the base class of the errors a user can recover from. `instanceof` works even when npm or Yarn installs two copies of the package.
 - `PasskeyCancelledError.cause` holds the browser's `NotAllowedError`.
-- Invalid options throw a plain `Error` at registration.
+- An empty `clients` list or an invalid `promptTimeoutMs` throws `RangeError` at registration, and a transaction for an unsupported chain throws it too. `createPasskeyWallet()` throws `TypeError` for a wallet that is not a passkey wallet.
 
 ## Relying party ID
 
