@@ -33,13 +33,14 @@
 		},
 		{
 			"id": "pvp-lobby-and-resolved-state",
-			"prompt": "Build a PvP coinflip lobby view. How do I list open matches, how do I know a match is still open, and can I keep reading the Game object after someone joins?",
-			"expected_output": "Uses client.sugar.getPvPCoinflipGames, or getPvPCoinflipGamesPage for continuation, for unresolved lobby matches, explains registry membership is the pending-state signal, and says joined/resolved games are removed/deleted so resolution should be read from events.",
+			"prompt": "Build a public PvP coinflip lobby view. How do I list open matches, how do I know a match is still open, and can I keep reading the Game object after someone joins?",
+			"expected_output": "Uses client.sugar.getPvPCoinflipGames, or getPvPCoinflipGamesPage for continuation, for unresolved lobby matches, hides those with is_private set, explains registry membership is the pending-state signal, and says joined/resolved games are removed/deleted so resolution should be read from events.",
 			"sources": ["https://github.com/SugarCasino/agent-skills/tree/main/skills/create-pvp-games"],
 			"assertions": [
 				"Uses client.sugar.getPvPCoinflipGames or client.sugar.getPvPCoinflipGamesPage for lobby listing",
 				"Mentions options such as limit, cursor, signal, or throwOnError",
 				"Explains unresolved registry membership is the live pending-state signal",
+				"Hides private matches from the public lobby with is_private",
 				"States joined/resolved game objects are deleted or no longer live",
 				"Directs resolved-state handling to emitted PvP events",
 				"Mentions PvPCoinflipGame.get for one specific live pending object"
