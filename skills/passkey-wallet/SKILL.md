@@ -143,24 +143,25 @@ if (result.$kind === 'FailedTransaction') {
 | Error | Cause | What to show |
 | --- | --- | --- |
 | `PasskeyCancelledError` | The prompt was closed, refused or timed out. The wallet stays connected. | A retry button. The next action asks for the passkey again. |
+| `PasskeyNotConnectedError` | The account that signs is not the connected one, such as after a disconnect in another tab. | A connect button. |
 
 ```ts
-import { PasskeyCancelledError, PasskeyWalletError } from '@sugarcasino/passkey-wallet';
+import { PasskeyCancelledError, PasskeyNotConnectedError } from '@sugarcasino/passkey-wallet';
 
 try {
 	await dAppKit.signAndExecuteTransaction({ transaction });
 } catch (error) {
 	if (error instanceof PasskeyCancelledError) {
 		showRetry();
-	} else if (error instanceof PasskeyWalletError) {
-		showMessage(error.message);
+	} else if (error instanceof PasskeyNotConnectedError) {
+		showConnect();
 	} else {
 		throw error;
 	}
 }
 ```
 
-- It extends `PasskeyWalletError`, the base class of the errors a user can recover from. `instanceof` works even when npm or Yarn installs two copies of the package.
+- Both extend `PasskeyWalletError`, the base class of the errors a user can recover from. `instanceof` works even when npm or Yarn installs two copies of the package.
 - `PasskeyCancelledError.cause` holds the browser's `NotAllowedError`.
 - An empty `clients` list or an invalid `promptTimeoutMs` throws `RangeError` at registration, and a transaction for an unsupported chain throws it too. `createPasskeyWallet()` throws `TypeError` for a wallet that is not a passkey wallet.
 
@@ -185,4 +186,4 @@ try {
 - `passkeyWalletInitializer()` is in dApp Kit's `walletInitializers`, or `registerPasskeyWallet()` runs once with a client for every network the app uses.
 - Both creating a wallet (`createPasskeyWallet()` then `dAppKit.connectWallet()`) and using an existing passkey (`dAppKit.connectWallet()`) are offered.
 - `onConnect`, if set, returns only an address the app is sure of, else `null`.
-- `PasskeyCancelledError` shows a retry, and other errors are reported or rethrown.
+- `PasskeyCancelledError` shows a retry, `PasskeyNotConnectedError` offers to connect, and other errors are reported or rethrown.
