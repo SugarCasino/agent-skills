@@ -6,7 +6,6 @@ Build PvP Coinflip with the `client.sugar.tx.pvpCoinflip` builders, BCS helpers,
 
 - Use `PvPCoinflipAction` and `PvPGame` from `@sugarcasino/sdk/games` for typed action or game values.
 - Use the root-exported `SugarCoin` type for typed supported coin keys.
-- The MCP create input `creatorSide` maps to SDK `side`.
 
 ## Live parameters
 
@@ -23,7 +22,6 @@ const parameters = await client.sugar.getGameParameters({ game: 'pvp-coinflip', 
 
 Rules for every action:
 
-- Use the builder and input shape of the action; each action has its own.
 - Do not pass explicit coin object ids. The SDK builds the coin input from balance.
 - Do not set `metadata.partner` or `metadata.referrer`. For partner attribution, follow [referrals](../../referrals/SKILL.md).
 - Treat lobby ids, game ids, and privacy flags as explicit product state.
@@ -59,7 +57,6 @@ const tx = client.sugar.tx.pvpCoinflip.createGame({
 - Set `useGasCoin: false` when a sponsor pays the gas and the transaction spends native SUI: the gas coin belongs to the sponsor. The same applies to join.
 - Pass the creator's `side` and `isPrivate` unchanged.
 - Pass the base-unit `stake` as a safe integer `number` or a `bigint` from `0` through `2^64 - 1`.
-- A `stake` of another type throws `TypeError`. A fractional, unsafe, negative, or larger `stake` throws `RangeError`.
 
 ### Join
 
@@ -88,14 +85,8 @@ const tx = client.sugar.tx.pvpCoinflip.joinGame({
 ```
 
 - Do not pass stake, side, or custom coin callbacks. Join derives the stake from `gameId` and resolves the coin's `priceInfoObjectId` from SDK coin metadata.
-- Set `maxStake` to the most the user accepted, as a non-negative `bigint` in the lobby coin's base units. For a six-decimal USDC lobby, `1_500_000n` authorizes 1.5 USDC. The cap excludes gas.
+- Set `maxStake` to the most the user accepted, as a non-negative `bigint` in the lobby coin's base units. For a six-decimal USDC lobby, `1_500_000n` authorizes 1.5 USDC. The cap excludes gas, and the build fails if the live stake exceeds it.
 - Without `maxStake`, join accepts whatever stake the game holds at build time.
-
-At build time the SDK reads the live game object and throws `RangeError` when:
-
-- the game's `stake_per_player` exceeds `maxStake`.
-- `maxStake` is not a non-negative `bigint`.
-- the normalized `coinType` differs from the game's coin type.
 
 ### Cancel
 
@@ -128,8 +119,6 @@ const tx = client.sugar.tx.pvpCoinflip.cancelGame({
 
 - Treat registry membership as the live pending-state signal. Joined and resolved games are removed from the registry and their `Game` objects are deleted; read the outcome from emitted events.
 - Pass each entry's `coin_type`, derived from the Move object type, as `coinType` when joining or canceling that match.
-- The SDK requests game values inline with the dynamic-field page. If that request fails, it retries the page without values and fetches the referenced games in bulk. An aborted signal stops the fallback.
-- Concurrent callers share the registry ID lookup. A signal cancels that caller's wait and follows its page and object requests.
 - Per-object fetch or parse failures are skipped by default so a stale registry entry does not reject the whole lookup. Skipped entries shorten the page, and a page can have a continuation even when every game was skipped. Pass `throwOnError: true` for strict rejection.
 - Forward supported dynamic-field options such as `limit`, `cursor`, or `signal`. When `limit` is omitted, both methods use `DEFAULT_QUERY_LIMIT` (`50`), including cursor-only and signal-only calls.
 - If `hasNextPage` is true, require a nonempty cursor that has not already been consumed before fetching the next page:

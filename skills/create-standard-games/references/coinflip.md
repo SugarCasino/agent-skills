@@ -8,10 +8,6 @@ Required:
 
 - `side: 'heads' | 'tails'`
 
-Optional:
-
-- None.
-
 Rules:
 
 - Pass the UI-selected `side` unchanged. Do not substitute local random coin-flip logic before building the transaction.

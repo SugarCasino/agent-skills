@@ -32,7 +32,6 @@ metadata:
 
 ## Gotchas
 
-- Use public SDK utilities and generated BCS helpers.
 - Do not hand-decode `BetResultEvent.game_details`.
 - To read the game of a `BetResultEvent` from its type alone, use `parseBetResultGame(eventType)` from `@sugarcasino/sdk/utils`. It returns `{ game, packageId }`, or `null`. Do not parse the event type yourself, and do not trust the event's `module`, which the calling transaction chooses.
 - Do not copy SDK numeric struct guards into app code.

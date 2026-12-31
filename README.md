@@ -35,7 +35,6 @@ Use when:
 - Installing or scaffolding the base Sugar SDK integration
 - Configuring `SuiGrpcClient` with `sugar()`
 - Working with SDK config, supported coins, or serialization
-- Routing event parsing work to the dedicated event-parsing skill
 
 ### event-parsing
 
@@ -82,7 +81,6 @@ Use when:
 - Creating redeem requests from SweetHouse staked coins
 - Claiming your own redeem request after the on-chain delay
 - Decoding SweetHouse redeem request events
-- Keeping SweetHouse liquidity flows separate from game, referral, NFT, or MCP APIs
 
 ### create-standard-games
 
@@ -105,7 +103,6 @@ Use when:
 - Creating, joining, or canceling PvP Coinflip matches
 - Listing unresolved PvP Coinflip lobby games with the SDK default page size and derived coin types
 - Reading PvP Coinflip game objects or events
-- Keeping PvP transaction flows separate from standard game builders
 
 ### sugar-mcp
 
@@ -241,6 +238,8 @@ Each skill contains:
 - `evals/evals.json` - Prompts and checks for the skill
 - `scripts/` - Helper scripts for automation (optional)
 - `references/` - Supporting documentation (optional)
+
+See [AGENTS.md](AGENTS.md#creating-or-updating-a-skill) for the full rules on creating or updating a skill.
 
 ## License
 

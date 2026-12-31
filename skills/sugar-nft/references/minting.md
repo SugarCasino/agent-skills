@@ -17,7 +17,7 @@ Required:
 
 Optional:
 
-- `maxPrice`: the maximum mint price the user accepted, as a non-negative `bigint` in MIST. The cap excludes gas.
+- `maxPrice`: the maximum mint price the user accepted, as a non-negative `bigint` in MIST. The cap excludes gas, and the build fails if the factory price exceeds it.
 - `gasBudget`
 - `useGasCoin`: set it to `false` when a sponsor pays the gas, because the gas coin belongs to the sponsor. Otherwise omit it.
 
@@ -26,11 +26,5 @@ Optional:
 - Mints directly to the transaction sender.
 - Resolves the selected specification's SUI price from `objectIds.nftV1Factory`.
 - Resolves the NFT package and SweetHouse object from SDK config. Do not hard-code the mint price or the SweetHouse id.
-
-When the transaction builds, the SDK reads the factory price and throws `RangeError` when:
-
-- the factory price exceeds `maxPrice`.
-- `maxPrice` is not a non-negative `bigint`.
-- `specId` is not in the factory catalog.
 
 Submit or serialize the unsigned transaction through the app's normal wallet flow.

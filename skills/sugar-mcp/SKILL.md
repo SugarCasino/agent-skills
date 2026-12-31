@@ -60,7 +60,6 @@ Use the plugin bundle when the user wants marketplace installation or the bundle
 - The Codex, Claude Code, and Cursor manifests register the version-pinned `@sugarcasino/mcp` stdio server through the bundled `.mcp.json`.
 - The Antigravity manifest reads the same server from `mcp_config.json`.
 - The plugin server can sign and submit standard game bets with a local play session key and opens local browser pages for wallet pairing.
-- The repository marketplace resolves the plugin at `packages/mcp/plugin`.
 
 Codex and Claude Code install from the public GitHub marketplace.
 
@@ -70,8 +69,6 @@ Codex:
 codex plugin marketplace add SugarCasino/ts-sdks
 codex plugin add sugar-mcp@sugar
 ```
-
-For Codex, use a local path (`.` instead of `SugarCasino/ts-sdks`) only while developing unpublished changes in a checkout.
 
 ChatGPT desktop or the Codex Plugins directory: install `sugar-mcp` from the `Sugar` source.
 
@@ -113,8 +110,6 @@ Start with these when network, coin, NFT V1 package id, or game support is uncle
 
 - Required: one owner address or SuiNS name.
 - It is read-only.
-- MCP follows all ownership pages and errors on a missing or repeated nonterminal cursor.
-- App-capable hosts render the catalog and owned NFTs in separate views. Unsupported image URLs remain available as text.
 
 Referral reads:
 
@@ -139,7 +134,6 @@ Referral reads:
 
 ## Server behavior
 
-- The MCP server uses `@sugarcasino/sdk` to read config, game metadata, balances, coin objects, NFTs, and referral rewards, and to build or dry-run unsigned transactions.
 - Execution requires browser approval from the paired wallet, or a play session the paired wallet approved.
 - MCP sends operational telemetry: tool name, network, duration, and success or failure, with a random identifier per server process. It excludes tool arguments, results, errors, RPC URLs, wallet addresses, and approval links.
 - Disable telemetry with any of these, then restart the server:
@@ -149,17 +143,11 @@ Referral reads:
 - Embedded stdio startup: use `startSugarMcpServer()`.
 - Programmatic integration: use `createSugarMcpServer()` and connect it through the MCP SDK 2 transport.
 
-| Condition | Result |
-| --- | --- |
-| Unknown tool | Request rejects with invalid params (`-32602`). Refresh `tools/list` and use an advertised name. |
-| Schema-validation failure | Tool error |
-| Sugar handler failure | Tool error with text and structured error details |
-
 ## Gotchas
 
 - Keep MCP read-only with respect to user assets unless the user explicitly asks for `execute` mode or a play session.
 - Play-session `execute` signs and submits without a browser approval, within the stake limit and expiry the paired wallet approved. It works for the 7 standard games only; PvP Coinflip and SweetHouse tools take no `executionWallet`. Confirm the stake with the user as for any bet.
-- Play sessions open on testnet only for now. The paired wallet approves the opening on the hosted approval site with `execute`.
+- Play sessions open on testnet only for now.
 - Pass `network` explicitly whenever the target network matters. Play-session execution requires it.
 - `execute` mode, with any wallet, rejects `config` and `providerUrl` and uses the trusted Sugar configuration and provider. Use `build` or `dry-run` to inspect a custom configuration. When the user asks to execute with their own provider or configuration, explain this and ask whether to execute on the trusted provider or stay in `build` or `dry-run`: they chose that endpoint, so replacing it is their decision.
 - Pass partner attribution as top-level `partner` (forwarded through `sugar({ partner })`) on standard game tools (except play-session bets, which use the partner recorded at opening), PvP Coinflip create or join, and `open_play_session`, never as `metadata.partner` or `metadata.referrer`. Other tools reject `partner`.

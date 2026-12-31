@@ -11,15 +11,13 @@
 
 - The default mode is `build`. Pass `mode: "read-only"` explicitly for a plan.
 - A `read-only` plan shows the target and required inputs and may omit them. `build` and `dry-run` both need every required field listed below, such as `owner` and `amount` for a SweetHouse redeem request.
-- Among these modes, only `execute` leads to signing or submission. `end_play_session` has no mode and submits immediately.
-- Only the 7 standard game tools accept `executionWallet`. Every other builder executes through paired browser-wallet approval.
-- App-capable clients may render the bundled Sugar Transaction Inspector UI. It only inspects results; signing and execution go through the wallet paths in [wallets.md](wallets.md).
+- Among these modes, only `execute` leads to signing or submission.
+- Only the 7 standard game tools accept `executionWallet`. PvP Coinflip tools execute through paired-wallet approval. SweetHouse, NFT mint and referral claims also need a compatible approval site: see [wallets.md](wallets.md#approval-site).
 
 ### Dry-run results
 
-- Sugar events are decoded only from Sugar packages. Look-alike events from other packages are dropped.
-- If MCP cannot resolve the Sugar package addresses, it leaves those events out, explains why in `errors`, and retries on the next dry-run.
 - A failed dry-run includes an `errors` array from the transaction status.
+- Only events from Sugar packages are decoded. If MCP cannot resolve the Sugar package addresses, it leaves those events out and says so in `errors`; the next dry-run retries.
 
 ## Common inputs
 
@@ -38,20 +36,11 @@
 
 - Accepts SDK-style `packageIds`, `objectIds`, and coin-metadata overrides.
 - Game, referral, and core packages default to `@suigar/*` MVR names and accept overrides through `packageIds`, such as `config.packageIds.keno`.
-- The `nftV1` and `playSession` packages are configured per network.
 - Put a custom price-info object id beside its coin: `coins.sui.priceInfoObjectId` or `coins.usdc.priceInfoObjectId`.
 - Put singleton ids such as `sweetHouse`, `nftV1Factory` and `playSessionRegistry` in `objectIds`.
 - `config.coins.sui` and `config.coins.usdc` both accept partial `coinType`, `decimals`, and `priceInfoObjectId` overrides.
-- `decimals` is an integer from 0 through 255.
-- Programmatic inputs drop nested `undefined` fields before SDK validation and preserve concrete values such as `decimals: 0`. JSON callers should omit absent fields.
+- `decimals` is an integer from 0 through 255. `0` is kept as a real override.
 - When both aliases resolve to the same Move type, their decimals and price-info object ids must agree.
-
-These throw `TypeError`; correct the affected override or partner before retrying:
-
-- invalid package or object ids
-- invalid coin metadata (`coinType`, `decimals`, or `priceInfoObjectId`)
-- missing price-info object ids
-- invalid top-level `partner` values
 
 ### Owner and coin
 
@@ -63,7 +52,6 @@ These throw `TypeError`; correct the affected override or partner before retryin
 
 - `amount`, `stake`, and `cashStake` are currency amounts such as `1` or `1.5`, not base units. `stake: 1` means one whole coin; the SDK takes base units (`1_000_000_000n` for one SUI).
 - Use plain decimal strings for exact values (`"1.5"`).
-- For a nine-decimal coin, numeric `1e-9` and the string `"0.000000001"` both mean one base unit.
 - `gasBudget` is in MIST.
 
 ### Execution and other inputs
@@ -99,9 +87,7 @@ Summary review:
 - Review `stake`, `cashStake`, and `betCount` in the summary.
 - `stake` is the wager amount.
 - `cashStake` is the wallet's contribution to `stake`, with gas counted separately.
-- `betCount` is the number of bets placed, defaults to `1`, and appears on approval pages and in the inspector.
-- Simulated balance changes and event amounts with unknown precision are labeled in base units. Gas uses SUI precision.
-- In `build` mode, the server decodes the sender, gas, object inputs, and Move calls from the unsigned bytes, and the tool supplies the game-specific display inputs.
+- `betCount` is the number of bets placed and defaults to `1`.
 
 ## PvP Coinflip tools
 
@@ -114,8 +100,6 @@ Summary review:
 - Create uses the MCP field `creatorSide`. The SDK builder receives it as `side`.
 - For join and cancel, pass the selected lobby's exact `coin_type` as `coinType`.
 - Cancel and delayed SweetHouse claims take no currency amount, so they can use pool coins outside the two configured aliases.
-- Joining requires configured price information.
-- When building or dry-running a join, the SDK reads the game object to resolve the live stake.
 - Set `maxStake` to the player's authorized maximum in lobby currency units, as a decimal string such as `"1.5"` for 1.5 USDC. The cap excludes gas. MCP rejects the join if the live stake exceeds it.
 
 ## NFT, referral, and SweetHouse tools
@@ -132,5 +116,4 @@ Summary review:
 - NFT V1 minting resolves the selected spec's SUI price from the configured NFT factory at build time.
 - Pass `maxPrice` as a non-negative integer string in MIST, such as `"1000000000"` for 1 SUI, to reject a mint whose live price exceeds the cap. The cap excludes gas.
 - Referral claim builders transfer the claimed coin to `owner`.
-- The level-up claim plan reports `referral::claim_referrer_level_up_usd_rewards_v2` in the resolved referral package.
 - SweetHouse delayed claim `requestId` must be a Sui object id, and the signer must be the request creator.

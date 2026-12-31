@@ -161,9 +161,7 @@ try {
 }
 ```
 
-- Both extend `PasskeyWalletError`, the base class of the errors a user can recover from. `instanceof` works even when npm or Yarn installs two copies of the package.
-- `PasskeyCancelledError.cause` holds the browser's `NotAllowedError`.
-- An empty `clients` list or an invalid `promptTimeoutMs` throws `RangeError` at registration, and a transaction for an unsupported chain throws it too. `createPasskeyWallet()` throws `TypeError` for a wallet that is not a passkey wallet.
+- Both extend `PasskeyWalletError`, the base class of the errors a user can recover from.
 
 ## Relying party ID
 
@@ -176,7 +174,6 @@ try {
 
 - A lost passkey that was not synced cannot be recovered. Tell users to keep it in a synced passkey manager.
 - A script injected into the page can open a passkey prompt, which does not show what is signed. Keep a strict CSP.
-- The passkey manager must support ES256 (P-256), as every major one does.
 - `localhost` passkeys only work on `localhost`. Test production `rpId` behavior on the real domain.
 - Do not store or log signatures as proof of login without verifying them for the address.
 

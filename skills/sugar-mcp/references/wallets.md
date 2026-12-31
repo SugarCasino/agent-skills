@@ -21,7 +21,6 @@ Status rules:
 - A request can expire before the wallet reports submission. An `unconfirmed` result includes the digest the wallet reported; poll the same request ID before considering another submission.
 - Finished and unconfirmed statuses stay available for one hour after their last update.
 - `get_execution_status` accepts only `requestId`. Receipt lookup stays on the originating network even if the server default changes.
-- A matching approval callback can be retried without creating a new approval.
 
 ### Approval site
 
@@ -29,7 +28,6 @@ Status rules:
 - For connected-wallet execution of SweetHouse, NFT mint or referral claims, configure a compatible approval site locally or build unsigned bytes for a wallet to sign.
 - Set `SUGAR_MCP_BRIDGE_WEB_URL` to the approval site's HTTP(S) origin, for example `http://localhost:5173`. The standalone CLI also accepts `--web-url`. The login and logout tools read this local configuration.
 - The bridge derives one origin from the configured URL for pairing, approval, and logout, so paths and trailing slashes do not change it.
-- URLs with embedded credentials or schemes other than HTTP(S) are rejected.
 - If a custom site returns 403, check that its scheme, host, and port match the configured origin.
 - For an expired browser request, restart the corresponding flow.
 
@@ -58,20 +56,12 @@ npx -y @sugarcasino/mcp@beta clean
 - CLI `login` and `logout` accept `--no-open`, `--timeout-ms` (`SUGAR_MCP_BRIDGE_TIMEOUT_MS`, default 300000) and `--max-body-bytes` (`SUGAR_MCP_BRIDGE_MAX_BODY_BYTES`, default 16384, at most 1048576).
 - `clean` removes only the paired-wallet credentials. Play session keys stay.
 
-## Play session key
-
-To bet without an approval per bet, open a [play session](play-sessions.md). Its key signs standard game bets that stake from the paired wallet, within the limits that wallet approved.
-
 ## Errors
 
 - If `~/.sugar-mcp/credentials.json` or `~/.sugar-mcp/play-session-keys.json` cannot be read, ask the user to restore the file before retrying.
-- The bridge rejects a callback body over `maxBodyBytes`, and the request stays pending until it expires.
-- Operational failures, such as an expired request, are generic errors.
 
 ## Wallet reads
 
 - A missing, empty, or repeated cursor on a nonterminal balance page fails the whole read. Retry the balance request before reporting totals.
-- A balance read stops after 30 seconds.
-- A balance read looks up on-chain metadata for at most 50 unknown coin types; the rest show their type name.
 - When token precision is unavailable, report the raw balance in base units.
 - Omitting `coinType` from `list_wallet_coins` requests configured SUI.

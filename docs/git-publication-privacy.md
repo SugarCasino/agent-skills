@@ -14,7 +14,7 @@ A manual run checks changes on the selected branch against main. History already
 
 ## Member identification
 
-`.github/publication-members.json` lists the members whose identities need protection, using their GitHub logins and known Git names. Update it when membership changes or a member uses another Git name. The initial logins, checked against the organization membership API, are `FakieSui` and `Furbor`.
+`.github/publication-members.json` lists the members whose identities need protection, using their GitHub logins and known Git names. Update it when membership changes or a member uses another Git name.
 
 Local hooks identify members by Git name or GitHub noreply login. CI also checks the GitHub account linked to each commit's author and committer through the read-only repository API. Changing a Git name therefore does not bypass the rule when GitHub can link the account. A missing or failed API response fails the check without exposing personal data.
 

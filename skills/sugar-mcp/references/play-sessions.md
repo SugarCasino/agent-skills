@@ -78,3 +78,8 @@ Standard game tools accept `executionWallet: "play-session"`:
 
 - If the key is lost, or may be compromised, use `close_play_session`, not `end_play_session`. For a lost key, pass the `openingDigest` from `otherSessions`.
 - `resume_play_session` is refused once the session expired or used its limits, or when another key may sign for the session address. Close it and open a new one.
+
+Result of `end_play_session`:
+
+- If `playSession.status` is `failed`, the pause did not go through: call `end_play_session` again.
+- `playSession.refunds` lists the gas returned from the keys of closed sessions. Check each entry: one can be `failed`, with an `error`, while the pause succeeded. Call `end_play_session` again to retry it.
