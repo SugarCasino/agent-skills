@@ -10,6 +10,11 @@ import { globSync } from 'glob';
 
 const ROOT = resolve(dirname(new URL(import.meta.url).pathname), '..');
 const SKILLS_ROOT = join(ROOT, 'skills');
+const FRONTMATTER_FIELD_PATTERN = /^([A-Za-z][\w-]*):\s*(.*)$/;
+const MARKDOWN_LINK_PATTERN = /\]\(([^)]+)\)/g;
+const EXTERNAL_LINK_PATTERN = /^(?:https?:|#)/;
+const SKILL_INPUT_PATTERN = /^ {6}skill:\n((?: {8}.*\n)+)/m;
+const SKILL_OPTION_PATTERN = /^ {10}- (\S+)$/gm;
 const failures = [];
 
 function fail(file, message) {
@@ -31,7 +36,7 @@ function readFrontmatter(file) {
 
 	const fields = {};
 	for (const line of lines.slice(1, end)) {
-		const match = line.match(/^([A-Za-z][\w-]*):\s*(.*)$/);
+		const match = line.match(FRONTMATTER_FIELD_PATTERN);
 		if (match) {
 			fields[match[1]] = match[2].replace(/^['"]|['"]$/g, '');
 		}
@@ -41,9 +46,9 @@ function readFrontmatter(file) {
 
 function validateMarkdownLinks(file) {
 	const source = readFileSync(file, 'utf8');
-	for (const match of source.matchAll(/\]\(([^)]+)\)/g)) {
+	for (const match of source.matchAll(MARKDOWN_LINK_PATTERN)) {
 		const target = match[1];
-		if (/^(?:https?:|#)/.test(target)) {
+		if (EXTERNAL_LINK_PATTERN.test(target)) {
 			continue;
 		}
 		const targetPath = resolve(dirname(file), target);
@@ -107,9 +112,9 @@ for (const skillFile of skillFiles) {
 
 // The manual eval run offers skills as a dropdown, which GitHub cannot build from the folder.
 const workflowFile = join(ROOT, '.github', 'workflows', 'eval.yaml');
-const skillInput = readFileSync(workflowFile, 'utf8').match(/^ {6}skill:\n((?: {8}.*\n)+)/m);
+const skillInput = readFileSync(workflowFile, 'utf8').match(SKILL_INPUT_PATTERN);
 const offered = new Set(
-	[...(skillInput?.[1] ?? '').matchAll(/^ {10}- (\S+)$/gm)]
+	[...(skillInput?.[1] ?? '').matchAll(SKILL_OPTION_PATTERN)]
 		.map((m) => m[1])
 		.filter((n) => n !== 'all'),
 );
