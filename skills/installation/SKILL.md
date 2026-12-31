@@ -141,10 +141,12 @@ import { parseCoinType, toBigInt, toU8, toU16, toU32 } from '@sugarcasino/sdk/ut
 
 ### Root exports
 
-- `sugar`, `SugarClient`, `SUGAR_COINS`, `SUPPORTED_SUI_NETWORKS`, `SugarCoin`, `SugarNetwork`, `SugarPackage`.
+- `sugar`, `SugarClient`, `SUGAR_COINS`, `SUPPORTED_SUI_NETWORKS`, `SugarCoin`, `SugarNetwork`, `SugarPackage`, `SugarConfig`, `SugarConfigOverrides`, `SugarExtensionOptions`.
 - `SUGAR_COINS` is the readonly list of coin keys (`sui`, `usdc`) that `SugarCoin` derives from.
 - Use `SugarCoin` and `SugarNetwork` when app code needs supported coin or network types.
 - `SugarPackage` lists the keys of `config.packageIds`.
+- `SugarConfig` is what `getConfig()` returns. `SugarConfigOverrides` is the `config` field of `SugarExtensionOptions`, the argument of `sugar()`. Import them instead of deriving them from the client.
+- Option types of the NFT, SweetHouse and referral transactions: `MintNftV1Options`, `DepositSweetHouseOptions`, `RedeemSweetHouseRequestOptions`, `ClaimOwnSweetHouseRedeemRequestAfterDelayOptions`, `ClaimReferralCommissionOptions`, `ClaimReferralLevelUpUsdRewardsOptions`.
 
 ### Games exports
 
@@ -152,11 +154,12 @@ import { parseCoinType, toBigInt, toU8, toU16, toU32 } from '@sugarcasino/sdk/ut
 - `GAME_SETTINGS[game].packageId` is the game's key in `config.packageIds`. Read it there instead of mapping game ids to package keys yourself. Each entry also holds the generated `settingsKey` and `parameters` BCS structs.
 - Public types: `Game`, `StandardGame`, `PvPGame`, `CoinSide`, `PvPCoinflipAction`, `CreateGameBetOptions`, `CoinflipTransactionOptions`, `KenoTransactionOptions`, `LimboTransactionOptions`, `PlinkoTransactionOptions`, `RangeTransactionOptions`, `SoccerTransactionOptions`, `WheelTransactionOptions`, `CreatePvPCoinflipTransactionOptions`, `JoinPvPCoinflipTransactionOptions`, `CancelPvPCoinflipTransactionOptions`.
 - Play session types: `OpenPlaySessionOptions`, `PlaySessionCoinOptions`, `PlaySessionBetOptions`, `EndPlaySessionOptions`, `PausePlaySessionOptions`, `ResumePlaySessionOptions`, `RevokePlaySessionOptions`, `FoundPlaySession`, `PlaySessionAllowance`, `PlaySessionAllowanceRef`, `PlaySessionAllowanceStatus`.
+- Read types: `GameParameters`, `GetGameParametersOptions`, `PvPCoinflipGameWithCoinType`.
 - The option types match exactly what `createGameBet` and the `pvpCoinflip` builders accept. The extension supplies the resolved config and partner.
 
 ### Utils exports
 
-Use these instead of local replacements: `parseCoinType`, `isMoveFloat`, `fromMoveFloat`, `isMoveI64`, `fromMoveI64`, `toBigInt`, `toU32`, `toU16`, `toU8`, `optionalOptions`, `DEFAULT_QUERY_LIMIT`, `DEFAULT_CACHE_TTL_MS`, `DEFAULT_GAS_BUDGET_MIST`, `RANGE_POINT_LIMIT`, `DEFAULT_RANGE_SCALE`, `DEFAULT_LIMBO_MULTIPLIER_SCALE`. The event parsers are in `event-parsing`.
+Use these instead of local replacements: `parseCoinType`, `isMoveFloat`, `fromMoveFloat`, `isMoveI64`, `fromMoveI64`, `toBigInt`, `toU32`, `toU16`, `toU8`, `optionalOptions`, `DEFAULT_QUERY_LIMIT`, `DEFAULT_CACHE_TTL_MS`, `DEFAULT_GAS_BUDGET_MIST`, `RANGE_POINT_LIMIT`, `DEFAULT_RANGE_SCALE`, `DEFAULT_LIMBO_MULTIPLIER_SCALE`. The event parsers and the `SugarEvent` type are in `event-parsing`.
 
 `toBigInt(value)`:
 
