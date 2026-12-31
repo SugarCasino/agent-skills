@@ -220,8 +220,6 @@ Check linting and formatting with Oxlint and Oxfmt:
 pnpm run lint
 ```
 
-To add or change a skill, follow the structure and rules in [AGENTS.md](AGENTS.md#creating-or-updating-a-skill).
-
 Check skill structure and links locally:
 
 ```bash
@@ -231,6 +229,17 @@ pnpm run validate
 The validator checks frontmatter, matching folder and skill names, line limits, eval structure, the skill options of the eval workflow, and relative Markdown links in each `SKILL.md`. It does not call an LLM.
 
 Run `pnpm test` to check the eval helpers and the publication identity rules. The [contribution policy](docs/git-publication-privacy.md) explains how these apply to SugarCasino members and external contributors.
+
+## Skill structure
+
+Each skill contains:
+
+- `SKILL.md` - Instructions for the agent
+- `evals/evals.json` - Prompts and checks for the skill
+- `scripts/` - Helper scripts for automation (optional)
+- `references/` - Supporting documentation (optional)
+
+See [AGENTS.md](AGENTS.md#creating-or-updating-a-skill) for the full rules on creating or updating a skill.
 
 ## License
 
