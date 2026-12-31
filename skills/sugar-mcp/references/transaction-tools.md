@@ -14,6 +14,11 @@
 - Among these modes, only `execute` leads to signing or submission.
 - Only the 7 standard game tools accept `executionWallet`. PvP Coinflip tools execute through paired-wallet approval. SweetHouse, NFT mint and referral claims also need a compatible approval site: see [wallets.md](wallets.md#approval-site).
 
+### Dry-run results
+
+- A failed dry-run includes an `errors` array from the transaction status.
+- Only events from Sugar packages are decoded. If MCP cannot resolve the Sugar package addresses, it leaves those events out and says so in `errors`; the next dry-run retries.
+
 ## Common inputs
 
 ### `network`
