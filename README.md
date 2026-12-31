@@ -220,6 +220,8 @@ Check linting and formatting with Oxlint and Oxfmt:
 pnpm run lint
 ```
 
+To add or change a skill, follow the structure and rules in [AGENTS.md](AGENTS.md#creating-or-updating-a-skill).
+
 Check skill structure and links locally:
 
 ```bash
