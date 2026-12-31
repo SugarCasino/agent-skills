@@ -44,6 +44,7 @@ const still = {
 
 ## Accessories during playback
 
+- A custom accessory loaded through `renderOptions.assetSrc` moves as one unit. Set `renderOptions.animationPart` to choose its part; otherwise the renderer picks one from the accessory type.
 - An accessory equipped on an animated limb joins the current pose.
 - Keep the character mounted when replacing an accessory, to preserve the body's playback position.
 
@@ -86,8 +87,6 @@ import { ANIMATION_PART_PIVOTS } from '@sugarcasino/suifrens-display-system/anim
 
 const { x, y } = ANIMATION_PART_PIVOTS.leftArm; // shoulder joint
 ```
-
-- A custom accessory loaded through `renderOptions.assetSrc` moves as one unit. Set `renderOptions.animationPart` to choose its part; otherwise the renderer picks one from the accessory type.
 
 ## Ground shadows
 

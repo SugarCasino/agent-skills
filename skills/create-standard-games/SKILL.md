@@ -66,7 +66,7 @@ Optional:
 
 Rules:
 
-- Do not add a `config` field.
+- Option types such as `CreateGameBetOptions` and `CoinflipTransactionOptions` from `@sugarcasino/sdk/games` describe exactly these inputs. Do not add a `config` field.
 - Use the connected wallet address as `owner` throughout the flow.
 - Convert UI amounts to base-unit `bigint`.
 - `stake`, `cashStake`, and `betCount` accept only a safe integer `number` or a `bigint` from `0` through `2^64 - 1`.

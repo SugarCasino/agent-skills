@@ -34,7 +34,7 @@
 - Put a custom price-info object id beside its coin: `coins.sui.priceInfoObjectId` or `coins.usdc.priceInfoObjectId`.
 - Put singleton ids such as `sweetHouse`, `nftV1Factory` and `playSessionRegistry` in `objectIds`.
 - `config.coins.sui` and `config.coins.usdc` both accept partial `coinType`, `decimals`, and `priceInfoObjectId` overrides.
-- `decimals` is an integer from 0 through 255.
+- `decimals` is an integer from 0 through 255. `0` is kept as a real override.
 - When both aliases resolve to the same Move type, their decimals and price-info object ids must agree.
 
 ### Owner and coin

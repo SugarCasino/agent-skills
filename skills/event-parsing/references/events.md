@@ -103,6 +103,7 @@ Decoded value types:
 Type narrowing:
 
 - `GameDetails<Game>` is a union of the supported games' detail shapes. Use `in` for keys that not every game shares.
+- Checking only `decoded.event.type` does not narrow the outer event union enough to reach `decoded.gameDetails`.
 
 Example, reading the payout of a Keno bet:
 
