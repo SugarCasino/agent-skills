@@ -156,4 +156,4 @@ const refundTx = client.sugar.tx.playSession.end({
 | More than 8 pinned pairs, or a metadata value above 64 bytes | `RangeError` |
 | `cashStake` above `stake` in a session bet | `RangeError` |
 | No coin or a repeated coin in `coins`, invalid or reserved pinned key | `TypeError` |
-| The session has no allowance for the bet's coin type | `Error` |
+| The session has no allowance for the bet's coin type | `RangeError` |

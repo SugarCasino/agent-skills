@@ -37,7 +37,7 @@
 			"assertions": [
 				"Checks error instanceof PasskeyCancelledError",
 				"States that the wallet stays connected and the next action asks for the passkey again",
-				"Rethrows or reports errors that are not PasskeyWalletError"
+				"Rethrows or reports errors the user cannot recover from"
 			]
 		},
 		{
