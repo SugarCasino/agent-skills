@@ -97,7 +97,7 @@ Start with these when network, coin, NFT V1 package id, or game support is uncle
 | `list_nfts` | NFT V1 catalog plus matching NFTs owned by one address or SuiNS name, with display-friendly identifiers and image URLs |
 | `get_wallet_balances` | Aggregate balances for the connected wallet or an explicit owner |
 | `list_wallet_coins` | Paginated coin objects for the same wallets (`limit` 1 to 100, default 50) |
-| `get_connection_status` | Paired browser-wallet state, without secrets |
+| `get_connection_status` | Paired browser-wallet state, without secrets, from its `network` only |
 | `get_play_session` | The paired wallet's play sessions: status, stake limits, amounts staked, expiry and gas left |
 | `get_execution_status` | Browser approval status for an execute-mode request, from its `requestId` only |
 | `get_referral_commission` | Simulated commission claimable by one referrer for a selected or default coin type |

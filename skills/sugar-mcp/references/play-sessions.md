@@ -76,5 +76,11 @@ Standard game tools accept `executionWallet: "play-session"`:
 1. To stop for now, call `pause_play_session`, or `end_play_session` when no browser approval is possible. `end_play_session` also returns the gas, so after a resume the wallet must send SUI to `sessionAddress` before the key can bet.
 2. To stop for good, call `close_play_session`, have the wallet sign it, then call `end_play_session` to return the gas left on the key.
 
+Result of `end_play_session`:
+
+- `playSession.status` is `paused` once the session is stopped, or `failed` when that transaction failed. A session that had already expired or used its limits keeps its status.
+- `playSession.refunds` lists the gas returned from the keys of closed sessions. Check each entry: one can be `failed`, with an `error`, while the pause succeeded. Call `end_play_session` again to retry it.
+- A paused session without gas to return submits nothing.
+
 - If the key is lost, or may be compromised, use `close_play_session`, not `end_play_session`. For a lost key, pass the `openingDigest` from `otherSessions`.
 - `resume_play_session` is refused once the session expired or used its limits, or when another key may sign for the session address. Close it and open a new one.

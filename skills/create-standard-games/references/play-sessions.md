@@ -96,7 +96,7 @@ if (result.$kind === 'FailedTransaction') {
 - `useGasCoin` does not apply.
 - Keep the default `gasBudget`. A winning round costs more gas than a losing one, so a low budget lets losses land while wins fail.
 
-`getPlaySession` returns `null` once the session is revoked, and still returns a paused or expired one. `getPlaySessionAllowances({ owner })` lists the allowances of all the owner's sessions; those of one opening share an `openingDigest`. Both reject when a read fails, so do not treat an error as a closed session.
+`getPlaySession` returns `null` once the session is revoked, and still returns a paused or expired one. When the key opened several sessions, it returns the active one first, then a paused one. `getPlaySessionAllowances({ owner })` lists the allowances of all the owner's sessions; those of one opening share an `openingDigest`. Both reject when a read fails, so do not treat an error as a closed session.
 
 | `allowance.status` | Meaning | Offer |
 | --- | --- | --- |

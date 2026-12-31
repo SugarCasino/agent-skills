@@ -288,6 +288,17 @@
 				"States that the paired wallet signs the closing",
 				"Does not rely on end_play_session to stop the old session"
 			]
+		},
+		{
+			"id": "mcp-play-session-failed-refund",
+			"prompt": "end_play_session returned playSession.status 'paused', but refunds has an entry with status 'failed' and an RPC timeout error. Is my session still able to bet, and what should I do about the gas?",
+			"expected_output": "Explains that the session is paused, so its key can no longer bet, and that only the return of the gas left on the key of an earlier closed session failed. Calls end_play_session again to retry that refund and checks refunds in the new result.",
+			"sources": ["https://github.com/SugarCasino/agent-skills/tree/main/skills/sugar-mcp"],
+			"assertions": [
+				"States that the session is paused and cannot bet",
+				"States that the failed entry concerns the gas of another local key, not the pause",
+				"Calls end_play_session again to retry the refund"
+			]
 		}
 	]
 }

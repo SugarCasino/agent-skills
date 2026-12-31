@@ -39,6 +39,7 @@ Login and logout tool inputs, matching the CLI bridge options:
 - `timeoutMs`: at most 30 minutes.
 - `maxBodyBytes`: at most 1048576.
 - `open: false` is rejected because the bridge page always opens in the browser. To get the URL instead, have the user run `npx -y @sugarcasino/mcp@beta login --no-open` in a terminal.
+- An invalid value, in the input or in a `SUGAR_MCP_BRIDGE_*` variable, is a tool error and no page opens. Correct it and retry.
 
 Limits:
 

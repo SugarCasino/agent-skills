@@ -235,6 +235,7 @@ const base64 = await client.sugar.serializeTransactionToBase64({
 `client.sugar.getGameParameters({ game, coinType, ...options })` returns live on-chain game bounds and RTP parameters.
 
 - `coinType` is required because parameters are stored per game and coin type.
+- An unsupported `game` rejects with `RangeError`.
 - The SDK already converts generated Move float fields to JavaScript numbers.
 - Parsed parameters are cached for `cacheTtl`, which defaults to `DEFAULT_CACHE_TTL_MS` (30 minutes).
 - Concurrent reads share a pending load until it settles.

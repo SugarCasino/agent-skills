@@ -94,7 +94,7 @@ if (parsed?.event === 'BetResultEvent' && event.bcs instanceof Uint8Array) {
 ```
 
 - `parseGameEvent({ event })` returns `{ game, event }`.
-- `parseGameDetails({ game, gameDetails })` decodes known detail keys and keeps the on-chain key names.
+- `parseGameDetails({ game, gameDetails })` decodes known detail keys and keeps the on-chain key names. An unsupported `game` throws `RangeError`.
 
 ## Game details
 
@@ -159,3 +159,5 @@ if (isMoveI64(value)) {
 	const number = fromMoveI64(value);
 }
 ```
+
+`fromMoveI64` throws `TypeError` when `bits` is not an unsigned integer string.
