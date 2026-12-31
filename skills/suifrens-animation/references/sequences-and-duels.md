@@ -3,10 +3,7 @@
 ## Preset names and loading
 
 - Animation configs, duel steps, `getPresetSequence` and `getPresetDurationMs` accept only `AnimationPresetName`, exported from `/animation`. The union follows every registered preset catalogue, so TypeScript reports a misspelled name.
-- `getPresetSequence` returns the sequence directly, with no `undefined` to handle.
 - Map outside input, such as a query parameter, to known names before passing it on. A cast hides an unknown name, which has no sequence at runtime.
-- Renderers play core presets immediately and load each deferred catalogue on first use. Requests share that catalogue load, and a failed load can be retried independently.
-- Synchronous `/animation` helpers use the full catalogue.
 
 | Motion | Presets |
 | --- | --- |
@@ -90,11 +87,6 @@ import { ANIMATION_PART_PIVOTS } from '@sugarcasino/suifrens-display-system/anim
 const { x, y } = ANIMATION_PART_PIVOTS.leftArm; // shoulder joint
 ```
 
-Part detection:
-
-- Animation finds parts only through `data-suifren-animation-part="<part>"` on rendered SVG groups. It does not detect parts from transform matrices.
-- Native groups and the built-in accessory artwork already carry the attribute.
-- Library SVG artwork that should follow a limb must name its group with the attribute.
 - A custom accessory loaded through `renderOptions.assetSrc` moves as one unit. Set `renderOptions.animationPart` to choose its part; otherwise the renderer picks one from the accessory type.
 
 ## Ground shadows
@@ -180,8 +172,6 @@ Props:
 - Omit `healthBar` to render no health bar. Pass `healthBar={{ health: state.left.health, maxHealth: state.left.maxHealth, label }}` for a fighter.
 - It has no accessory or gesture props.
 - Change `hitFlashTrigger` for each hit to flash without remounting the animated fighter.
-- Each sprite generates its own hit-flash filter id, so several sprites can share a page. Do not reference that id.
-- A string `imageStyle.filter` is kept and combined with the flash.
 
 ### `MinecraftHealthBar` component
 

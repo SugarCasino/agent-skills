@@ -16,7 +16,6 @@ Rules:
 
 - Keep the UI multiplier as a decimal number until it reaches the SDK. The SDK sends `Math.round(targetMultiplier * scale)` and `scale` to the contract.
 - With the default `scale`, `2.5` becomes `250` and precision beyond two decimals is rounded away.
-- The SDK throws `RangeError` before building unless `scale` is a positive safe integer and the rounded multiplier is a safe integer above `0`.
 - Validate `min_target_multiplier` and `max_target_multiplier` in the UI. The SDK does not check them.
 
 ## Parameters

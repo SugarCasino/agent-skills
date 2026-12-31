@@ -35,7 +35,6 @@ Use when:
 - Installing or scaffolding the base Sugar SDK integration
 - Configuring `SuiGrpcClient` with `sugar()`
 - Working with SDK config, supported coins, or serialization
-- Routing event parsing work to the dedicated event-parsing skill
 
 ### event-parsing
 
@@ -82,7 +81,6 @@ Use when:
 - Creating redeem requests from SweetHouse staked coins
 - Claiming your own redeem request after the on-chain delay
 - Decoding SweetHouse redeem request events
-- Keeping SweetHouse liquidity flows separate from game, referral, NFT, or MCP APIs
 
 ### create-standard-games
 
@@ -105,7 +103,6 @@ Use when:
 - Creating, joining, or canceling PvP Coinflip matches
 - Listing unresolved PvP Coinflip lobby games with the SDK default page size and derived coin types
 - Reading PvP Coinflip game objects or events
-- Keeping PvP transaction flows separate from standard game builders
 
 ### sugar-mcp
 
@@ -232,15 +229,6 @@ pnpm run validate
 The validator checks frontmatter, matching folder and skill names, line limits, eval structure, the skill options of the eval workflow, and relative Markdown links in each `SKILL.md`. It does not call an LLM.
 
 Run `pnpm test` to check the eval helpers and the publication identity rules. The [contribution policy](docs/git-publication-privacy.md) explains how these apply to SugarCasino members and external contributors.
-
-## Skill structure
-
-Each skill contains:
-
-- `SKILL.md` - Instructions for the agent
-- `evals/evals.json` - Prompts and checks for the skill
-- `scripts/` - Helper scripts for automation (optional)
-- `references/` - Supporting documentation (optional)
 
 ## License
 

@@ -45,11 +45,6 @@ With `packageIds`:
 - A `BetResultEvent` must be defined by the `core` module. Its game is the module of its game witness type argument, such as `coinflip::CoinFlip` or `limbo::Limbo`, and the witness package must also be listed.
 - PvP Coinflip events must be defined by the `pvp_coinflip` module.
 
-Without `packageIds`:
-
-- Only module and event names are checked.
-- The game comes from the reported `module` or, for a core bet result, from the witness type argument.
-
 Do not use `client.sugar.getConfig().packageIds` as the allowlist. It holds only `nftV1`, `playSession` and any package ids you configured as overrides; game and core packages resolve through MVR names by default. Supply the deployed Sugar package addresses your application trusts.
 
 ## One-call decoding
@@ -94,7 +89,7 @@ if (parsed?.event === 'BetResultEvent' && event.bcs instanceof Uint8Array) {
 ```
 
 - `parseGameEvent({ event })` returns `{ game, event }`.
-- `parseGameDetails({ game, gameDetails })` decodes known detail keys and keeps the on-chain key names. An unsupported `game` throws `RangeError`.
+- `parseGameDetails({ game, gameDetails })` decodes known detail keys and keeps the on-chain key names.
 
 ## Game details
 
@@ -105,16 +100,9 @@ Decoded value types:
 - Unknown detail keys fall back to string decoding and are not automatically interpreted as numeric fields.
 - Event `metadata` stays a raw vec-map of bytes that follows the application's own encoding contract.
 
-Encoding errors:
-
-- Each typed detail value must be exactly one canonical BCS value of its schema type.
-- Unread trailing bytes or a non-canonical encoding, such as a `u8` detail of `[1, 2]` -> `TypeError` in both `parseGameDetails` and `parseSugarEvent`.
-- A `string` detail that is not exactly one BCS string -> decoded as raw UTF-8, so `[1, 65, 66]` becomes `'\u0001AB'`.
-
 Type narrowing:
 
 - `GameDetails<Game>` is a union of the supported games' detail shapes. Use `in` for keys that not every game shares.
-- Checking only `decoded.event.type` does not narrow the outer event union enough to reach `decoded.gameDetails`.
 
 Example, reading the payout of a Keno bet:
 
@@ -132,8 +120,6 @@ Null-prototype objects:
 
 - Decoded details have a null prototype. Check keys with `Object.hasOwn(details, key)`, including on `gameDetails` from `parseSugarEvent`.
 - Do not call inherited methods such as `details.hasOwnProperty()`.
-- Unknown keys such as `__proto__` and `constructor` decode as strings.
-- Iterate with `Object.entries()`.
 - Convert `bigint` values to decimal strings before JSON serialization.
 
 ## Other events
@@ -159,5 +145,3 @@ if (isMoveI64(value)) {
 	const number = fromMoveI64(value);
 }
 ```
-
-`fromMoveI64` throws `TypeError` when `bits` is not an unsigned integer string.

@@ -9,10 +9,6 @@ Required:
 - `configId: number`
 - `picks: number[]`: the player-selected board positions.
 
-Optional:
-
-- None.
-
 Rules:
 
 - Pass `picks` as plain numbers. The SDK validates each value as a u8-compatible integer; do not pre-encode them.

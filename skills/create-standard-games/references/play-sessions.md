@@ -96,7 +96,7 @@ if (result.$kind === 'FailedTransaction') {
 - `useGasCoin` does not apply.
 - Keep the default `gasBudget`. A winning round costs more gas than a losing one, so a low budget lets losses land while wins fail.
 
-`getPlaySession` returns `null` once the session is revoked, and still returns a paused or expired one. When the key opened several sessions, it returns the active one first, then a paused one. `getPlaySessionAllowances({ owner })` lists the allowances of all the owner's sessions; those of one opening share an `openingDigest`. Both reject when a read fails, so do not treat an error as a closed session.
+`getPlaySession` returns `null` once the session is revoked, and still returns a paused or expired one. `getPlaySessionAllowances({ owner })` lists the allowances of all the owner's sessions; those of one opening share an `openingDigest`. Both reject when a read fails, so do not treat an error as a closed session.
 
 | `allowance.status` | Meaning | Offer |
 | --- | --- | --- |
@@ -147,13 +147,3 @@ const refundTx = client.sugar.tx.playSession.end({
 - `refund` without `amount` sends all of the key's SUI except the gas budget, 0.02 SUI by default.
 - `revoke` cannot return the SUI left on the session key. Delete the key only after the refund succeeded and `getPlaySession` returns `null`.
 - The owner can revoke from any device with the wallet alone, so list the sessions of other devices with a close button.
-
-## Errors
-
-| Condition | Error |
-| --- | --- |
-| Expiry in the past or more than 90 days ahead, stake limit of 0, coin outside the configured coins, invalid `allowanceName` | `RangeError` |
-| More than 8 pinned pairs, or a metadata value above 64 bytes | `RangeError` |
-| `cashStake` above `stake` in a session bet | `RangeError` |
-| No coin or a repeated coin in `coins`, invalid or reserved pinned key | `TypeError` |
-| The session has no allowance for the bet's coin type | `RangeError` |

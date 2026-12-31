@@ -8,14 +8,9 @@ Required:
 
 - `side: 'heads' | 'tails'`
 
-Optional:
-
-- None.
-
 Rules:
 
 - Pass the UI-selected `side` unchanged. Do not substitute local random coin-flip logic before building the transaction.
-- Any other `side`, such as `'Tails'` or `undefined`, throws `RangeError`.
 
 ## Parameters
 

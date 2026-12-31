@@ -38,13 +38,6 @@ const client = new SuiGrpcClient({ baseUrl, network }).$extend(
 );
 ```
 
-- The SDK normalizes `partner` when the extension is created.
-- `undefined` leaves attribution unset.
-- `partner` throws `TypeError` for:
-  - an invalid address
-  - an empty or blank string
-  - a non-string runtime value
-
 ## Referral rewards
 
 | Reward | View method | Builder | Coin |
@@ -91,7 +84,6 @@ Handle rejections as errors, separately from a `0n` amount.
 - Pass a wallet address as `partner`, never a campaign slug, label, or display name.
 - Do not set `metadata.partner` or `metadata.referrer` on game transactions. The extension writes the configured address first in bet metadata, under the reserved `partner` key, across supported bet flows, and ignores those two metadata keys with a warning.
 - Keep the same partner for the lifetime of a client. If attribution changes by campaign or session, select or create a client with the new partner before building transactions.
-- A referrer or partner existing does not mean anything is claimable.
 - Set `owner` to the wallet that will submit the claim and receive it.
 - A transaction can execute and still fail on-chain without throwing. Check `result.$kind === 'FailedTransaction'` before showing success. The reason is in `result.FailedTransaction.status.error?.message`.
 

@@ -10,10 +10,6 @@ Required:
 - `countryId: number`: resolve the player's country name against `parameters.countries.contents[].value` and pass the matching entry's `key`.
 - `shotZoneId: number`: one of the selected config's `shot_zone_ids`.
 
-Optional:
-
-- None.
-
 Rules:
 
 - If no country name matches, ask for clarification. Do not guess an id or substitute an ISO code.

@@ -53,7 +53,6 @@ Attribute values:
 Shadow:
 
 - Both React image renderers hide the ground shadow by default. Pass the boolean `shadow` prop to show it.
-- In an animated image, the selected sequence controls how the visible shadow moves.
 
 ## External assets and SVG exports
 
@@ -110,8 +109,7 @@ A custom `SoccerTeamKit` from `/kits` contains:
 - `primary`, `secondary`, `accent`: six-digit hex colors with a leading `#`.
 - `pattern`: typed as `SoccerTeamPattern`, such as `'vertical'`, `'hoops'` or `'sash'`.
 
-- The resolver swaps primary and secondary colors for `side: 'away'` and retains only the declared team fields.
-- The renderer generates its own SVG identifiers.
+- The resolver swaps primary and secondary colors for `side: 'away'`.
 
 ### Gestures
 
@@ -119,7 +117,6 @@ A custom `SoccerTeamKit` from `/kits` contains:
 - Gestures work on both full-body species and both image renderers. Shirts and runner kits follow the raised arm automatically.
 - A held object takes precedence over a gesture.
 - Head portraits ignore gestures.
-- Static gestures do not require an animation timeline.
 
 ## Rendered markup
 

@@ -66,7 +66,7 @@ Optional:
 
 Rules:
 
-- Option types such as `CreateGameBetOptions` and `CoinflipTransactionOptions` from `@sugarcasino/sdk/games` describe exactly these inputs. Do not add a `config` field.
+- Do not add a `config` field.
 - Use the connected wallet address as `owner` throughout the flow.
 - Convert UI amounts to base-unit `bigint`.
 - `stake`, `cashStake`, and `betCount` accept only a safe integer `number` or a `bigint` from `0` through `2^64 - 1`.
@@ -74,14 +74,6 @@ Rules:
 - `betCount` defaults to `1`. Before accepting a larger value, validate it against the maximum the game reference lists. Coinflip publishes none.
 - The SDK sources bet coins through Mysten coin intents, from both coin objects and the address balance. Set `useGasCoin: false` when a sponsor pays the gas and the transaction spends native SUI: the gas coin belongs to the sponsor. Otherwise omit it.
 - Do not pass coin object ids, split coins manually, or add custom bet coin callbacks.
-
-Errors:
-
-| Condition                                                                      | Error        |
-| ------------------------------------------------------------------------------ | ------------ |
-| Unsupported `game` id (`createGameBet` dispatches on `game` to a game builder) | `RangeError` |
-| `stake`, `cashStake`, or `betCount` is a string or other non-number type       | `TypeError`  |
-| `stake`, `cashStake`, or `betCount` is fractional, unsafe, negative, or larger | `RangeError` |
 
 ### Metadata
 
@@ -134,7 +126,6 @@ if (parsed?.event === 'BetResultEvent' && event.bcs instanceof Uint8Array) {
 ```
 
 - `parseSugarEvent` returns `null` without BCS bytes, so read events with BCS included.
-- `adjusted_oracle_usd_coin_price` is a raw Move float in the event: convert it with `fromMoveFloat`.
 
 ## Gotchas
 

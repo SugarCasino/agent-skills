@@ -113,16 +113,8 @@ Extension options and overrides:
 - For coin selectors, debugging, and inspection, read `coinType` and `decimals` from `client.sugar.getConfig().coins`. Do not duplicate decimal constants in app code unless runtime config requires it.
 - Simple examples can pass the expected coin type directly.
 - The default `sui` entry resolves to TEST_SUI on testnet and native SUI on mainnet.
-- Standard games resolve the price-info object id from the selected coin's `priceInfoObjectId`.
 - Custom coin `decimals` must be an integer from 0 through 255, the range of Sui's on-chain coin metadata.
 - When two keys identify the same coin type, give them identical decimals and price-info object ids.
-
-| Condition                                                              | Error        |
-| ---------------------------------------------------------------------- | ------------ |
-| Invalid package or object id                                           | `TypeError`  |
-| Invalid coin metadata (`coinType`, `decimals`, or `priceInfoObjectId`) | `TypeError`  |
-| Missing price-info object id                                           | `TypeError`  |
-| Unsupported network or coin type                                       | `RangeError` |
 
 ## Public surface
 
@@ -155,7 +147,6 @@ import { parseCoinType, toBigInt, toU8, toU16, toU32 } from '@sugarcasino/sdk/ut
 - Public types: `Game`, `StandardGame`, `PvPGame`, `CoinSide`, `PvPCoinflipAction`, `CreateGameBetOptions`, `CoinflipTransactionOptions`, `KenoTransactionOptions`, `LimboTransactionOptions`, `PlinkoTransactionOptions`, `RangeTransactionOptions`, `SoccerTransactionOptions`, `WheelTransactionOptions`, `CreatePvPCoinflipTransactionOptions`, `JoinPvPCoinflipTransactionOptions`, `CancelPvPCoinflipTransactionOptions`.
 - Play session types: `OpenPlaySessionOptions`, `PlaySessionCoinOptions`, `PlaySessionBetOptions`, `EndPlaySessionOptions`, `PausePlaySessionOptions`, `ResumePlaySessionOptions`, `RevokePlaySessionOptions`, `FoundPlaySession`, `PlaySessionAllowance`, `PlaySessionAllowanceRef`, `PlaySessionAllowanceStatus`.
 - Read types: `GameParameters`, `GetGameParametersOptions`, `PvPCoinflipLobbyGame`.
-- The option types match exactly what `createGameBet` and the `pvpCoinflip` builders accept. The extension supplies the resolved config and partner.
 
 ### Utils exports
 
@@ -180,7 +171,6 @@ Constants and parsers:
 
 - `DEFAULT_QUERY_LIMIT` is `50`.
 - `parseCoinType(type)` extracts the normalized first generic coin type from a Move object type string.
-- `DEFAULT_CACHE_TTL_MS` is the default `cacheTtl`: 30 minutes.
 - `optionalOptions(options)` returns a copy without `undefined` fields. Use it to forward options to Sui or other APIs that need optional fields left out under `exactOptionalPropertyTypes`. It keeps `null`, `false`, `0` and empty strings, and does not filter nested objects.
 
 ## Transactions
@@ -208,9 +198,7 @@ client.sugar.serializeTransactionToBase64({ transaction: tx });
 
 Base-unit amounts and bet counts:
 
-- Builders accept only a safe integer `number` or a `bigint` from `0` through `2^64 - 1` (the Move `u64` maximum).
-- Other value types, including numeric strings, throw `TypeError`.
-- Fractional, unsafe, negative, or larger values throw `RangeError`.
+- Builders accept only a safe integer `number` or a `bigint` from `0` through `2^64 - 1` (the Move `u64` maximum). Numeric strings, fractions and negative values throw.
 - Convert decimal UI input to an exact base-unit `bigint` before building, for example `1_500_000_000n` for 1.5 SUI.
 - Keep amounts as `bigint` once they leave the UI layer.
 
@@ -235,18 +223,14 @@ const base64 = await client.sugar.serializeTransactionToBase64({
 `client.sugar.getGameParameters({ game, coinType, ...options })` returns live on-chain game bounds and RTP parameters.
 
 - `coinType` is required because parameters are stored per game and coin type.
-- An unsupported `game` rejects with `RangeError`.
 - The SDK already converts generated Move float fields to JavaScript numbers.
 - Parsed parameters are cached for `cacheTtl`, which defaults to `DEFAULT_CACHE_TTL_MS` (30 minutes).
-- Concurrent reads share a pending load until it settles.
-- On a cached read, aborting one caller's signal cancels that caller's wait. Other callers can still receive the result.
 - Pass `ignoreCache: true` to force an on-chain refresh when stale parameters would be risky.
 - Pass a non-positive `cacheTtl` to `sugar({ cacheTtl })` to disable SDK-managed parameter caching.
-- Call `client.sugar.reset()` to clear cached reads for that extension instance. After a reset, PvP Coinflip lobby reads fetch a fresh registry ID even if a lookup started before the reset is still pending.
+- Call `client.sugar.reset()` to clear cached reads for that extension instance.
 
 ## Gotchas
 
-- Use only the public SDK entrypoints. Keep private exports and internal helpers out of app code.
 - Check the installed package documentation or source before choosing an unfamiliar API. `@mysten/sui`, `@mysten/bcs` and dApp Kit ship docs for their installed version: start from `node_modules/@mysten/<package>/docs/llms-index.md`.
 - Do not import individual game builders from `@sugarcasino/sdk`, move builders out of `client.sugar.tx`, or rely on private package paths.
 - Each `client.sugar.getConfig()` call returns an independent snapshot, so changing its nested fields affects only that snapshot. Configure overrides through `sugar({ config })` when creating the extension.

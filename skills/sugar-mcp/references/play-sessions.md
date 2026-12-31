@@ -81,6 +81,5 @@ Standard game tools accept `executionWallet: "play-session"`:
 
 Result of `end_play_session`:
 
-- `playSession.status` is `paused` once the session is stopped, or `failed` when that transaction failed. A session that had already expired or used its limits keeps its status.
+- If `playSession.status` is `failed`, the pause did not go through: call `end_play_session` again.
 - `playSession.refunds` lists the gas returned from the keys of closed sessions. Check each entry: one can be `failed`, with an `error`, while the pause succeeded. Call `end_play_session` again to retry it.
-- A paused session without gas to return submits nothing.

@@ -8,10 +8,6 @@ Required:
 
 - `configId: number`
 
-Optional:
-
-- None.
-
 ## Parameters
 
 - `configs.contents`, each with its own `num_cases` and `multipliers`
