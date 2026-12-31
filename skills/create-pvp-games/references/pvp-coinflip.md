@@ -118,6 +118,7 @@ const tx = client.sugar.tx.pvpCoinflip.cancelGame({
 - `client.sugar.getPvPCoinflipGamesPage(options?)`: `{ games, cursor, hasNextPage }`, for continuation.
 
 - Treat registry membership as the live pending-state signal. Joined and resolved games are removed from the registry and their `Game` objects are deleted; read the outcome from emitted events.
+- Both methods also return private matches. Hide entries with `is_private` set from a public lobby, and let players join them by game ID.
 - Pass each entry's `coin_type`, derived from the Move object type, as `coinType` when joining or canceling that match.
 - Per-object fetch or parse failures are skipped by default so a stale registry entry does not reject the whole lookup. Skipped entries shorten the page, and a page can have a continuation even when every game was skipped. Pass `throwOnError: true` for strict rejection.
 - Forward supported dynamic-field options such as `limit`, `cursor`, or `signal`. When `limit` is omitted, both methods use `DEFAULT_QUERY_LIMIT` (`50`), including cursor-only and signal-only calls.
