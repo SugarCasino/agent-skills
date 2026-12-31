@@ -58,6 +58,7 @@ After a config change, ask the user to restart or reload the MCP client.
 Use the plugin bundle when the user wants marketplace installation or the bundled client integration.
 
 - The Codex, Claude Code, and Cursor manifests register the version-pinned `@sugarcasino/mcp` stdio server through the bundled `.mcp.json`.
+- The Antigravity manifest reads the same server from `mcp_config.json`.
 - The plugin server can sign and submit standard game bets with a local play session key and opens local browser pages for wallet pairing.
 
 Codex and Claude Code install from the public GitHub marketplace.
